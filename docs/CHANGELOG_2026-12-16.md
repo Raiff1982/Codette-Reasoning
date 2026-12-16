@@ -1,0 +1,51 @@
+# 2026-12-16 — Fixes from the 2026-12-15 audit uploads, and two GitHub issues
+
+Additive. Follows [CHANGELOG_2026-11-20.md](CHANGELOG_2026-11-20.md). Works through
+[ACTION_TODO_2026-12-16.md](ACTION_TODO_2026-12-16.md), which says under each item how it closed.
+Branch `claude/awesome-tesla-f53416`; nothing is on `main` yet.
+
+Jonathan: *"start with the errors and issues on GitHub then start the todos with critical first
+then follow to completion with the naming issue we can use rng to name so we minimize naming
+conflicts."*
+
+## What changed
+
+| Commit | Change |
+|---|---|
+| `0c01a5c` | The action list, and a pointer in START_HERE. The stop hook was left on, with the earlier wrong description corrected in the list |
+| `9f44999` | Issue #63: a PQC cocoon seal can no longer be forged without the ML-DSA key (signature over payload, ciphertext and tag; legacy seals read as `legacy_unauthenticated`, never as tampered). Issue #64: `generate()` loads a complete key store and refuses a partial one instead of overwriting. Webapp npm alerts (15 of 20 fixed) and the unused `python-jose` |
+| `4e5b945` | Server: no `Access-Control-Allow-Origin: *`; Host must be loopback and a browser Origin must be the server itself |
+| `1759267` | TimeTravelLens: no `Infinity` reaches the browser (`allow_nan=False`); the gap says why it is null; the logs no longer print unknown as 0 or 0 as ∞ |
+| `0cc7afa` | MCP bridge and chat endpoint: `"false"` is false, `max_adapters` bounded, JSON-RPC 2.0 required |
+| `a4797ba` | Tests: dream key, chalkboard paths, PQC key directory and governor log always redirected |
+| `62e322f` | Benchmark: the composite is labelled style and coverage, `use_llm` recorded as not wired, `benchmark_assurance.py` for correctness |
+| `76abb68` | "AES-256" corrected to AES-128-CBC with HMAC-SHA256 (Fernet), old text kept |
+| `2f401f8` | Cocoon ids `cocoon_<seconds>_<16 random hex>`, written with mode "x": a write can no longer replace a cocoon. Also `UnifiedMemory.store`, where the same question twice in one second replaced the first answer |
+| `cb7a0e0` | Spiderweb: backends agree, hops are the distance reached, window checked, `METRIC_VERSION`. RMS anomaly rule and circular Gamma added as shadows only |
+| `8f198ae` | Server: POST bodies capped (16 MiB, `CODETTE_MAX_BODY_BYTES`) before any handler reads them |
+| `24c1f8d` | `archive/2026-12-15-uploads/`: paper drafts, portable skills, deposit texts, with SHA256SUMS and the corrections beside them |
+| `78b0096` | `paper/CORRECTION_2026-12-16_composite_statistics.md`, linked from the Kaggle writeup |
+
+## Verified
+
+- Full suite after the last code change: **1,720 passed**, 8 skipped, 1 xfailed. Failures are
+  identical to the baseline measured before any change: `test_trace_e2e` (NLTK refuses proxied
+  downloads, N4 in the list) and collection errors for `test_adapters.py` (no torch) and
+  `test_adapters_gguf.py` (no llama_cpp).
+- Every fix has tests that fail on the commit before it, except the archive and the documents.
+- `webapp`: `npm ci` and `npm run build` pass after the lock-file update.
+
+## Not changed, and why
+
+- What she is measured by in production: the live anomaly rule and `perspective_web`'s Gamma stay
+  as they were, with shadows beside them (the audit's own advice: shadow before changing).
+- Papers and the Kaggle writeup text: corrections sit beside them.
+- The identity key derivation (N1): needs a migration plan and his go-ahead.
+- Nothing was posted to GitHub issues, Kaggle, Zenodo or the Hub.
+
+## Corrections made in the open
+
+- The stop hook was first described as forcing Claude's authorship. It does not.
+- The list said `agentdette..md` was not in the repository. It is.
+- A docstring first said the live Gamma reads two opposed nodes as 1.0. Measured, it reads 0.0;
+  the docstring gives the measured cases.
