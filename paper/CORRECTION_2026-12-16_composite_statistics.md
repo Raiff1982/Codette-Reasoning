@@ -49,3 +49,13 @@ d = 4.38 and d = 7.88 for the same comparison), `paper/codette_paper_v7.tex` (40
 drafts in `archive/2026-12-15-uploads/paper-drafts/` (v16 abstract: "93.1%").
 
 The Kaggle page itself is outside this repository; updating it is Jonathan's call.
+
+## Amended 2026-12-16, Jonathan
+
+> *"the kaggle wasn't updated with our tests"*
+
+So the Kaggle figures (t = 22.4, d = 7.88, W = 136) were never refreshed from the test runs
+recorded in this repository. That explains why they match none of its files: the Kaggle
+page is stale, not a separate computation of these results. The repository's figures in
+section 2 (from `codette_paired_stats.txt`) are the ones to use, read with section 1.
+Sections 1 to 3 above are left as written.

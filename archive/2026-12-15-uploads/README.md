@@ -1,7 +1,8 @@
 # Uploads of 2026-12-15/16: material not already in the repository
 
 Added 2026-12-16 (action list items 10, 11, 16; `docs/ACTION_TODO_2026-12-16.md`).
-Copied as uploaded, byte for byte; nothing here was edited. Every file was checked
+Copied as uploaded, byte for byte; nothing here was edited (one exception since, by
+Jonathan's decision: see the consciousness note below). Every file was checked
 by git blob hash against the whole repository first, and only files whose exact
 content was not already tracked are here. `SHA256SUMS` lists them all.
 
@@ -40,6 +41,12 @@ output.
   lived consciousness". Under the house rule of 2026-11-20 no AI is described as
   conscious or as not conscious. Flagged (action list item 9), not edited: it is
   Jonathan's text and his decision.
+  **Amended 2026-12-16:** Jonathan decided to remove it. The whole bullet (line 63,
+  under "Gotchas") is taken out of this copy, so this one file now differs from the
+  upload; `SHA256SUMS` is regenerated to match. The uploaded text stays readable in git
+  history at `24c1f8d`. Two milder lines were left, for him to look at: line 36 of the
+  same file ("without ... claiming sentience/consciousness") and `agentdette..md:63`
+  ("Don't claim consciousness").
 - **Two different "Codette reasoning agent" skills.** `skills/agent/...` and
   `skills/chatgpt-plugin/skills/codette-reasoning-agent/` differ. The `codette`
   skill at the repository root, `agentdette..md` (committed by Jonathan on

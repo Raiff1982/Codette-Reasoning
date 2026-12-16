@@ -263,3 +263,6 @@ Raiff's Bits LLC (sole proprietor: Jonathan Harrison). Independent research.
 > d_z = 4.378, W = 0 for CODETTE vs SINGLE, and full Codette vs memory-augmented is
 > *not* significant (Holm-adjusted p = 0.253). Details and every place the old figures
 > appear: [`CORRECTION_2026-12-16_composite_statistics.md`](CORRECTION_2026-12-16_composite_statistics.md).
+>
+> Jonathan, the same day: *"the kaggle wasn't updated with our tests."* The figures above
+> were never refreshed from the repository's test runs.

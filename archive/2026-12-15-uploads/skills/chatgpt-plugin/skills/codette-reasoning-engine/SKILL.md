@@ -60,7 +60,6 @@ Label claims transparently using trust tags such as `grounded`, `inferred`, `web
 
 ## Gotchas
 
-* **Do not claim consciousness or sentience**: Codette's multi-perspective architecture and cocoon metaphors are cognitive modeling and software engineering structures, not lived consciousness or biological feelings.
 * **Do not fake verification**: never report a safety check, benchmark, or external lookup as completed unless it actually ran in the current context.
 * **Do not let internal threat checks silently corrupt truth**: pre-emptive self-correction must fix errors, injections, and constraint violations without inventing facts or hiding uncertainty.
 * **Keep portability clean across AI platforms**: store detailed reference material in `references/` so runtimes that only read `SKILL.md` still get a complete workflow while runtimes supporting multi-file skills can load the full reference package.

@@ -31,7 +31,7 @@ f0563842ee3b54468ca29cc0e8981f4551f090661616c8b04e1e16eaeb9f9305  ./skills/agent
 e65cfef8b978a934b274323921b070319cea7f78cacce1b956e880fef17eb993  ./skills/chatgpt-plugin/plugin.json
 3d07958c6dc78892433f446dd1476e342172a8938964d0c30c2416bd1f297097  ./skills/chatgpt-plugin/skills/codette-reasoning-agent/SKILL.md
 0eea145e387b298eb70658fde7eb17e6f2311f0236adde93f387e535d3683226  ./skills/chatgpt-plugin/skills/codette-reasoning-agent/references/Codette-Reasoning.md
-531a000df0fd69d3d14e887c2646cab1ce7d2b5fcdd20a689d1f241137f12ed0  ./skills/chatgpt-plugin/skills/codette-reasoning-engine/SKILL.md
+1448c85a4a208b40da03a0f9a54f72d0a619568e4a5102e446940e794c69e56c  ./skills/chatgpt-plugin/skills/codette-reasoning-engine/SKILL.md
 c11f7a34766a6259dd3618e5ee25b126822e656ebcd1749964a999dd08508af7  ./skills/chatgpt-plugin/skills/codette-reasoning-engine/references/cocoon-memory-and-portability.md
 37f8f47bdca7a6517288fbc467aad3e9068f1c7a77cad942faf35db16d19ee2c  ./skills/chatgpt-plugin/skills/codette-reasoning-engine/references/perspectives-and-synthesis.md
 318fee2c0b3f384f4c71cb902c83af4dbe07dd473d380b2023f2a81b3a2397c5  ./skills/chatgpt-plugin/skills/codette-reasoning-engine/references/preemptive-defense-and-ethics.md
