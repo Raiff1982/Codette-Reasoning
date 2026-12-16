@@ -80,6 +80,14 @@ class _PQCKeyBundle:
 # ── PQCKeyStore ───────────────────────────────────────────────────────────────
 
 _DEFAULT_KEY_DIR = Path.home() / ".codette" / "pqc"
+
+
+def _default_key_dir() -> Path:
+    """The key folder when none is passed. CODETTE_PQC_KEY_DIR overrides it
+    (added 2026-12-16) so the test suite can point it at a temp folder. Before
+    that, tests sealed with the real keys in ~/.codette/pqc, or created them."""
+    env = os.environ.get("CODETTE_PQC_KEY_DIR")
+    return Path(env) if env else _DEFAULT_KEY_DIR
 _FILE_MAGIC = b"CODETTE_PQC_V1\x00"
 
 
@@ -97,7 +105,7 @@ class PQCKeyStore:
     """
 
     def __init__(self, key_dir: Optional[Path] = None) -> None:
-        self._dir = Path(key_dir) if key_dir else _DEFAULT_KEY_DIR
+        self._dir = Path(key_dir) if key_dir else _default_key_dir()
         self._dir.mkdir(parents=True, exist_ok=True)
         self._bundle: Optional[_PQCKeyBundle] = None
 
@@ -397,7 +405,7 @@ class PQCBootVerifier:
     ) -> None:
         self._files = critical_files if critical_files is not None else _DEFAULT_CRITICAL_FILES
         self._store = store or PQCKeyStore()
-        self._manifest_dir = manifest_dir or _DEFAULT_KEY_DIR
+        self._manifest_dir = manifest_dir or _default_key_dir()
 
     def _hash_file(self, path: Path) -> str:
         h = hashlib.sha3_256()
@@ -556,7 +564,7 @@ class PQCShield:
     """
 
     def __init__(self, key_dir: Optional[str] = None) -> None:
-        kd = Path(key_dir) if key_dir else _DEFAULT_KEY_DIR
+        kd = Path(key_dir) if key_dir else _default_key_dir()
         self._store = PQCKeyStore(key_dir=kd)
         self._sealer = PQCCocoonSealer(store=self._store)
         self._verifier = PQCBootVerifier(store=self._store)

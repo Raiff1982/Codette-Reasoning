@@ -68,6 +68,25 @@ _RUNTIME = Path(tempfile.mkdtemp(prefix="codette-test-runtime-"))
 os.environ["CODETTE_RUNTIME_ROOT"] = str(_RUNTIME)
 os.environ.setdefault("CODETTE_GOVERNOR_LOG", str(_RUNTIME / "logs" / "governor_decisions.log"))
 
+# Amended 2026-12-16 (the line above is left as written; this one supersedes it).
+# setdefault let a CODETTE_GOVERNOR_LOG already set in the shell win, so a run on
+# her machine could still write her real governor log. The 2026-12-15 audit also
+# noticed that the runtime root does not cover the KEYS. CognitionCocooner loads
+# the dream key at construction (CODETTE_DREAMS_KEY, else LOCALAPPDATA/home), and
+# every cocoon written in a test was sealed with the real PQC keys in
+# ~/.codette/pqc (or created them). All of these are now set unconditionally, before
+# import, to throwaway paths. Tests that need a specific value still monkeypatch
+# their own.
+_ISOLATED_PATHS = {
+    "CODETTE_GOVERNOR_LOG": _RUNTIME / "logs" / "governor_decisions.log",
+    "CODETTE_DREAMS_KEY": _RUNTIME / "keys" / "dreams.key",
+    "CODETTE_KHRALEXI_DIR": _RUNTIME / "khralexi",
+    "CODETTE_KHRALEXI_KEY": _RUNTIME / "keys" / "khralexi.key",
+    "CODETTE_PQC_KEY_DIR": _RUNTIME / "keys" / "pqc",
+}
+for _name, _path in _ISOLATED_PATHS.items():
+    os.environ[_name] = str(_path)
+
 # Her real stores, watched by machinery only (size, mtime). Never opened.
 WATCHED = [
     REPO / "data" / "codette_memory.db",
