@@ -64,6 +64,14 @@ conflicts."*
 - A docstring first said the live Gamma reads two opposed nodes as 1.0. Measured, it reads 0.0;
   the docstring gives the measured cases.
 
+## After the handoff
+
+- `Codette_Skills/chatgpt-plugin/`: ChatGPT plugin v2.0 (Codette-style reasoning and the house
+  rules); the zip is built from it, not committed.
+- `experiments/double_well_pi_pulse/`: Jonathan's double-well pi-pulse script, run and checked.
+  As written it transfers 46.5% (the pulse is too short for its own calibration:
+  Delta_E * sigma = 0.78); at sigma = 10 it transfers 99.5%, full grid. Not wired into her system.
+
 ## End of day
 
 - PR #65 merged into `main` (`82d46a7`); issues #63 and #64 closed; 0 open Dependabot alerts.
