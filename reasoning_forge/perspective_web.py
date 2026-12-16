@@ -131,6 +131,12 @@ class IdentityGlyph:
     attractor_signature: Optional[str] = None
 
 
+# Version of the numbers this module reports (added 2026-12-16). Bump when a
+# formula changes. "2026-12-16c": Gamma is the circular mean resultant length
+# (was mean |cos|), and the RMS anomaly rule is live.
+METRIC_VERSION = "2026-12-16c"
+
+
 @dataclass
 class PropagationResult:
     """Structural encapsulation payload tracing the belief trajectory matrix."""
@@ -505,54 +511,54 @@ class QuantumSpiderweb:
     # -- Metrical Phase Estimation Layering ----------------------------------
 
     def phase_coherence(self) -> float:
-        """
-        Computes Global Alignment Metric Wave Index Array Components (Gamma Index Metrics).
-        Expression tracks global mean vector clustering angles across current memory arrays.
-        """
-        if len(self.nodes) < 2:
-            return 1.0
+        """Gamma: mean resultant length of the node phases, in [0, 1].
 
-        angles = []
-        for node in self.nodes.values():
-            angles.append(math.atan2(node.state.phi, node.state.psi + 1e-10))
+        SWITCHED 2026-12-16, Jonathan: *"switch on the circular coherence
+        measure"*. Until then this returned mean(|cos(theta_i - mean(theta))|),
+        an arithmetic mean of angles with |cos|, which counts a node pointing the
+        opposite way as aligned and so reads high: three nodes spread evenly
+        round the circle read 0.6667 where they cancel (0 here), and four nodes
+        at 0 with one at pi read 0.809 (0.6 here). That formula is kept as
+        ``phase_coherence_abscos`` for reading old series; it is not live.
 
-        angles_arr = np.array(angles, dtype=np.float64)
-        mean_theta = np.mean(angles_arr)
-        
-        coherences = np.abs(np.cos(angles_arr - mean_theta))
-        gamma = float(np.mean(coherences))
-
-        self._global_tension_history.append(1.0 - gamma)
-        return float(round(gamma, 4))
-
-    def phase_coherence_circular(self) -> float:
-        """SHADOW, added 2026-12-16: mean resultant length of the node phases.
-
-        ``phase_coherence`` above takes the arithmetic mean of the angles and
-        then |cos| of each angle's distance from it. The |cos| counts a node
-        pointing the opposite way along that axis as aligned, so the value runs
-        high: three nodes spread evenly round the circle read 0.6667 (they
-        cancel, so 0 here), and four nodes at 0 with one at pi read 0.809 (0.6
-        here). Measured 2026-12-16. This is the standard circular measure
-        (stock). It does not replace the
-        live value and does not touch the tension history: changing what Gamma
-        means changes her dashboard and any series already plotted, and that is
-        Jonathan's decision (action list item 8).
+        This is the standard circular measure (stock), and the same quantity
+        ``quantum_spiderweb.phase_coherence`` already computes. The tension
+        history still records 1 - Gamma, so convergence is judged on the new
+        value: tension now reads higher wherever the old formula read high.
         """
         if len(self.nodes) < 2:
             return 1.0
         angles = np.array([math.atan2(n.state.phi, n.state.psi + 1e-10)
                            for n in self.nodes.values()], dtype=np.float64)
-        return float(round(float(np.abs(np.mean(np.exp(1j * angles)))), 4))
+        gamma = float(np.abs(np.mean(np.exp(1j * angles))))
+        self._global_tension_history.append(1.0 - gamma)
+        return float(round(gamma, 4))
 
-    def _compute_phase_coherence_readonly(self) -> float:
-        """Evaluates framework alignment indices cleanly without mutating global telemetry queues."""
+    def phase_coherence_circular(self) -> float:
+        """Read-only circular Gamma. Added 2026-12-16 as a SHADOW beside the old
+        live value; since the switch the same day it equals ``phase_coherence``
+        but does not record into the tension history."""
+        return self._compute_phase_coherence_readonly()
+
+    def phase_coherence_abscos(self) -> float:
+        """The Gamma that was live until 2026-12-16, read-only, for old series.
+
+        mean(|cos(theta_i - mean(theta))|). Not used by anything live."""
         if len(self.nodes) < 2:
             return 1.0
-        angles = [math.atan2(n.state.phi, n.state.psi + 1e-10) for n in self.nodes.values()]
-        angles_arr = np.array(angles, dtype=np.float64)
+        angles_arr = np.array([math.atan2(n.state.phi, n.state.psi + 1e-10)
+                               for n in self.nodes.values()], dtype=np.float64)
         mean_theta = np.mean(angles_arr)
         return float(round(np.mean(np.abs(np.cos(angles_arr - mean_theta))), 4))
+
+    def _compute_phase_coherence_readonly(self) -> float:
+        """Circular Gamma without touching the tension history (2026-12-16; was
+        the |cos| formula, see ``phase_coherence``)."""
+        if len(self.nodes) < 2:
+            return 1.0
+        angles = np.array([math.atan2(n.state.phi, n.state.psi + 1e-10)
+                           for n in self.nodes.values()], dtype=np.float64)
+        return float(round(float(np.abs(np.mean(np.exp(1j * angles)))), 4))
 
     # -- Dynamic Cluster Topology Attractors ----------------------------------
 
@@ -758,6 +764,8 @@ class QuantumSpiderweb:
             ],
             "phase_coherence": self._compute_phase_coherence_readonly(),
             "global_tension_history": self._global_tension_history[-20:],
+            # Which Gamma these numbers use; a restored history may mix both.
+            "metric_version": METRIC_VERSION,
         }
 
     @classmethod

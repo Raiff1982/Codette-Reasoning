@@ -34,6 +34,7 @@ conflicts."*
 | `cafecaa` | Jonathan: *"switch on the anomaly rule"*. The RMS rule now rejects in both webs; the mean rule kept as an option for old runs |
 | `4cb844a` | "use web" is an explicit phrase; new visible `ask_web` tool lets her ask, and a short yes runs the research for what she asked. Her `web_search` tool unchanged. Page fix for object-shaped tool args |
 | `1d4eada` | N6: `codette_tools` loaded as two modules; `look` and `nameless` were wired to the wrong copy. One module now. Suite 1,778 passed, same failures as baseline |
+| `df962fc` (PR #66, open) | Jonathan: *"switch on the circular coherence measure"*. `perspective_web` Gamma is the circular measure; old one kept read-only. Suite 1,779 passed, same failures as baseline |
 
 ## Verified
 
@@ -49,6 +50,7 @@ conflicts."*
 - What she is measured by in production: the live anomaly rule and `perspective_web`'s Gamma stay
   as they were, with shadows beside them (the audit's own advice: shadow before changing).
   **Amended:** the anomaly rule was switched on at his word (`cafecaa`); the Gamma is still a shadow.
+  **Amended again:** the circular Gamma was switched on at his word too.
 - Papers and the Kaggle writeup text: corrections sit beside them.
 - ~~The identity key derivation (N1): needs a migration plan and his go-ahead.~~ Done the same day at his word (`9769abb`).
 - Nothing was posted to GitHub issues, Kaggle, Zenodo or the Hub.
@@ -61,3 +63,10 @@ conflicts."*
 - The list said `agentdette..md` was not in the repository. It is.
 - A docstring first said the live Gamma reads two opposed nodes as 1.0. Measured, it reads 0.0;
   the docstring gives the measured cases.
+
+## End of day
+
+- PR #65 merged into `main` (`82d46a7`); issues #63 and #64 closed; 0 open Dependabot alerts.
+- PR #66 open: the circular coherence measure.
+- Handoff: [HANDOFF_2026-12-16.md](HANDOFF_2026-12-16.md). Open items are at the top of
+  [START_HERE.md](START_HERE.md).
