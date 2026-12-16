@@ -365,6 +365,26 @@ def _resolve_web_research_request(query: str, allow_web_search: bool) -> tuple[b
         return True, "toggle"
     return False, ""
 
+def _settle_web_permission(query: str, allow_web_search: bool, trigger: str):
+    """Settle her `ask_web` request from the last turn against this reply.
+
+    Added 2026-12-16. A short yes grants it, and the research then runs for
+    what SHE asked; anything else lets it lapse (reasoning_forge/web_permission).
+    Returns (allow_web_search, trigger, web_research_query, granted_request).
+    """
+    granted = None
+    try:
+        from reasoning_forge import web_permission as _wp
+        _active = _get_active_session()
+        granted = _wp.resolve_turn(
+            getattr(_active, "session_id", "") if _active else "", query)
+    except Exception as e:
+        print(f"  [WEB] ask_web request could not be settled: {e}", flush=True)
+    if granted:
+        return True, "granted", granted["what"], granted
+    return allow_web_search, trigger, "", None
+
+
 # Server start time (for heartbeat uptime)
 _server_start_time = time.time()
 
@@ -1822,7 +1842,8 @@ def _worker_thread():
                         value_analysis_cocoons = _unified_memory.recall_value_analyses(query, max_results=max(1, min(2, memory_budget)))
                         decision_landmark_cocoons = _unified_memory.recall_by_domain("decision_landmark", limit=max(1, min(2, memory_budget)))
                         if allow_web_search:
-                            web_research_cocoons = _unified_memory.recall_web_research(query, max_results=2)
+                            web_research_cocoons = _unified_memory.recall_web_research(
+                                request.get("web_research_query") or query, max_results=2)
                         recall_source = "unified_memory"
                     else:
                         from reasoning_forge.cognition_cocooner import CognitionCocooner
@@ -2075,10 +2096,13 @@ def _worker_thread():
                         live_web_results = []
                         if memory_context_summary["web_research_used"] == 0:
                             from web_search import research_query
-                            live_web_results = [item.to_dict() for item in research_query(query, max_results=3)]
+                            # When she asked (ask_web) and was told yes, search for
+                            # what she asked, not for the word "yes".
+                            _web_q = request.get("web_research_query") or query
+                            live_web_results = [item.to_dict() for item in research_query(_web_q, max_results=3)]
                             if live_web_results and _unified_memory:
                                 _unified_memory.store_web_research(
-                                    query=query,
+                                    query=_web_q,
                                     summary=_summarize_web_research(live_web_results),
                                     sources=live_web_results,
                                 )
@@ -2091,6 +2115,12 @@ def _worker_thread():
                                 "\n---\n"
                                 "Use these cited web findings for current facts. Distinguish sourced facts from your own inference."
                             )
+                            if request.get("web_research_query"):
+                                enriched_query += (
+                                    "\nYou asked to check the web for: "
+                                    + request["web_research_query"]
+                                    + ". They said yes; these are the results."
+                                )
                             print(f"  [WORKER] Injected {len(web_sources[:3])} web research sources", flush=True)
                     except Exception as e:
                         print(f"  [WORKER] Web research skipped: {e}", flush=True)
@@ -2509,6 +2539,8 @@ def _worker_thread():
                     "web_sources": web_sources[:5],
                     "web_used": bool(web_sources),
                     "web_search_trigger": web_search_trigger,
+                    # Her ask_web request this reply answered, if any.
+                    "web_permission_granted": request.get("web_permission_granted"),
                 }
 
                 # ── Constraint Compliance Check ──
@@ -4085,6 +4117,10 @@ class CodetteHandler(SimpleHTTPRequestHandler):
 
         allow_web_search, web_search_trigger = _resolve_web_research_request(query, allow_web_search)
 
+        (allow_web_search, web_search_trigger, web_research_query,
+         web_permission_granted) = _settle_web_permission(
+            query, allow_web_search, web_search_trigger)
+
         # If model is still loading, wait up to 5 minutes for it to finish
         with _orchestrator_status_lock:
             status_state = _orchestrator_status.get("state")
@@ -4110,6 +4146,8 @@ class CodetteHandler(SimpleHTTPRequestHandler):
             "max_adapters": max_adapters,
             "allow_web_search": allow_web_search,
             "web_search_trigger": web_search_trigger,
+            "web_research_query": web_research_query,
+            "web_permission_granted": web_permission_granted,
             "full_synthesis": full_synthesis,
         })
 
