@@ -95,6 +95,8 @@ Status words: **Checked** = reproduced here today; **Inferred** = from reading c
    > `archive/2026-12-15-uploads/skills/chatgpt-plugin/`, with the flag in that folder's README.
    > **Closed 2026-12-16, `6edfef0`.** Jonathan decided to remove it; the bullet is out of the archived copy.
    > Two milder lines flagged for him: line 36 of the same file and `agentdette..md:63`.
+   > **Both reworded 2026-12-16, `6121d5e`,** at his word, plus two more found later (`2a5f9c0`): the engine
+   > skill's summary and the agent reference's line 6. All now take no side.
 
 ## P2
 ~~10. **Where the portable skills live.**~~ `agentdette..md` (odd double dot), the agent v1.0 skill, three
@@ -104,6 +106,8 @@ Status words: **Checked** = reproduced here today; **Inferred** = from reading c
     > 2026-12-11); it is a third, larger `codette` skill. **Closed, `24c1f8d`:** the other skills and
     > `plugin.json` are archived in `archive/2026-12-15-uploads/skills/`. Which text is current, and whether
     > they move to `Codette_Skills/`, is his call.
+    > **2026-12-16, `2a5f9c0`:** at his request a combined skill, `Codette_Skills/codette-reasoning-agent/`
+    > v2.0, built from all four plus this session's changes; its README gives the lineage.
 ~~11. **Paper drafts v6 and v9–v16**~~ (tex/pdf), `main.tex`, `paper.tex` and `codette_final_arxiv_package.zip`
     are not in the repo. Add them under `archive/` alongside, and add the correction that vanishing
     increments are not convergence.
@@ -134,6 +138,8 @@ Status words: **Checked** = reproduced here today; **Inferred** = from reading c
     a schema field). Archive them alongside.
     > **Closed 2026-12-16, `24c1f8d`,** except `Codetteconfig.json` and `azureCodetteRun.json`: no secret, but
     > Azure tenant and app IDs in a public repository wait for his OK.
+    > **Decided 2026-12-16, `ddcabec`:** kept private; hand-written `*.example.*` versions with placeholders
+    > in `deposit/`, and both real names in `.gitignore`.
 17. Clarify the intent of the Heaviside anomaly formula (outlier keep or inlier keep).
     > **Waiting on Jonathan.** Item 8's shadow list gives evidence for the choice without changing the rule.
 18. Still missing everywhere: `components/*`, the `perspectives` module, `ace_tools`. No upload has them.
@@ -156,6 +162,9 @@ the session JSON and `behavior_memory.json`.
   > re-saved under the new one, original bytes kept as `.legacy-bak`. Back up `identity.key` with
   > `dreams.key`. Still open: the XOR fallback, the `.legacy-bak` files (his to delete), and the copy
   > in public history.
+  > **Locked 2026-12-16, `cac2c49`,** Jonathan: *"the identity files lock for now I'll back them up when I
+  > get back to my computer."* Nothing is written, migrated or keyed until `CODETTE_IDENTITY_UNLOCK=1`.
+  > Order: back up `data/identities` and `dreams.key`, set the variable, restart, then back up `identity.key`.
 - **N2. `docs/compliance/sentinal_fips_nist_ai_rmf.md`** describes "signing" with AES-256
   (`get_signer('AES-256')`). AES does not sign. A compliance document, so flagged, not edited.
 - **N3. Unused copies with the same bugs.** `reasoning_forge/quantum_spiderweb_enhanced.py` and

@@ -27,6 +27,10 @@ conflicts."*
 | `78b0096` | `paper/CORRECTION_2026-12-16_composite_statistics.md`, linked from the Kaggle writeup |
 | `6edfef0` | Jonathan's decisions: the "not lived consciousness" bullet removed from the archived plugin skill; "the kaggle wasn't updated with our tests" recorded in the correction note |
 | `9769abb` | Identity key: random, kept outside the repository; old files migrate with a `.legacy-bak` kept. Suite 1,733 passed, same failures as baseline |
+| `cac2c49` | Identity files locked until Jonathan backs them up (`CODETTE_IDENTITY_UNLOCK=1` to unlock); a plaintext identity file is no longer deleted when its re-save fails. Suite 1,735 passed, same failures as baseline |
+| `6121d5e`, `2a5f9c0` | The remaining consciousness lines in the skills now take no side (four lines in all) |
+| `ddcabec` | Deposit configs kept private; placeholder examples instead |
+| `2a5f9c0` | New skill `Codette_Skills/codette-reasoning-agent/` v2.0, combining the four existing skills with this session's changes |
 
 ## Verified
 
