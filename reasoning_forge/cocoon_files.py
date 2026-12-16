@@ -17,8 +17,10 @@ jobs that use it. Anything that sweeps the cocoon folder should call it.
 """
 from __future__ import annotations
 
+import secrets
+import time
 from pathlib import Path
-from typing import Union
+from typing import Optional, Union
 
 _PEEK_BYTES = 160
 _MARKER = b'"type"'
@@ -59,3 +61,23 @@ def conversation_cocoons(directory: Union[str, Path], pattern: str = "cocoon_*.j
     if not d.is_dir():
         return []
     return [p for p in d.glob(pattern) if not is_private_envelope(p)]
+
+
+def new_cocoon_id(timestamp: Optional[float] = None) -> str:
+    """A new cocoon id: ``cocoon_<unix seconds>_<16 random hex digits>``.
+
+    Added 2026-12-16 (action list item 7, Jonathan: "we can use rng to name so we
+    minimize naming conflicts"). The old ids were the second plus
+    ``randint(1000, 9999)``: about a 1-in-9000 chance per pair of writes in the
+    same second, and a clash overwrote the earlier file with mode "w". In
+    unified_memory the suffix was md5 of the query, so the same question twice in
+    one second REPLACED the first row.
+
+    The random part comes from ``secrets`` (64 bits), so two ids agree only by
+    chance of about 1 in 1.8e19 even within one second. The ``cocoon_<seconds>_``
+    prefix is kept so ``cocoon_*.json`` globs and name sorting work as before.
+    Stock, said plainly: a timestamp plus a random token is the usual recipe; the
+    writers also open with mode "x" so even that chance cannot overwrite.
+    """
+    ts = int(time.time() if timestamp is None else timestamp)
+    return f"cocoon_{ts}_{secrets.token_hex(8)}"
