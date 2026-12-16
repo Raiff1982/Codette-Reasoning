@@ -3060,6 +3060,56 @@ def _worker_thread():
             traceback.print_exc()
 
 
+# ── Who may talk to this server (added 2026-12-16) ─────────────────────────────
+# The server binds 127.0.0.1, but a loopback bind is not an access boundary for a
+# browser. Every JSON reply used to carry `Access-Control-Allow-Origin: *`, so any
+# web page open in the same browser could read her replies. POST
+# /api/session/export needs no body, so the browser sends it without asking first
+# and hands back the whole conversation. Two checks close that:
+#   * Host must be loopback. This stops DNS rebinding (a foreign name resolving to
+#     127.0.0.1), which would otherwise make a foreign page "same-origin".
+#   * Origin, when the browser sends one, must be this server itself, or a value
+#     listed in CODETTE_ALLOWED_ORIGINS (comma-separated, exact match).
+# Clients that send no Origin (curl, the MCP bridge, the Python benchmarks) are
+# unaffected. This is stock same-origin practice, not something specific to her.
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1", "[::1]"}
+
+
+def _split_host_port(value: str):
+    value = (value or "").strip().lower()
+    if value.startswith("["):                      # [::1]:7860
+        end = value.find("]")
+        host, rest = value[:end + 1], value[end + 1:]
+        return host, rest[1:] if rest.startswith(":") else ""
+    if value.count(":") == 1:
+        host, port = value.split(":", 1)
+        return host, port
+    return value, ""
+
+
+def request_origin_ok(host_header, origin_header, extra_allowed=None):
+    """(allowed, reason). Pure function of the two headers, so it can be tested."""
+    host, port = _split_host_port(host_header or "")
+    if host not in _LOOPBACK_HOSTS:
+        return False, "host not loopback"
+    if origin_header is None or origin_header == "":
+        return True, "no origin (non-browser client)"
+    origin = origin_header.strip().lower()
+    allowed = {o.strip().lower().rstrip("/") for o in (extra_allowed or []) if o.strip()}
+    if origin.rstrip("/") in allowed:
+        return True, "origin allow-listed"
+    if not origin.startswith("http://"):
+        return False, "origin scheme"              # includes the literal "null"
+    o_host, o_port = _split_host_port(origin[len("http://"):].split("/", 1)[0])
+    if o_host in _LOOPBACK_HOSTS and o_port == port:
+        return True, "same origin"
+    return False, "cross-origin"
+
+
+def _extra_allowed_origins():
+    return [o for o in os.environ.get("CODETTE_ALLOWED_ORIGINS", "").split(",") if o.strip()]
+
+
 class CodetteHandler(SimpleHTTPRequestHandler):
     """Custom HTTP handler for Codette API + static files."""
 
@@ -3088,7 +3138,24 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         tag = "static" if is_static else "  http"
         print(f"  [{time.strftime('%H:%M:%S')}] [{tag}] {msg}", flush=True)
 
+    def _reject_foreign(self) -> bool:
+        """True (and a 403 sent) when the request fails request_origin_ok."""
+        ok, reason = request_origin_ok(self.headers.get("Host"), self.headers.get("Origin"),
+                                       _extra_allowed_origins())
+        if ok:
+            return False
+        print(f"  [ORIGIN] refused {self.command} {urlparse(self.path).path}: {reason}", flush=True)
+        body = json.dumps({"error": "Forbidden: request origin not allowed"}).encode("utf-8")
+        self.send_response(403)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return True
+
     def do_GET(self):
+        if self._reject_foreign():
+            return
         parsed = urlparse(self.path)
         path = parsed.path
 
@@ -3554,6 +3621,8 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_POST(self):
+        if self._reject_foreign():
+            return
         parsed = urlparse(self.path)
         path = parsed.path
 
@@ -3776,7 +3845,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", len(body))
-            self.send_header("Access-Control-Allow-Origin", "*")
+            # (2026-12-16) `Access-Control-Allow-Origin: *` removed here; see request_origin_ok.
             self.end_headers()
             self.wfile.write(body)
             self.wfile.flush()
@@ -3988,7 +4057,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-cache")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        # (2026-12-16) `Access-Control-Allow-Origin: *` removed here; see request_origin_ok.
         self.send_header("Connection", "keep-alive")
         self.end_headers()
 
@@ -4096,7 +4165,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.send_header("Content-Length", len(body))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        # (2026-12-16) `Access-Control-Allow-Origin: *` removed here; see request_origin_ok.
         self.end_headers()
         self.wfile.write(body)
 
