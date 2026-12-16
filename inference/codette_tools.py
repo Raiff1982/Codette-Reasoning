@@ -30,6 +30,20 @@ import traceback
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Any
 
+# One module, two import names (2026-12-16, N6). The server imports this file
+# as `inference.codette_tools`; the orchestrators and the backend import it as
+# `codette_tools`. Python treats those as two modules, each with its own
+# `_PIPELINE` and `_NAMELESS`. Measured: a `set_pipeline_state` through one name
+# was invisible through the other, so `look` never saw what the server
+# published, and `drain_nameless` emptied a list the `nameless` tool never wrote
+# to. Registering this module under both names, before anything else runs,
+# makes whichever import comes second get this same object. Stock module
+# aliasing; the reason is the shared state above, not style.
+import sys as _sys
+for _alias in ("codette_tools", "inference.codette_tools"):
+    _sys.modules.setdefault(_alias, _sys.modules[__name__])
+del _alias
+
 try:
     from .runtime_env import (
         bootstrap_environment,
