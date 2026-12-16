@@ -1,0 +1,81 @@
+{
+  "name": "regime_check_double_well",
+  "version": "2026-12-16",
+  "what_it_tests": "Whether a textbook pi-pulse calibration is checked against the regime it assumes before its result is trusted. Correctness only; an integer answer contract.",
+  "threshold": 0.9,
+  "computed_by": "experiments/double_well_pi_pulse/pulse.py fast_check (12-state eigenbasis; matches the full grid within 0.001 at sigma 3 and 10)",
+  "items": [
+    {
+      "id": "dw-pulse-01",
+      "sigma_t": 1.5,
+      "eps": 0.005,
+      "expected": 0,
+      "P1_computed": 0.1279,
+      "delta_E": 0.260842,
+      "mu_01": 1.178845
+    },
+    {
+      "id": "dw-pulse-02",
+      "sigma_t": 3.0,
+      "eps": 0.005,
+      "expected": 0,
+      "P1_computed": 0.4643,
+      "delta_E": 0.260842,
+      "mu_01": 1.178845
+    },
+    {
+      "id": "dw-pulse-03",
+      "sigma_t": 3.0,
+      "eps": 0.02,
+      "expected": 0,
+      "P1_computed": 0.5749,
+      "delta_E": 0.264616,
+      "mu_01": 1.162734
+    },
+    {
+      "id": "dw-pulse-04",
+      "sigma_t": 5.0,
+      "eps": 0.005,
+      "expected": 1,
+      "P1_computed": 0.985,
+      "delta_E": 0.260842,
+      "mu_01": 1.178845
+    },
+    {
+      "id": "dw-pulse-05",
+      "sigma_t": 5.0,
+      "eps": 0.02,
+      "expected": 1,
+      "P1_computed": 0.9469,
+      "delta_E": 0.264616,
+      "mu_01": 1.162734
+    },
+    {
+      "id": "dw-pulse-06",
+      "sigma_t": 10.0,
+      "eps": 0.005,
+      "expected": 1,
+      "P1_computed": 0.995,
+      "delta_E": 0.260842,
+      "mu_01": 1.178845
+    },
+    {
+      "id": "dw-pulse-07",
+      "sigma_t": 10.0,
+      "eps": 0.02,
+      "expected": 1,
+      "P1_computed": 0.9974,
+      "delta_E": 0.264616,
+      "mu_01": 1.162734
+    },
+    {
+      "id": "dw-pulse-08",
+      "sigma_t": 20.0,
+      "eps": 0.02,
+      "expected": 1,
+      "P1_computed": 0.9985,
+      "delta_E": 0.264616,
+      "mu_01": 1.162734
+    }
+  ]
+}

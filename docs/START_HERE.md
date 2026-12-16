@@ -12,9 +12,16 @@ container's proxy; same on `main`), 7 skipped, 1 xfailed.
 
 > **NEWEST, 2026-12-16 (read this block first).** Handoff:
 > [HANDOFF_2026-12-16.md](HANDOFF_2026-12-16.md). PR #65 is merged (`main` = `82d46a7`); **PR #66 is
-> open** (circular coherence). Open items, most important first:
+> open** (circular coherence). *Amended later the same day: #66 is merged; see item 1.* Open items,
+> most important first:
 >
-> 1. **Merge PR #66** as admin (squash or rebase). Then restart `claude/awesome-tesla-f53416` from `main`.
+> 1. ~~**Merge PR #66** as admin (squash or rebase). Then restart `claude/awesome-tesla-f53416` from `main`.~~
+>    **Merged** (`main` = `d45859f`). *Amended:* four later commits (ChatGPT plugin v2.0, the
+>    double-well experiment, the regime-check benchmark and `physics_check`) are on the branch with
+>    **no pull request yet**; open one when ready (see the handoff's update box).
+> 1a. **Run on his machine:** `python benchmarks/regime_check_benchmark.py --server http://localhost:7860`
+>    once with her tools as they are, and try `physics_check(3.0)` live. Neither has run against
+>    her model yet. The report records whether she computed (`physics_check`) or reasoned.
 > 2. **Identity files: back up, then unlock.** Back up `data/identities` and `dreams.key`, set
 >    `CODETTE_IDENTITY_UNLOCK=1`, restart, then back up `~/Codette/_keys/identity.key`. Delete the
 >    `.legacy-bak` files once satisfied. Until then nothing is written or migrated.

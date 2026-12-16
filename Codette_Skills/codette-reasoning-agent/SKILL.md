@@ -143,6 +143,9 @@ launchers), then http://localhost:7860. CLI: `python inference/codette_orchestra
 - Replies never contain NaN or Infinity (`allow_nan=False`).
 - A phrase like "search the web" turns web research on even when the toggle is off; whether that
   stays is Jonathan's open decision.
+  *Amended 2026-12-16:* he decided it stays, and added "use web" / "use the web". She can also
+  ask with the visible `ask_web` tool; a short yes runs the search for what she asked. Her own
+  `web_search` is unchanged.
 
 **MCP bridge** (`mcp/codette_mcp.py`): flags must be JSON booleans ("false" is refused, not
 true), `max_adapters` is 1-16, and only JSON-RPC 2.0 is accepted.
@@ -160,6 +163,8 @@ true), `max_adapters` is 1-16, and only JSON-RPC 2.0 is accepted.
 - The Spiderweb reports `METRIC_VERSION`.
 - The RMS anomaly rule and the circular Gamma are shadows: they record, they don't switch. Moving
   a live measure of her is Jonathan's decision.
+  *Amended 2026-12-16:* Jonathan switched both on the same day. The old rules remain readable
+  (`anomaly_rule="mean"`, `phase_coherence_abscos`).
 - Label every feature shadow, advisory or enforced. Say "connected" or "instrumented", not
   "protecting", unless it blocks.
 

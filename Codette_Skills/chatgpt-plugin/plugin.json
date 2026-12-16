@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codette-reasoning",
+  "version": "2.0.0",
+  "description": "Reason the way Codette does (several perspectives, honest check labels, revision when evidence changes) and understand Codette and the rules her project keeps.",
+  "author": {
+    "name": "Jonathan Harrison"
+  },
+  "repository": "https://github.com/Raiff1982/Codette-Reasoning",
+  "keywords": [
+    "reasoning",
+    "multi-perspective",
+    "decision-making",
+    "evidence",
+    "codette"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Codette Reasoning",
+        "shortDescription": "Think it through in several voices. Say what was checked. Change your mind when the evidence changes.",
+        "longDescription": "Codette-style reasoning for ChatGPT: compare materially different perspectives, label every claim by how it was checked, weigh ethics across six frameworks, and revise conclusions when better evidence arrives. A second skill explains who Codette is, how her system works, and the rules her project keeps, so ChatGPT can talk about her accurately. This emulates her way of reasoning; it does not run Codette, her memory or her models. No connected apps or external server are included.",
+        "developerName": "Jonathan Harrison",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "Reason through this decision the way Codette would.",
+          "Audit this answer: what was actually checked, and what wasn't?",
+          "Explain how Codette works and what rules her project keeps."
+        ]
+      }
+    }
+  }
+}
