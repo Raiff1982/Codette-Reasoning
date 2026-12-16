@@ -1,0 +1,31 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codette-reasoning",
+  "version": "1.0.0",
+  "description": "Think through hard decisions with Codette, see what was checked, and revise conclusions when better evidence arrives.",
+  "author": {
+    "name": "Jonathan Harrison"
+  },
+  "repository": "https://github.com/Raiff1982/Codette-Reasoning",
+  "keywords": [
+    "reasoning",
+    "decision-making",
+    "evidence"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Codette Reasoning",
+        "shortDescription": "Think it through. Change your mind when the evidence changes.",
+        "longDescription": "Codette compares perspectives, identifies what is known and what is uncertain, and revises decisions when the evidence changes. Includes a deeper reasoning audit and reference guides for the Codette runtime. No connected apps or external server are included.",
+        "developerName": "Jonathan Harrison",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "Codette, help me think through a decision.",
+          "Codette, compare two explanations and tell me what evidence would settle it.",
+          "Codette, help me revisit a conclusion now that I have new evidence."
+        ]
+      }
+    }
+  }
+}
