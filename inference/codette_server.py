@@ -3141,6 +3141,18 @@ def _flag_value(v) -> bool:
     return False
 
 
+DEFAULT_MAX_BODY_BYTES = 16 * 1024 * 1024
+
+
+def max_body_bytes() -> int:
+    """Upper bound on a POST body, from CODETTE_MAX_BODY_BYTES (2026-12-16)."""
+    try:
+        v = int(os.environ.get("CODETTE_MAX_BODY_BYTES", "").strip())
+        return v if v > 0 else DEFAULT_MAX_BODY_BYTES
+    except ValueError:
+        return DEFAULT_MAX_BODY_BYTES
+
+
 def _extra_allowed_origins():
     return [o for o in os.environ.get("CODETTE_ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
@@ -3184,6 +3196,41 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         self.send_response(403)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return True
+
+    def _reject_bad_length(self) -> bool:
+        """True (and 400/413 sent) when Content-Length is invalid or too large.
+
+        Added 2026-12-16 (action list item 13): every POST handler read
+        Content-Length bytes into memory with no upper bound, and a negative or
+        non-numeric value raised inside the handler. Checked here, before any
+        handler reads the body. The cap is CODETTE_MAX_BODY_BYTES (default
+        16 MiB, enough for a session import; attachments are capped separately
+        at 5 x 512 KB by the guardian). Stock pattern, said plainly.
+        """
+        raw = self.headers.get("Content-Length")
+        if raw is None:
+            return False
+        try:
+            length = int(raw.strip())
+        except (ValueError, AttributeError):
+            length = -1
+        cap = max_body_bytes()
+        if length < 0:
+            status, msg = 400, "Invalid Content-Length"
+        elif length > cap:
+            status, msg = 413, f"Request body too large (limit {cap} bytes)"
+        else:
+            return False
+        print(f"  [BODY] refused {urlparse(self.path).path}: {msg}", flush=True)
+        body = json.dumps({"error": msg}).encode("utf-8")
+        self.close_connection = True   # the body was not read
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(body)
         return True
@@ -3657,6 +3704,8 @@ class CodetteHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         if self._reject_foreign():
+            return
+        if self._reject_bad_length():
             return
         parsed = urlparse(self.path)
         path = parsed.path
