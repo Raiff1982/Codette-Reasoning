@@ -42,6 +42,29 @@ except ImportError:
 # Data structures
 # ---------------------------------------------------------------------------
 
+# Version of the numbers this module reports. Bump when a formula changes, so a
+# plotted series never mixes two definitions (research audit, 2026-12-15).
+# 2026-12-16: stdlib fallback coherence and glyph energy now equal the NumPy
+# branch; propagation `hops` is the distance reached, not the cap.
+# 2026-12-16b: the RMS anomaly rule is live (was shadow-only in "2026-12-16").
+METRIC_VERSION = "2026-12-16b"
+
+
+def _resultant_length(angles) -> float:
+    """Mean resultant length R = |mean(exp(i*theta))|, in [0, 1].
+
+    Stock circular statistics: 1 when all angles agree, 0 when they cancel.
+    This is what the NumPy branch of phase_coherence already computed.
+    """
+    s = c = 0.0
+    n = 0
+    for a in angles:
+        s += math.sin(a)
+        c += math.cos(a)
+        n += 1
+    return math.sqrt(s * s + c * c) / n if n else 1.0
+
+
 @dataclass
 class NodeState:
     """5D quantum state for a spiderweb node.
@@ -148,6 +171,22 @@ class PropagationResult:
     hops: int
     propagation_time: float = 0.0
     total_energy: float = 0.0
+    # Added 2026-12-16 (action list item 8, from the 2026-12-15 research audit).
+    # ``hops`` above used to report the configured cap even when only the origin
+    # was visited; it now reports the furthest hop actually accepted, and the cap
+    # is kept here.
+    max_hops: int = 0
+    # Added 2026-12-16 as SHADOW ONLY: nodes the RMS rule would have rejected
+    # that the mean rule let through. The mean rule compares averages, so a
+    # belief like (100, -100, 0, 0, 0) averages to 0 and passes (measured
+    # tension 20,000).
+    # AMENDED 2026-12-16, Jonathan switched the RMS rule on ("switch on the
+    # anomaly rule"). This list now names the nodes rejected *only* because of
+    # the RMS rule, i.e. those the old mean rule would have accepted. Each is
+    # also in ``anomalies_rejected``. The name is kept so callers do not break.
+    anomalies_shadow_rms: List[str] = field(default_factory=list)
+    # Which rule decided: "rms" (default since 2026-12-16) or "mean" (before).
+    anomaly_rule: str = "rms"
 
 
 # ---------------------------------------------------------------------------
@@ -164,7 +203,14 @@ class QuantumSpiderweb:
         anomaly_delta: float = 2.0,
         glyph_components: int = 8,
         max_history: int = 50,
+        anomaly_rule: str = "rms",
     ):
+        # 2026-12-16: "rms" rejects when the RMS of the 5D difference exceeds
+        # anomaly_delta; "mean" is the rule used before that date (compare the
+        # averages only), kept for comparison and reproducing old runs.
+        if anomaly_rule not in ("rms", "mean"):
+            raise ValueError("anomaly_rule must be 'rms' or 'mean'")
+        self.anomaly_rule = anomaly_rule
         self.contraction_ratio = contraction_ratio
         self.tension_threshold = tension_threshold
         self.anomaly_delta = anomaly_delta
@@ -298,6 +344,8 @@ class QuantumSpiderweb:
         queue.append((origin, belief, 0))
         seen: Set[str] = {origin}
         total_energy = 0.0
+        shadow_rms: List[str] = []
+        max_hop_reached = 0
 
         while queue:
             node_id, incoming_belief, hop = queue.popleft()
@@ -331,9 +379,18 @@ class QuantumSpiderweb:
 
             # Eq. 8: anomaly rejection filter
             # A(x) = x * (1 - Theta(delta - |x - mu|))
-            if abs(incoming_mean - mu) > self.anomaly_delta:
+            # RMS rule (live since 2026-12-16, Jonathan's decision): the RMS of
+            # the difference is always >= |difference of means|, so it rejects
+            # everything the mean rule rejects plus beliefs whose components
+            # cancel in the average.
+            mean_reject = abs(incoming_mean - mu) > self.anomaly_delta
+            rms_reject = math.sqrt(xi / max(len(current_arr), 1)) > self.anomaly_delta
+            if mean_reject or (self.anomaly_rule == "rms" and rms_reject):
                 anomalies.append(node_id)
+                if rms_reject and not mean_reject:
+                    shadow_rms.append(node_id)
                 continue
+            max_hop_reached = max(max_hop_reached, hop)
 
             # Update state: weighted blend toward incoming belief
             blend = 0.3 * attenuation  # stronger blend when closer to origin
@@ -368,9 +425,12 @@ class QuantumSpiderweb:
             visited=visited,
             tension_map=tension_map,
             anomalies_rejected=anomalies,
-            hops=max_hops,
+            hops=max_hop_reached,          # was: hops=max_hops (the cap)
             propagation_time=propagation_time,
             total_energy=total_energy,
+            max_hops=max_hops,
+            anomalies_shadow_rms=shadow_rms,
+            anomaly_rule=self.anomaly_rule,
         )
 
     # -- entanglement sync -------------------------------------------------
@@ -493,13 +553,14 @@ class QuantumSpiderweb:
             cos_sum = np.sum(np.cos(angles))
             gamma = float(np.sqrt(sin_sum**2 + cos_sum**2) / len(angles))
         else:
-            angles = []
-            for node in self.nodes.values():
-                theta = math.atan2(node.state.phi, node.state.psi + 1e-10)
-                angles.append(theta)
-            mean_theta = sum(angles) / len(angles)
-            coherences = [abs(math.cos(a - mean_theta)) for a in angles]
-            gamma = sum(coherences) / len(coherences)
+            # Was mean(|cos(theta_i - arithmetic mean of theta)|), which is not the
+            # quantity the NumPy branch computes: three angles at 0, 2pi/3, 4pi/3
+            # gave 1.0 here and 0.3333 there. Now the same circular resultant
+            # length in both branches (2026-12-16). The docstring formula above is
+            # left as written; it describes neither branch exactly.
+            gamma = _resultant_length(
+                math.atan2(node.state.phi, node.state.psi + 1e-10)
+                for node in self.nodes.values())
 
         self._global_tension_history.append(1.0 - gamma)
         return round(gamma, 4)
@@ -623,13 +684,10 @@ class QuantumSpiderweb:
             sin_sum = np.sum(np.sin(angles))
             cos_sum = np.sum(np.cos(angles))
             return float(round(np.sqrt(sin_sum**2 + cos_sum**2) / len(angles), 4))
-        angles = []
-        for node in self.nodes.values():
-            theta = math.atan2(node.state.phi, node.state.psi + 1e-10)
-            angles.append(theta)
-        mean_theta = sum(angles) / len(angles)
-        coherences = [abs(math.cos(a - mean_theta)) for a in angles]
-        return round(sum(coherences) / len(coherences), 4)
+        # Same circular resultant as the NumPy branch (was mean |cos|, 2026-12-16).
+        return round(_resultant_length(
+            math.atan2(node.state.phi, node.state.psi + 1e-10)
+            for node in self.nodes.values()), 4)
 
     # -- attractor detection -----------------------------------------------
 
@@ -740,7 +798,13 @@ class QuantumSpiderweb:
                 imag = sum(history[n] * math.sin(2 * math.pi * k * n / N) for n in range(N))
                 components.append(math.sqrt(real * real + imag * imag))
                 phases.append(math.atan2(imag, real))
-            energy = sum(x * x for x in history) / len(history)
+            # Was mean(x^2). The NumPy branch computes sum|F|^2 / N, which by
+            # Parseval is sum(x^2), so four unit tensions gave no glyph with
+            # NumPy and stability 0.5 here. Matched to the NumPy branch
+            # (2026-12-16). That energy grows with history length (maxlen 50);
+            # whether it should be mean(x^2) instead is open, because it moves
+            # the 0.3 stability threshold: see the action list, item 8.
+            energy = sum(x * x for x in history)
 
         # Eq. 6: stability criterion
         stability = 1.0 / (1.0 + energy)
@@ -774,6 +838,9 @@ class QuantumSpiderweb:
 
         Returns (is_converging, mean_tension).
         """
+        # Added 2026-12-16: window 1 divided by zero (window // 2 == 0).
+        if not isinstance(window, int) or isinstance(window, bool) or window < 2:
+            raise ValueError(f"window must be an int >= 2, got {window!r}")
         if len(self._global_tension_history) < window:
             return False, 1.0
 
@@ -1028,6 +1095,7 @@ class QuantumSpiderweb:
             "glyphs": len(self.glyphs),
             "attractors": len(self.detect_attractors()),
             "propagation_stats": dict(self._propagation_stats),
+            "metric_version": METRIC_VERSION,
         }
 
     # -- serialization -----------------------------------------------------

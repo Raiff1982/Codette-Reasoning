@@ -30,6 +30,20 @@ import traceback
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Any
 
+# One module, two import names (2026-12-16, N6). The server imports this file
+# as `inference.codette_tools`; the orchestrators and the backend import it as
+# `codette_tools`. Python treats those as two modules, each with its own
+# `_PIPELINE` and `_NAMELESS`. Measured: a `set_pipeline_state` through one name
+# was invisible through the other, so `look` never saw what the server
+# published, and `drain_nameless` emptied a list the `nameless` tool never wrote
+# to. Registering this module under both names, before anything else runs,
+# makes whichever import comes second get this same object. Stock module
+# aliasing; the reason is the shared state above, not style.
+import sys as _sys
+for _alias in ("codette_tools", "inference.codette_tools"):
+    _sys.modules.setdefault(_alias, _sys.modules[__name__])
+del _alias
+
 try:
     from .runtime_env import (
         bootstrap_environment,
@@ -469,6 +483,25 @@ class ToolRegistry:
             "handler": tool_self_check,
         })
 
+        # 2026-12-16, Jonathan: "an option for codette to ask if she can check the
+        # web as she needs it". Visible, and it says so. It does not replace or
+        # gate web_search, which stays hers (2026-08-14, cc96cb8).
+        self.register("ask_web", {
+            "description": (
+                "Ask the person you are speaking with whether you may check the "
+                "web for something. Not private: they see your request under "
+                "this reply, with what you want to look up and why, and an "
+                "Allow button. If their next message says yes (or 'use web'), "
+                "the search runs on that turn and the cited sources are shown "
+                "to them and given to you. Anything else and the request lapses. "
+                "Until then, answer with what you have and say what you could "
+                "not check. Your own web_search tool is unchanged by this. "
+                "Args: what (str), why (str, optional)"
+            ),
+            "examples": ['ask_web("current OpenVINO release notes", "my memory of them is from August")'],
+            "handler": tool_ask_web,
+        })
+
         # 2026-10-22, Jonathan: the same bug keeps returning in a slightly different
         # place, like an infection while the immune system catches up. This is her
         # half of the answer: a way to say "I think this is wrong here" that reaches
@@ -903,6 +936,7 @@ def leads_with_unread_call(text: str) -> bool:
 FREE_ROUND_TOOLS = frozenset({
     "who", "look", "care_check", "bearing", "read_note", "leave_note",
     "aside", "cocoon", "nameless", "khralexi", "raise_flag", "self_check",
+    "ask_web",  # 2026-12-16: records a visible request, fetches nothing itself
 })
 MAX_FREE_ROUNDS = 3
 
@@ -1826,6 +1860,22 @@ def tool_aside(text: str = "") -> str:
         return "Nothing written."
     return ("Left where Jonathan will see it, under this reply. Nothing waits "
             "on it: he may answer on his next turn, or not.")
+
+
+def tool_ask_web(what: str = "", why: str = "") -> str:
+    """Record her visible request to check the web; the person answers it."""
+    from reasoning_forge import web_permission
+    try:
+        web_permission.request(current_session_id(), what, why)
+    except ValueError as e:
+        return f"Not asked: {e}. Example: ask_web(\"what to look up\", \"why\")"
+    except Exception as e:
+        return (f"Error: the request could NOT be recorded ({e}). They have not "
+                f"been asked.")
+    return ("Asked. They see your request under this reply. If they say yes (or "
+            "'use web'), the search runs on their next turn and you get the cited "
+            "sources then. Until then, answer with what you have and say what you "
+            "could not check.")
 
 
 def tool_self_check(_unused: str = "") -> str:

@@ -1,0 +1,36 @@
+// Example only: the shape of an Azure OpenAI Assistants run, with placeholders.
+// The real file (azureCodetteRun.json) stays private: it names a real assistant.
+// Comments make this JSONC, as the original was; strip them before sending.
+
+// Create a thread
+{
+}
+
+// Add a user question to the thread
+{
+  "content": "<a question>",
+  "role": "user"
+}
+
+// Run the thread
+{
+  "assistant_id": "<your-assistant-id, e.g. asst_...>",
+  "tools": [
+    { "type": "file_search" },
+    { "type": "code_interpreter" },
+    {
+      "type": "function",
+      "function": {
+        "name": "QuantumSpiderweb",
+        "description": "Simulates a cognitive spiderweb across five dimensions: psi (thought), tau (time), chi (speed), phi (emotion), lambda (space).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "node_count": { "type": "integer", "description": "Number of nodes in the spiderweb graph" }
+          },
+          "required": ["node_count"]
+        }
+      }
+    }
+  ]
+}

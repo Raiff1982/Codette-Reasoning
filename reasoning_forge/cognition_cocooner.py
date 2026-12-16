@@ -118,6 +118,8 @@ class CognitionCocooner:
     Supports:
     - Plain text wrapping (prompts, functions, symbols)
     - AES-256 encryption for sensitive thoughts
+      (CORRECTED 2026-12-16: the cipher is Fernet, i.e. AES-128-CBC with an
+      HMAC-SHA256 tag. The line above is left as written.)
     - Persistent storage on disk
     - Integration with LivingMemoryKernel for recall
     """
@@ -175,6 +177,30 @@ class CognitionCocooner:
             self.fernet = None
             self.key_error = "cryptography package not installed"
 
+    def _write_new(self, build, timestamp: Optional[float] = None,
+                   encoding: Optional[str] = None, **dump_kwargs) -> str:
+        """Write a new cocoon under a fresh random id; never overwrite one.
+
+        ``build(cocoon_id)`` returns the payload. The file is opened with mode
+        "x" (exclusive create), so an existing cocoon can never be replaced; on
+        the (astronomically unlikely) clash a new id is drawn. Added 2026-12-16:
+        the three writers below used ``open(path, "w")`` with a 4-5 digit
+        random suffix, so a clash in the same second overwrote silently.
+        """
+        from reasoning_forge.cocoon_files import new_cocoon_id
+        last_err = None
+        for _ in range(8):
+            cocoon_id = new_cocoon_id(timestamp)
+            payload = build(cocoon_id)
+            file_path = self.storage_path / f"{cocoon_id}.json"
+            try:
+                with open(file_path, "x", encoding=encoding) as f:
+                    json.dump(payload, f, **dump_kwargs)
+                return cocoon_id
+            except FileExistsError as e:
+                last_err = e
+        raise FileExistsError(f"no free cocoon id after 8 tries: {last_err}")
+
     def wrap(self, thought: Dict[str, Any], type_: str = "prompt") -> str:
         """LEGACY — writes a shallow cocoon with no v3 provenance fields.
 
@@ -191,19 +217,14 @@ class CognitionCocooner:
             "[CognitionCocooner] wrap() called — writing legacy shallow cocoon "
             "(no v3 provenance). Prefer wrap_reasoning(v3_cocoon=...) for inference paths."
         )
-        cocoon_id = f"cocoon_{int(time.time())}_{random.randint(1000,9999)}"
-        cocoon = {
+        # Was: cocoon_<seconds>_<randint(1000,9999)>, opened with "w" (2026-12-16).
+        wrapped = self._generate_wrapper(thought, type_)
+        return self._write_new(lambda cid: {
             "type": type_,
-            "id": cocoon_id,
+            "id": cid,
             "timestamp": time.time(),
-            "wrapped": self._generate_wrapper(thought, type_)
-        }
-        file_path = self.storage_path / f"{cocoon_id}.json"
-
-        with open(file_path, "w") as f:
-            json.dump(cocoon, f, indent=2)
-
-        return cocoon_id
+            "wrapped": wrapped,
+        }, indent=2)
 
     def unwrap(self, cocoon_id: str) -> Union[str, Dict[str, Any]]:
         """Unwrap a cocoon by ID."""
@@ -232,19 +253,15 @@ class CognitionCocooner:
             )
 
         encrypted = self.fernet.encrypt(json.dumps(thought).encode()).decode()
-        cocoon_id = f"cocoon_{int(time.time())}_{random.randint(10000,99999)}"
-        cocoon = {
+        # Was: cocoon_<seconds>_<randint(10000,99999)>, opened with "w" (2026-12-16).
+        # "type" stays the FIRST key: is_private_envelope finds it in the first
+        # 160 bytes, which is what keeps every sweep out of this file.
+        return self._write_new(lambda cid: {
             "type": "encrypted",
-            "id": cocoon_id,
+            "id": cid,
             "timestamp": time.time(),
-            "wrapped": encrypted
-        }
-        file_path = self.storage_path / f"{cocoon_id}.json"
-
-        with open(file_path, "w") as f:
-            json.dump(cocoon, f, indent=2)
-
-        return cocoon_id
+            "wrapped": encrypted,
+        }, indent=2)
 
     def unwrap_encrypted(self, cocoon_id: str) -> Dict[str, Any]:
         """Unwrap and decrypt a cocoon. Hers to call, not ours."""
@@ -309,40 +326,42 @@ class CognitionCocooner:
         if v3_cocoon is not None and hasattr(v3_cocoon, "to_dict"):
             # Full v3 path: embed complete provenance, metrics, integrity data
             v3_dict = v3_cocoon.to_dict()
-            cocoon_id = f"cocoon_{int(v3_cocoon.timestamp)}_{random.randint(1000, 9999)}"
-            disk_payload = {
-                "type": "reasoning_v3",
-                "id": cocoon_id,
-                "timestamp": v3_cocoon.timestamp,
-                "schema_version": v3_dict.get("serialization_version", "3.0"),
-                "execution_path": v3_dict.get("execution_path", "unknown"),
-                "model_inference_invoked": v3_dict.get("model_inference_invoked", False),
-                "orchestrator_trace_id": v3_dict.get("orchestrator_trace_id", ""),
-                "cocoon_integrity": v3_dict.get("cocoon_integrity", "partial"),
-                "cocoon_integrity_score": v3_dict.get("cocoon_integrity_score", 0.0),
-                "wrapped": {
-                    "query": query,
-                    # 2026-10-22: was response[:2000]. Kept nearly whole; cut only on the
-                    # way out, and marked when it is cut (see unified_memory.MAX_STORED_RESPONSE).
-                    "response": response[:20000],
-                    "truncated": len(response) > 20000,
-                    "adapter": adapter,
+            # Was: cocoon_<seconds>_<randint(1000,9999)>, opened with "w" (2026-12-16).
+            # The seal covers the id, so the payload is built (and sealed) per id.
+            def _build(cocoon_id):
+                disk_payload = {
+                    "type": "reasoning_v3",
+                    "id": cocoon_id,
                     "timestamp": v3_cocoon.timestamp,
-                },
-                "v3": v3_dict,
-            }
-            if metadata:
-                disk_payload["wrapped"]["metadata"] = metadata
-            file_path = self.storage_path / f"{cocoon_id}.json"
-            # Post-quantum seal (ML-KEM-768 + HMAC-SHA3-256, AEGIS Layer 4). Wired
-            # 2026-10-01: the module existed, was tested, and nothing on the
-            # cocoon write path called it, while the UI said it did. Best-effort
-            # by design -- a missing library or a failed seal writes the cocoon
-            # UNSEALED and records why; it never blocks or loses a turn.
-            disk_payload = self._seal_payload(disk_payload)
-            with open(file_path, "w", encoding="utf-8") as f:
-                json.dump(disk_payload, f, indent=2, ensure_ascii=False, default=str)
-            return cocoon_id
+                    "schema_version": v3_dict.get("serialization_version", "3.0"),
+                    "execution_path": v3_dict.get("execution_path", "unknown"),
+                    "model_inference_invoked": v3_dict.get("model_inference_invoked", False),
+                    "orchestrator_trace_id": v3_dict.get("orchestrator_trace_id", ""),
+                    "cocoon_integrity": v3_dict.get("cocoon_integrity", "partial"),
+                    "cocoon_integrity_score": v3_dict.get("cocoon_integrity_score", 0.0),
+                    "wrapped": {
+                        "query": query,
+                        # 2026-10-22: was response[:2000]. Kept nearly whole; cut only on the
+                        # way out, and marked when it is cut (see unified_memory.MAX_STORED_RESPONSE).
+                        "response": response[:20000],
+                        "truncated": len(response) > 20000,
+                        "adapter": adapter,
+                        "timestamp": v3_cocoon.timestamp,
+                    },
+                    "v3": v3_dict,
+                }
+                if metadata:
+                    disk_payload["wrapped"]["metadata"] = metadata
+                # Post-quantum seal (ML-KEM-768 + HMAC-SHA3-256, AEGIS Layer 4). Wired
+                # 2026-10-01: the module existed, was tested, and nothing on the
+                # cocoon write path called it, while the UI said it did. Best-effort
+                # by design -- a missing library or a failed seal writes the cocoon
+                # UNSEALED and records why; it never blocks or loses a turn.
+                disk_payload = self._seal_payload(disk_payload)
+                return disk_payload
+            return self._write_new(_build, timestamp=v3_cocoon.timestamp,
+                                   encoding="utf-8", indent=2,
+                                   ensure_ascii=False, default=str)
 
         # Legacy path — shallow metadata only.
         # This branch fires when the caller did not provide a CocoonV3 instance.
@@ -425,7 +444,16 @@ class CognitionCocooner:
             return None
         if not isinstance(payload, dict) or "_pqc_seal" not in payload or shield is None:
             return None
+        # 2026-12-16 (issue #63): a v1 seal (no signature) cannot prove who made
+        # it, so it is not "verified" -- but nothing shows it was tampered with
+        # either. It reads as None, "cannot be checked", the same as unsealed.
+        status_fn = getattr(shield, "seal_status_dict", None)
         try:
+            if status_fn is not None:
+                status = status_fn(payload)
+                if status == "legacy_unauthenticated":
+                    return None
+                return status == "verified"
             return bool(shield.verify_dict(payload))
         except Exception:
             return False

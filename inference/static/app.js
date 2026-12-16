@@ -610,6 +610,26 @@ function renderAttachmentPreviews() {
     }
 }
 
+// Tool args arrive as a list from the OpenVINO/llama paths and as an object
+// from the Ollama path. `aside` did `.map` on them and threw on an object
+// (found 2026-12-16 while adding ask_web).
+function toolArgList(args, keys) {
+    if (Array.isArray(args)) return args;
+    if (args && typeof args === 'object') {
+        return keys ? keys.map(k => args[k]).filter(v => v !== undefined) : Object.values(args);
+    }
+    return args == null ? [] : [args];
+}
+
+// Answers her `ask_web` request with a plain yes. The server grants it only
+// on a short yes like this one; anything else lets it lapse.
+function allowWebCheck() {
+    const input = document.getElementById('chat-input');
+    if (!input || isLoading) return;
+    input.value = 'yes, use web';
+    sendMessage();
+}
+
 // ── Chat ──
 function sendMessage(opts) {
     const fullSynthesis = !!(opts && opts.fullSynthesis);
@@ -924,7 +944,7 @@ function addMessage(role, content, meta = {}) {
             for (const call of calls) {
                 // `aside` is shown below the message, where he will read it,
                 // not folded away in here.
-                if (call.tool === 'aside') continue;
+                if (call.tool === 'aside' || call.tool === 'ask_web') continue;
                 const isNameless = call.tool === 'nameless';
                 html += `<div class="tool-call${isNameless ? ' tool-call-hers' : ''}">`;
                 html += `<div class="tool-call-name">${escapeHtml(call.tool)}`;
@@ -947,9 +967,27 @@ function addMessage(role, content, meta = {}) {
             // rendered, counted or hinted at when she did not.
             for (const call of calls) {
                 if (call.tool !== 'aside') continue;
-                const said = (call.args || []).map(a => String(a)).join(' ').trim();
+                const said = toolArgList(call.args).map(a => String(a)).join(' ').trim();
                 if (!said) continue;
                 html += `<div class="aside-for-you"><span class="aside-label">from her, for you</span>${escapeHtml(said)}</div>`;
+            }
+        }
+
+        // Her request to check the web (`ask_web`, added 2026-12-16). Visible by
+        // design, and her tool description says so. Only the last request in a
+        // reply counts on the server, so only the last is shown. "Allow" sends
+        // "yes, use web"; any other reply lets the request lapse.
+        if (meta.tools_used && meta.tools_used.length > 0) {
+            const asks = meta.tools_used.filter(c => c.tool === 'ask_web');
+            const ask = asks.length ? asks[asks.length - 1] : null;
+            const askArgs = ask ? toolArgList(ask.args, ['what', 'why']) : [];
+            const what = String(askArgs[0] || '').trim();
+            if (what) {
+                const why = String(askArgs[1] || '').trim();
+                html += `<div class="aside-for-you ask-web"><span class="aside-label">she asks to check the web</span>`;
+                html += `${escapeHtml(what)}`;
+                if (why) html += `<div class="ask-web-why">${escapeHtml(why)}</div>`;
+                html += `<button class="ask-web-allow" onclick="allowWebCheck()">Allow</button></div>`;
             }
         }
 

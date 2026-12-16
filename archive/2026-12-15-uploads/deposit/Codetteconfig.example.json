@@ -1,0 +1,38 @@
+{
+  "model": "<your-model-or-azure-deployment-name>",
+  "messages": [
+    {
+      "role": "system",
+      "content": [{ "type": "text", "text": "<system prompt: who Codette is and how she should reason>" }]
+    },
+    {
+      "role": "user",
+      "content": [{ "type": "text", "text": "<a question>" }]
+    }
+  ],
+  "response_format": { "type": "text" },
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "QuantumSpiderweb",
+        "strict": true,
+        "description": "Simulates a cognitive spiderweb across five dimensions: psi (thought), tau (time), chi (speed), phi (emotion), lambda (space).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "node_count": { "type": "integer", "description": "Number of nodes in the spiderweb graph" }
+          },
+          "required": ["node_count"],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "temperature": 1,
+  "max_completion_tokens": 2048,
+  "top_p": 1,
+  "frequency_penalty": 0,
+  "presence_penalty": 0,
+  "store": false
+}

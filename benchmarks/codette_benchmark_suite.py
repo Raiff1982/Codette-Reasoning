@@ -505,7 +505,21 @@ class BenchmarkScore:
  
  
 class ScoringEngine:
-    """Automated scoring across 7 dimensions."""
+    """Automated scoring across 7 dimensions.
+
+    AMENDED 2026-12-16 (from the 2026-12-15 research audit). What this
+    measures, stated plainly: the composite is a **style and coverage
+    measure** built from word lists, sentence counts and length. It does not
+    check whether an answer is right. Measured here: for a question whose
+    answer is 42, the reply "42." scores factual_grounding 0.487, and a longer
+    reply that argues for 43 scores 1.0. A higher composite therefore means
+    "more of the features the rubric counts", never "more correct". For
+    correctness, use ``benchmarks/benchmark_assurance.py`` (strict answer
+    contract) or ``benchmarks/correctness_benchmark.py``.
+    The one-line summary above is left as written.
+    """
+
+    SCORE_KIND = "style_coverage_not_correctness"
  
     DIMENSION_WEIGHTS = {
         "reasoning_depth": 0.20,
@@ -857,7 +871,15 @@ class BenchmarkRunner:
             use_llm: If True, uses live LLM inference via ForgeEngine.
                      If False, uses template-based agents (faster, no GPU needed).
             verbose: Print progress.
+
+        AMENDED 2026-12-16: ``use_llm=True`` was never wired. ``_init_engines``
+        has always built ``ForgeEngine(orchestrator=None)``, which is template
+        mode, whatever was asked. The text above is left as written. The run now
+        records what actually ran in ``self.inference_mode`` and the reports say
+        it, so a template run cannot be read as a live one.
         """
+        self.use_llm_requested = bool(use_llm)
+        self.inference_mode = "template"
         self.verbose = verbose
         self.scorer = ScoringEngine()
         self.results: List[BenchmarkScore] = []
@@ -869,6 +891,13 @@ class BenchmarkRunner:
  
     def _init_engines(self, use_llm: bool):
         """Initialize ForgeEngine and CocoonSynthesizer."""
+        if use_llm:
+            # Not wired: no orchestrator is ever passed below. Say so instead of
+            # letting the flag imply a live run (amended 2026-12-16).
+            logger.warning(
+                "use_llm=True was requested, but live inference is not wired in "
+                "this suite; running TEMPLATE agents. The report records "
+                "inference_mode='template'.")
         try:
             from reasoning_forge.forge_engine import ForgeEngine
             self.forge = ForgeEngine(orchestrator=None)  # Template mode
@@ -1099,9 +1128,18 @@ def welch_t_test(group1: List[float], group2: List[float]) -> Tuple[float, float
 class ReportGenerator:
     """Generate publishable benchmark reports."""
  
-    def __init__(self, results: List[BenchmarkScore], problems: List[BenchmarkProblem]):
+    def __init__(self, results: List[BenchmarkScore], problems: List[BenchmarkProblem],
+                 run_info: Optional[Dict] = None):
         self.results = results
         self.problems = {p.id: p for p in problems}
+        # What actually ran and what the score means (amended 2026-12-16).
+        self.run_info = {
+            "inference_mode": "template",
+            "use_llm_requested": False,
+            "score_kind": ScoringEngine.SCORE_KIND,
+        }
+        if run_info:
+            self.run_info.update(run_info)
  
     def compute_stats(self) -> Dict[str, ConditionStats]:
         """Compute per-condition aggregate statistics."""
@@ -1200,6 +1238,10 @@ class ReportGenerator:
         lines.append("# Codette Benchmark Results")
         lines.append(f"\n*Generated: {time.strftime('%Y-%m-%d %H:%M:%S')}*\n")
         lines.append(f"*Problems: {len(self.problems)} | Conditions: {len(stats)} | Total evaluations: {len(self.results)}*\n")
+        lines.append(
+            f"*Inference mode: {self.run_info['inference_mode']}"
+            f" (live LLM requested: {self.run_info['use_llm_requested']})."
+            " Scores are a style and coverage measure, not correctness.*\n")
  
         # ─── Overall Results ───
         lines.append("## 1. Overall Results by Condition\n")
@@ -1308,6 +1350,7 @@ class ReportGenerator:
                 "num_problems": len(self.problems),
                 "num_conditions": len(stats),
                 "total_evaluations": len(self.results),
+                **self.run_info,
             },
             "condition_stats": {
                 c: {
@@ -1357,7 +1400,10 @@ def run_benchmarks(
     results = runner.run_all(problems)
  
     # Generate reports
-    reporter = ReportGenerator(results, problems)
+    reporter = ReportGenerator(results, problems, run_info={
+        "inference_mode": runner.inference_mode,
+        "use_llm_requested": runner.use_llm_requested,
+    })
     md_report = reporter.generate_markdown_report()
     json_report = reporter.generate_json_report()
  
@@ -1414,7 +1460,9 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Codette Benchmark Suite")
     parser.add_argument("--output", default=None, help="Output directory")
-    parser.add_argument("--llm", action="store_true", help="Use live LLM inference")
+    parser.add_argument("--llm", action="store_true",
+                        help="Request live LLM inference (NOT wired yet: runs template "
+                             "agents and says so in the report)")
     parser.add_argument("--quiet", action="store_true", help="Suppress progress output")
     args = parser.parse_args()
  

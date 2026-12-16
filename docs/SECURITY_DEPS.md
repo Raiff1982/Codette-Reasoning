@@ -160,3 +160,34 @@ that is deliberately left byte-intact for the same reason as the archive above.
 **Treat the value as disclosed and rotate it wherever it was ever used.** That
 is the only fix that works; removing it from the working tree is housekeeping,
 not remediation.
+
+---
+
+## Amended 2026-12-16: 49 open alerts, and what happened to each
+
+The text above is left as written. State on 2026-12-16: **49 open** (3 critical, 22 high,
+21 moderate, 3 low), from the same three manifests.
+
+| manifest | open | treatment on branch `claude/awesome-tesla-f53416` |
+|---|---|---|
+| `webapp/package-lock.json` | 20 | `npm audit fix --package-lock-only`: 15 fixed (cross-spawn 7.1.2, vite 8.4.4, browserslist, js-yaml, source-map-js, brace-expansion, postcss-selector-parser, minimatch 11). `npm ci` + `npm run build` pass in a scratch copy. **5 moderate remain**: `glob` via `rimraf` → `flat-cache` → `eslint@8` (dev tooling only). The fix is the eslint 9 major upgrade, which is its own change. |
+| `webapp/requirements.txt` | 1 (critical) | `python-jose` has a new critical advisory with **no patched release**. Nothing in `webapp/` imports it, so the line is commented out with the reason. That reverses the August choice to keep it ("removing a declared dependency is a decision about intent"), because now no version is safe. Restore it if a feature needs JWTs, and prefer PyJWT ≥ 2.15. |
+| `archive/2026-08-04-codriao-space/requirements.txt` | 28 | **Not dismissed: the assistant cannot.** The proxy refuses writes to the Dependabot API (HTTP 403). Jonathan: dismiss them as `not_used`, as with the 80 in August. Alert numbers: 155, 164–170, 181, 185–187, 191–196, 200–209. |
+
+The webapp alerts close only once this reaches `main`; alerts are computed on the default branch.
+
+**A finding about the archive's checksum, stated plainly.** The August text says
+`requirements.txt` verifies against the archive's own `SHA256SUMS`. In this Linux clone it does
+not: recorded `6655d534…`, actual `07244e7a…`. The full history (fetched with `--unshallow`)
+shows the file has had **one commit only** (`5218775`, 2026-08-04), so it has not changed since it
+was committed. Across the whole archive, 56 of 119 listed files match as checked out and 76
+match once converted to CRLF. So the list most likely describes a Windows checkout, and the
+August check was run on one. That points to line endings, not tampering, but it is unproven here.
+Run `sha256sum -c SHA256SUMS` in that folder on Jonathan's machine to settle it. Nothing in the
+archive was changed.
+
+**Not Dependabot, also on GitHub:** every "Deploy GitHub Pages" run since 2026-11-18 failed before
+starting: *"The job was not started because your account is locked due to a billing issue."*
+This needs fixing in the account's billing settings, not in code. Until then no Actions workflow
+runs, and that includes the model-card publisher in `START_HERE.md` section 3. The older built-in
+"pages build and deployment" still succeeds.

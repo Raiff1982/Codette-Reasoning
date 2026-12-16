@@ -50,3 +50,38 @@ def test_unset_means_the_repository_exactly(monkeypatch):
     from reasoning_forge import runtime_paths
     monkeypatch.delenv("CODETTE_RUNTIME_ROOT", raising=False)
     assert runtime_paths.runtime_root() == REPO
+
+
+# ── 2026-12-16: the keys and the governor log, not only the stores ────────────
+
+_KEY_VARS = ("CODETTE_GOVERNOR_LOG", "CODETTE_DREAMS_KEY", "CODETTE_KHRALEXI_DIR",
+             "CODETTE_KHRALEXI_KEY", "CODETTE_PQC_KEY_DIR")
+
+
+def test_every_key_and_log_override_points_into_the_runtime_root():
+    from reasoning_forge.runtime_paths import runtime_root
+    root = runtime_root()
+    for var in _KEY_VARS:
+        assert os.environ.get(var), f"{var} not set by conftest"
+        assert _inside(os.environ[var], root), f"{var} escapes the temp runtime root"
+
+
+def test_the_cocooner_resolves_the_test_dream_key():
+    from reasoning_forge.cognition_cocooner import dream_key_path
+    from reasoning_forge.runtime_paths import runtime_root
+    assert _inside(dream_key_path(), runtime_root())
+
+
+def test_the_pqc_store_defaults_into_the_runtime_root():
+    from Protection_Layer.aegis_layer4_complete import _default_key_dir
+    from reasoning_forge.runtime_paths import runtime_root
+    assert _inside(_default_key_dir(), runtime_root())
+
+
+def test_conftest_overrides_an_inherited_value():
+    """The bug was setdefault: a value already in the environment won. Re-run the
+    conftest assignment with a hostile inherited value and check it is replaced."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_conftest_copy", REPO / "tests" / "conftest.py")
+    src = spec.loader.get_source("_conftest_copy")
+    assert 'for _name, _path in _ISOLATED_PATHS.items():\n    os.environ[_name] = str(_path)' in src

@@ -14,6 +14,17 @@ Previous handoff: [HANDOFF_2026-11-18.md](HANDOFF_2026-11-18.md). Decisions file
 [APPROVALS_2026-11-18.md](APPROVALS_2026-11-18.md). Wiring map:
 [WIRING_STATE_2026-11-18.md](WIRING_STATE_2026-11-18.md).
 
+> **Added 2026-12-16:** the review of the 2026-12-15 audit uploads (three audit companions, the
+> Zenodo deposit, the ChatGPT plugin and skills, `Codette.zip`) produced a prioritised list:
+> [ACTION_TODO_2026-12-16.md](ACTION_TODO_2026-12-16.md). Its P0 items (the server's CORS wildcard,
+> `Infinity` from TimeTravelLens breaking the chat UI, MCP reading `"false"` as true) are not
+> listed below. Read it alongside this file.
+>
+> **Amended 2026-12-16, end of session:** P0 items 1-3 and P1 items 4-8 are closed on
+> `claude/awesome-tesla-f53416` (not yet on `main`); the list says how each closed and what waits on
+> Jonathan, including new items N1-N5 (N1: the identity key is derived from hostname + user name).
+> Changelog: [CHANGELOG_2026-12-16.md](CHANGELOG_2026-12-16.md).
+
 ---
 
 ## 1. ~~Urgent: the test suite writes into her memory~~ FIXED 2026-11-20

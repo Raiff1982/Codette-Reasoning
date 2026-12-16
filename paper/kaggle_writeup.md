@@ -253,3 +253,16 @@ Raiff's Bits LLC (sole proprietor: Jonathan Harrison). Independent research.
 4. Friston, K. (2010). The free-energy principle: a unified brain theory? *Nature Reviews Neuroscience*, 11(2), 127–138. [Convergent dynamical systems analogy]
 
 5. Wei, J., et al. (2022). Chain-of-thought prompting elicits reasoning in large language models. *NeurIPS 2022*. [Baseline reasoning benchmark context]
+
+---
+
+> **Correction, 2026-12-16 (amended forward; the text above is left as written).**
+> The composite is a style-and-coverage rubric, not a correctness measure, and the
+> suite ran template agents. The statistics above do not match the repository's own
+> result files: `data/results/codette_paired_stats.txt` gives t(16) = 18.05, paired
+> d_z = 4.378, W = 0 for CODETTE vs SINGLE, and full Codette vs memory-augmented is
+> *not* significant (Holm-adjusted p = 0.253). Details and every place the old figures
+> appear: [`CORRECTION_2026-12-16_composite_statistics.md`](CORRECTION_2026-12-16_composite_statistics.md).
+>
+> Jonathan, the same day: *"the kaggle wasn't updated with our tests."* The figures above
+> were never refreshed from the repository's test runs.

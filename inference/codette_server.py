@@ -174,6 +174,10 @@ try:
     from identity_anchor import IdentityAnchor
     _identity_anchor = IdentityAnchor()
     print(f"  Identity anchor loaded ({len(_identity_anchor.identities)} known identities)")
+    if getattr(_identity_anchor, "key_source", "").startswith("locked"):
+        # 2026-12-16: locked until Jonathan backs the files up (identity_anchor).
+        print("  Identity files LOCKED: read only, nothing saved. After backing up "
+              "data/identities, set CODETTE_IDENTITY_UNLOCK=1 and restart.")
 except Exception as e:
     print(f"  Identity anchor unavailable: {e}")
 
@@ -360,6 +364,26 @@ def _resolve_web_research_request(query: str, allow_web_search: bool) -> tuple[b
     if allow_web_search and query_benefits_from_web_research(query):
         return True, "toggle"
     return False, ""
+
+def _settle_web_permission(query: str, allow_web_search: bool, trigger: str):
+    """Settle her `ask_web` request from the last turn against this reply.
+
+    Added 2026-12-16. A short yes grants it, and the research then runs for
+    what SHE asked; anything else lets it lapse (reasoning_forge/web_permission).
+    Returns (allow_web_search, trigger, web_research_query, granted_request).
+    """
+    granted = None
+    try:
+        from reasoning_forge import web_permission as _wp
+        _active = _get_active_session()
+        granted = _wp.resolve_turn(
+            getattr(_active, "session_id", "") if _active else "", query)
+    except Exception as e:
+        print(f"  [WEB] ask_web request could not be settled: {e}", flush=True)
+    if granted:
+        return True, "granted", granted["what"], granted
+    return allow_web_search, trigger, "", None
+
 
 # Server start time (for heartbeat uptime)
 _server_start_time = time.time()
@@ -1818,7 +1842,8 @@ def _worker_thread():
                         value_analysis_cocoons = _unified_memory.recall_value_analyses(query, max_results=max(1, min(2, memory_budget)))
                         decision_landmark_cocoons = _unified_memory.recall_by_domain("decision_landmark", limit=max(1, min(2, memory_budget)))
                         if allow_web_search:
-                            web_research_cocoons = _unified_memory.recall_web_research(query, max_results=2)
+                            web_research_cocoons = _unified_memory.recall_web_research(
+                                request.get("web_research_query") or query, max_results=2)
                         recall_source = "unified_memory"
                     else:
                         from reasoning_forge.cognition_cocooner import CognitionCocooner
@@ -2071,10 +2096,13 @@ def _worker_thread():
                         live_web_results = []
                         if memory_context_summary["web_research_used"] == 0:
                             from web_search import research_query
-                            live_web_results = [item.to_dict() for item in research_query(query, max_results=3)]
+                            # When she asked (ask_web) and was told yes, search for
+                            # what she asked, not for the word "yes".
+                            _web_q = request.get("web_research_query") or query
+                            live_web_results = [item.to_dict() for item in research_query(_web_q, max_results=3)]
                             if live_web_results and _unified_memory:
                                 _unified_memory.store_web_research(
-                                    query=query,
+                                    query=_web_q,
                                     summary=_summarize_web_research(live_web_results),
                                     sources=live_web_results,
                                 )
@@ -2087,6 +2115,12 @@ def _worker_thread():
                                 "\n---\n"
                                 "Use these cited web findings for current facts. Distinguish sourced facts from your own inference."
                             )
+                            if request.get("web_research_query"):
+                                enriched_query += (
+                                    "\nYou asked to check the web for: "
+                                    + request["web_research_query"]
+                                    + ". They said yes; these are the results."
+                                )
                             print(f"  [WORKER] Injected {len(web_sources[:3])} web research sources", flush=True)
                     except Exception as e:
                         print(f"  [WORKER] Web research skipped: {e}", flush=True)
@@ -2505,6 +2539,8 @@ def _worker_thread():
                     "web_sources": web_sources[:5],
                     "web_used": bool(web_sources),
                     "web_search_trigger": web_search_trigger,
+                    # Her ask_web request this reply answered, if any.
+                    "web_permission_granted": request.get("web_permission_granted"),
                 }
 
                 # ── Constraint Compliance Check ──
@@ -2952,7 +2988,10 @@ def _worker_thread():
                             _tt_obs["timestamp"] = _tt_time.time()
                             response_data["time_travel"] = _tt_obs
                             _last_time_travel_result = _tt_obs
-                            print(f"  [TTLens] Π={_tt_obs.get('preemption_gap_days') or '∞'} days, "
+                            # 2026-12-16: was `... or '∞'`, which printed a 0-day gap as ∞.
+                            _tt_pi = _tt_obs.get('preemption_gap_days')
+                            print(f"  [TTLens] Π={_tt_pi if _tt_pi is not None else _tt_obs.get('preemption_gap_status')}"
+                                  f"{' days' if _tt_pi is not None else ''}, "
                                   f"closure={_tt_obs.get('closure_class')}, "
                                   f"high_zone={_tt_obs.get('high_preemption_zone')}, "
                                   f"conf={_tt_conf:.2f}", flush=True)
@@ -3060,6 +3099,100 @@ def _worker_thread():
             traceback.print_exc()
 
 
+# ── Who may talk to this server (added 2026-12-16) ─────────────────────────────
+# The server binds 127.0.0.1, but a loopback bind is not an access boundary for a
+# browser. Every JSON reply used to carry `Access-Control-Allow-Origin: *`, so any
+# web page open in the same browser could read her replies. POST
+# /api/session/export needs no body, so the browser sends it without asking first
+# and hands back the whole conversation. Two checks close that:
+#   * Host must be loopback. This stops DNS rebinding (a foreign name resolving to
+#     127.0.0.1), which would otherwise make a foreign page "same-origin".
+#   * Origin, when the browser sends one, must be this server itself, or a value
+#     listed in CODETTE_ALLOWED_ORIGINS (comma-separated, exact match).
+# Clients that send no Origin (curl, the MCP bridge, the Python benchmarks) are
+# unaffected. This is stock same-origin practice, not something specific to her.
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1", "[::1]"}
+
+
+def _split_host_port(value: str):
+    value = (value or "").strip().lower()
+    if value.startswith("["):                      # [::1]:7860
+        end = value.find("]")
+        host, rest = value[:end + 1], value[end + 1:]
+        return host, rest[1:] if rest.startswith(":") else ""
+    if value.count(":") == 1:
+        host, port = value.split(":", 1)
+        return host, port
+    return value, ""
+
+
+def request_origin_ok(host_header, origin_header, extra_allowed=None):
+    """(allowed, reason). Pure function of the two headers, so it can be tested."""
+    host, port = _split_host_port(host_header or "")
+    if host not in _LOOPBACK_HOSTS:
+        return False, "host not loopback"
+    if origin_header is None or origin_header == "":
+        return True, "no origin (non-browser client)"
+    origin = origin_header.strip().lower()
+    allowed = {o.strip().lower().rstrip("/") for o in (extra_allowed or []) if o.strip()}
+    if origin.rstrip("/") in allowed:
+        return True, "origin allow-listed"
+    if not origin.startswith("http://"):
+        return False, "origin scheme"              # includes the literal "null"
+    o_host, o_port = _split_host_port(origin[len("http://"):].split("/", 1)[0])
+    if o_host in _LOOPBACK_HOSTS and o_port == port:
+        return True, "same origin"
+    return False, "cross-origin"
+
+
+def _json_safe(obj):
+    """Replace non-finite floats with None, recursively (added 2026-12-16).
+
+    json.dumps writes inf/nan as `Infinity`/`NaN`. That is not JSON, and the
+    browser's parser rejects the whole reply. One TimeTravelLens field did this
+    and the turn's reply never reached the screen. Applied to every JSON reply and
+    SSE event, so any other non-finite metric is caught here too."""
+    if isinstance(obj, float):
+        return obj if obj == obj and obj not in (float("inf"), float("-inf")) else None
+    if isinstance(obj, dict):
+        return {k: _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_json_safe(v) for v in obj]
+    return obj
+
+
+def _dumps_safe(obj, **kw):
+    return json.dumps(_json_safe(obj), default=str, allow_nan=False, **kw)
+
+
+def _flag_value(v) -> bool:
+    """One rule for on/off request flags, JSON or form: True, 1, or the strings
+    1/true/yes/on (any case). Everything else is off (added 2026-12-16)."""
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, int):
+        return v == 1
+    if isinstance(v, str):
+        return v.strip().lower() in {"1", "true", "yes", "on"}
+    return False
+
+
+DEFAULT_MAX_BODY_BYTES = 16 * 1024 * 1024
+
+
+def max_body_bytes() -> int:
+    """Upper bound on a POST body, from CODETTE_MAX_BODY_BYTES (2026-12-16)."""
+    try:
+        v = int(os.environ.get("CODETTE_MAX_BODY_BYTES", "").strip())
+        return v if v > 0 else DEFAULT_MAX_BODY_BYTES
+    except ValueError:
+        return DEFAULT_MAX_BODY_BYTES
+
+
+def _extra_allowed_origins():
+    return [o for o in os.environ.get("CODETTE_ALLOWED_ORIGINS", "").split(",") if o.strip()]
+
+
 class CodetteHandler(SimpleHTTPRequestHandler):
     """Custom HTTP handler for Codette API + static files."""
 
@@ -3088,7 +3221,59 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         tag = "static" if is_static else "  http"
         print(f"  [{time.strftime('%H:%M:%S')}] [{tag}] {msg}", flush=True)
 
+    def _reject_foreign(self) -> bool:
+        """True (and a 403 sent) when the request fails request_origin_ok."""
+        ok, reason = request_origin_ok(self.headers.get("Host"), self.headers.get("Origin"),
+                                       _extra_allowed_origins())
+        if ok:
+            return False
+        print(f"  [ORIGIN] refused {self.command} {urlparse(self.path).path}: {reason}", flush=True)
+        body = json.dumps({"error": "Forbidden: request origin not allowed"}).encode("utf-8")
+        self.send_response(403)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return True
+
+    def _reject_bad_length(self) -> bool:
+        """True (and 400/413 sent) when Content-Length is invalid or too large.
+
+        Added 2026-12-16 (action list item 13): every POST handler read
+        Content-Length bytes into memory with no upper bound, and a negative or
+        non-numeric value raised inside the handler. Checked here, before any
+        handler reads the body. The cap is CODETTE_MAX_BODY_BYTES (default
+        16 MiB, enough for a session import; attachments are capped separately
+        at 5 x 512 KB by the guardian). Stock pattern, said plainly.
+        """
+        raw = self.headers.get("Content-Length")
+        if raw is None:
+            return False
+        try:
+            length = int(raw.strip())
+        except (ValueError, AttributeError):
+            length = -1
+        cap = max_body_bytes()
+        if length < 0:
+            status, msg = 400, "Invalid Content-Length"
+        elif length > cap:
+            status, msg = 413, f"Request body too large (limit {cap} bytes)"
+        else:
+            return False
+        print(f"  [BODY] refused {urlparse(self.path).path}: {msg}", flush=True)
+        body = json.dumps({"error": msg}).encode("utf-8")
+        self.close_connection = True   # the body was not read
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(body)
+        return True
+
     def do_GET(self):
+        if self._reject_foreign():
+            return
         parsed = urlparse(self.path)
         path = parsed.path
 
@@ -3554,6 +3739,10 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_POST(self):
+        if self._reject_foreign():
+            return
+        if self._reject_bad_length():
+            return
         parsed = urlparse(self.path)
         path = parsed.path
 
@@ -3772,11 +3961,11 @@ class CodetteHandler(SimpleHTTPRequestHandler):
     def _json_response(self, data, status=200):
         """Send a JSON response."""
         try:
-            body = json.dumps(data, default=str).encode("utf-8")
+            body = _dumps_safe(data).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", len(body))
-            self.send_header("Access-Control-Allow-Origin", "*")
+            # (2026-12-16) `Access-Control-Allow-Origin: *` removed here; see request_origin_ok.
             self.end_headers()
             self.wfile.write(body)
             self.wfile.flush()
@@ -3905,8 +4094,13 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         query = data.get("query", "").strip()
         adapter = data.get("adapter")
         max_adapters = data.get("max_adapters", 2)
-        allow_web_search = bool(data.get("allow_web_search"))
-        full_synthesis = bool(data.get("full_synthesis"))
+        # 2026-12-16: was bool(...), which made the string "false" True. Same rule
+        # as the multipart path now (_flag_value); max_adapters must be a positive int.
+        allow_web_search = _flag_value(data.get("allow_web_search"))
+        full_synthesis = _flag_value(data.get("full_synthesis"))
+        if isinstance(max_adapters, bool) or not isinstance(max_adapters, int) or max_adapters < 1:
+            self._json_response({"error": "max_adapters must be a positive integer"}, 400)
+            return
 
         if not query:
             self._json_response({"error": "Empty query"}, 400)
@@ -3922,6 +4116,10 @@ class CodetteHandler(SimpleHTTPRequestHandler):
                 query = check["cleaned_text"]
 
         allow_web_search, web_search_trigger = _resolve_web_research_request(query, allow_web_search)
+
+        (allow_web_search, web_search_trigger, web_research_query,
+         web_permission_granted) = _settle_web_permission(
+            query, allow_web_search, web_search_trigger)
 
         # If model is still loading, wait up to 5 minutes for it to finish
         with _orchestrator_status_lock:
@@ -3948,6 +4146,8 @@ class CodetteHandler(SimpleHTTPRequestHandler):
             "max_adapters": max_adapters,
             "allow_web_search": allow_web_search,
             "web_search_trigger": web_search_trigger,
+            "web_research_query": web_research_query,
+            "web_permission_granted": web_permission_granted,
             "full_synthesis": full_synthesis,
         })
 
@@ -3988,7 +4188,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-cache")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        # (2026-12-16) `Access-Control-Allow-Origin: *` removed here; see request_origin_ok.
         self.send_header("Connection", "keep-alive")
         self.end_headers()
 
@@ -4023,7 +4223,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
     def _send_sse(self, event_type, data):
         """Send a Server-Sent Event."""
         try:
-            payload = f"event: {event_type}\ndata: {json.dumps(data, default=str)}\n\n"
+            payload = f"event: {event_type}\ndata: {_dumps_safe(data)}\n\n"
             self.wfile.write(payload.encode("utf-8"))
             self.wfile.flush()
         except Exception:
@@ -4090,13 +4290,13 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         export_data["_export_version"] = 1
         export_data["_exported_at"] = time.time()
 
-        body = json.dumps(export_data, default=str, indent=2).encode("utf-8")
+        body = _dumps_safe(export_data, indent=2).encode("utf-8")
         filename = f"codette_session_{session.session_id[:8]}.json"
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.send_header("Content-Length", len(body))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        # (2026-12-16) `Access-Control-Allow-Origin: *` removed here; see request_origin_ok.
         self.end_headers()
         self.wfile.write(body)
 

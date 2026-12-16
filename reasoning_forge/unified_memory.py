@@ -309,7 +309,11 @@ class UnifiedMemory:
 
         Returns cocoon ID.
         """
-        cocoon_id = f"cocoon_{int(time.time())}_{hashlib.md5(query.encode()).hexdigest()[:6]}"
+        # Was: f"cocoon_{int(time.time())}_{md5(query)[:6]}" (2026-12-16). With the
+        # INSERT OR REPLACE below, the same question twice in one second REPLACED
+        # the first exchange. A random id (cocoon_files.new_cocoon_id) keeps both.
+        from reasoning_forge.cocoon_files import new_cocoon_id
+        cocoon_id = new_cocoon_id()
         timestamp = time.time()
         metadata = dict(metadata or {})
         stored_response = response[:self.MAX_STORED_RESPONSE]

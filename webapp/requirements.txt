@@ -6,4 +6,9 @@ pydantic==2.5.3
 # (python-jose CVE-2024-33663 is critical), and removing a declared dependency
 # is a decision about intent, not a security fix. See docs/SECURITY_DEPS.md.
 python-multipart==0.0.31
-python-jose==3.4.0
+# python-jose: commented out 2026-12-16. A new critical advisory (algorithm-confusion
+# guard bypassed by DER-encoded public keys) has NO patched release, and nothing in
+# webapp/ imports it (checked again: no `jose` anywhere outside this file), so the only
+# fix is not to declare it. Restore this line if a future feature needs JWTs, and
+# prefer PyJWT >= 2.15 then. The note above is left as written.
+# python-jose==3.4.0

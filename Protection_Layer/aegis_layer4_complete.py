@@ -80,7 +80,19 @@ class _PQCKeyBundle:
 # ── PQCKeyStore ───────────────────────────────────────────────────────────────
 
 _DEFAULT_KEY_DIR = Path.home() / ".codette" / "pqc"
+
+
+def _default_key_dir() -> Path:
+    """The key folder when none is passed. CODETTE_PQC_KEY_DIR overrides it
+    (added 2026-12-16) so the test suite can point it at a temp folder. Before
+    that, tests sealed with the real keys in ~/.codette/pqc, or created them."""
+    env = os.environ.get("CODETTE_PQC_KEY_DIR")
+    return Path(env) if env else _DEFAULT_KEY_DIR
 _FILE_MAGIC = b"CODETTE_PQC_V1\x00"
+
+
+class IncompletePQCStoreError(RuntimeError):
+    """Some key files exist and some do not. Raised instead of regenerating."""
 
 
 class PQCKeyStore:
@@ -93,7 +105,7 @@ class PQCKeyStore:
     """
 
     def __init__(self, key_dir: Optional[Path] = None) -> None:
-        self._dir = Path(key_dir) if key_dir else _DEFAULT_KEY_DIR
+        self._dir = Path(key_dir) if key_dir else _default_key_dir()
         self._dir.mkdir(parents=True, exist_ok=True)
         self._bundle: Optional[_PQCKeyBundle] = None
 
@@ -109,10 +121,31 @@ class PQCKeyStore:
             raise ValueError(f"Key file {name}.bin has wrong magic — corrupted?")
         return raw[len(_FILE_MAGIC):]
 
+    _KEY_NAMES = ("kem_public", "kem_private", "sig_public", "sig_private")
+
     def generate(self, force: bool = False) -> _PQCKeyBundle:
-        """Generate a fresh keypair. If keys already exist and force=False, loads them."""
-        if not force and self._path("kem_public").exists():
-            return self.load()
+        """Generate a fresh keypair. If keys already exist and force=False, loads them.
+
+        Amended 2026-12-16 (issue #64): this used to look at kem_public.bin alone.
+        If that one file was missing while the private and signature keys survived,
+        it fell through and overwrote all four, destroying keys that every existing
+        seal depends on. Now, without force, ANY existing key file means "load the
+        complete bundle or stop"; a partial store raises IncompletePQCStoreError and
+        nothing on disk is touched. (liboqs cannot rebuild a public key from the
+        secret key in general, so no repair is attempted.)
+        """
+        if not force:
+            present = [n for n in self._KEY_NAMES if self._path(n).exists()]
+            if len(present) == len(self._KEY_NAMES):
+                return self.load()
+            if present:
+                missing = [n for n in self._KEY_NAMES if n not in present]
+                raise IncompletePQCStoreError(
+                    f"PQC key store at {self._dir} is incomplete (missing: "
+                    f"{', '.join(missing)}). Refusing to generate over the surviving "
+                    f"keys; restore the missing files, or call generate(force=True) "
+                    f"knowingly — that invalidates every existing seal."
+                )
 
         import oqs
         kem_alg, sig_alg = _resolve_algorithms()
@@ -153,6 +186,8 @@ class PQCKeyStore:
         try:
             return self.load()
         except FileNotFoundError:
+            # generate() now refuses a partial store (issue #64), so this only
+            # creates keys when none exist at all.
             return self.generate()
 
     @property
@@ -166,10 +201,32 @@ class PQCKeyStore:
 
 @dataclass
 class CocoonSeal:
-    """Seal metadata stored alongside a cocoon record."""
+    """Seal metadata stored alongside a cocoon record.
+
+    v1 seals (before 2026-12-16) carry only kem_ciphertext + hmac_tag. v2 seals add
+    an ML-DSA signature, which is what makes them authentic (issue #63).
+    """
     kem_ciphertext: bytes
     hmac_tag: bytes
     alg: str
+    signature: Optional[bytes] = None
+    sig_alg: Optional[str] = None
+
+
+# What a seal check found. Kept as strings so callers and logs read plainly.
+SEAL_VERIFIED = "verified"                  # v2 seal, signature and HMAC both check
+SEAL_FAILED = "failed"                      # a check ran and did not pass
+SEAL_LEGACY = "legacy_unauthenticated"      # v1 seal: cannot prove who made it
+SEAL_ABSENT = "absent"                      # no seal on the record
+
+_SIG_DOMAIN = b"CODETTE_COCOON_SEAL_v2\x00"
+
+
+def _sig_message(payload: bytes, kem_ciphertext: bytes, hmac_tag: bytes) -> bytes:
+    """Bytes the ML-DSA signature covers: domain tag, payload hash, and the KEM part,
+    so the signature cannot be lifted onto a different payload or ciphertext."""
+    return (_SIG_DOMAIN + hashlib.sha3_256(payload).digest()
+            + hashlib.sha3_256(kem_ciphertext).digest() + hmac_tag)
 
 
 # ── PQCCocoonSealer ───────────────────────────────────────────────────────────
@@ -196,6 +253,18 @@ class PQCCocoonSealer:
          → shared_secret  [same as step 1 due to KEM correctness]
       2. Re-derive seal key
       3. Verify HMAC — attacker without the private key cannot forge valid tags
+
+    CORRECTION 2026-12-16 (issue #63). The last line above is false, and is left
+    as written so the record shows what was claimed. Encapsulation needs only the
+    PUBLIC key, so anyone holding kem_public can run steps 1-3 on a payload of
+    their choosing, and verification accepts it. The v1 seal detects accidental
+    change; it never proved who made the seal.
+
+    v2 (this version) adds step 5: sign
+    SHA3(payload) || SHA3(ciphertext) || tag with the ML-DSA private key, and
+    verification checks that signature against sig_public. Forging now needs the
+    signing key. v1 seals are still read, and reported as SEAL_LEGACY, never
+    as verified (and never as tampered).
     """
 
     _SALT = b"CODETTE_COCOON_SEAL_v1"
@@ -208,60 +277,95 @@ class PQCCocoonSealer:
 
     def seal(self, payload: bytes) -> CocoonSeal:
         import oqs
-        kem_alg, _ = _resolve_algorithms()
-        pub = self._store.bundle.kem_public
+        kem_alg, sig_alg = _resolve_algorithms()
+        bundle = self._store.bundle
 
         with oqs.KeyEncapsulation(kem_alg) as kem:
-            ciphertext, shared_secret = kem.encap_secret(pub)
+            ciphertext, shared_secret = kem.encap_secret(bundle.kem_public)
 
         key = self._seal_key(shared_secret)
         tag = _hmac.new(key, payload, hashlib.sha3_256).digest()
+        with oqs.Signature(sig_alg, secret_key=bundle.sig_private) as signer:
+            signature = signer.sign(_sig_message(payload, ciphertext, tag))
         global SEALS_PERFORMED
         SEALS_PERFORMED += 1
-        return CocoonSeal(kem_ciphertext=ciphertext, hmac_tag=tag, alg=kem_alg)
+        return CocoonSeal(kem_ciphertext=ciphertext, hmac_tag=tag, alg=kem_alg,
+                          signature=signature, sig_alg=sig_alg)
 
-    def verify(self, payload: bytes, seal: CocoonSeal) -> bool:
+    def status(self, payload: bytes, seal: CocoonSeal) -> str:
+        """SEAL_VERIFIED, SEAL_FAILED or SEAL_LEGACY for this payload and seal."""
         import oqs
-        kem_alg, _ = _resolve_algorithms()
-        priv = self._store.bundle.kem_private
+        kem_alg, sig_alg = _resolve_algorithms()
+        bundle = self._store.bundle
 
         try:
-            with oqs.KeyEncapsulation(kem_alg, secret_key=priv) as kem:
+            with oqs.KeyEncapsulation(kem_alg, secret_key=bundle.kem_private) as kem:
                 shared_secret = kem.decap_secret(seal.kem_ciphertext)
         except Exception as exc:
             logger.warning(f"[Layer4] Decapsulation failed: {exc}")
-            return False
+            return SEAL_FAILED
 
         key = self._seal_key(shared_secret)
         expected = _hmac.new(key, payload, hashlib.sha3_256).digest()
-        return _hmac.compare_digest(expected, seal.hmac_tag)
+        if not _hmac.compare_digest(expected, seal.hmac_tag):
+            return SEAL_FAILED
+        if seal.signature is None:
+            return SEAL_LEGACY
+        try:
+            with oqs.Signature(seal.sig_alg or sig_alg) as verifier:
+                ok = verifier.verify(
+                    _sig_message(payload, seal.kem_ciphertext, seal.hmac_tag),
+                    seal.signature, bundle.sig_public)
+        except Exception as exc:
+            logger.warning(f"[Layer4] Signature check failed: {exc}")
+            return SEAL_FAILED
+        return SEAL_VERIFIED if ok else SEAL_FAILED
+
+    def verify(self, payload: bytes, seal: CocoonSeal) -> bool:
+        """True only for an authentic (v2, signed) seal. A v1 seal returns False:
+        it cannot show who made it. Use status() to tell v1 apart from tampering."""
+        return self.status(payload, seal) == SEAL_VERIFIED
+
+    @staticmethod
+    def _seal_to_hex(s: CocoonSeal) -> dict:
+        out = {"kem_ciphertext": s.kem_ciphertext.hex(), "hmac_tag": s.hmac_tag.hex(),
+               "alg": s.alg}
+        if s.signature is not None:
+            out.update({"signature": s.signature.hex(), "sig_alg": s.sig_alg, "v": 2})
+        return out
+
+    @staticmethod
+    def _seal_from_hex(raw: dict) -> CocoonSeal:
+        sig = raw.get("signature")
+        return CocoonSeal(
+            kem_ciphertext=bytes.fromhex(raw["kem_ciphertext"]),
+            hmac_tag=bytes.fromhex(raw["hmac_tag"]),
+            alg=raw["alg"],
+            signature=bytes.fromhex(sig) if sig else None,
+            sig_alg=raw.get("sig_alg"),
+        )
 
     def seal_dict(self, record: dict) -> dict:
         """Return record with '_pqc_seal' field added."""
         payload = json.dumps(record, sort_keys=True, ensure_ascii=False).encode()
-        s = self.seal(payload)
-        return {
-            **record,
-            "_pqc_seal": {
-                "kem_ciphertext": s.kem_ciphertext.hex(),
-                "hmac_tag": s.hmac_tag.hex(),
-                "alg": s.alg,
-            },
-        }
+        return {**record, "_pqc_seal": self._seal_to_hex(self.seal(payload))}
 
-    def verify_dict(self, record: dict) -> bool:
-        """Verify a record that was sealed with seal_dict."""
+    def status_dict(self, record: dict) -> str:
+        """status() for a record sealed with seal_dict; SEAL_ABSENT when unsealed."""
         raw = record.get("_pqc_seal")
         if not raw:
-            return False
+            return SEAL_ABSENT
         clean = {k: v for k, v in record.items() if k != "_pqc_seal"}
         payload = json.dumps(clean, sort_keys=True, ensure_ascii=False).encode()
-        seal = CocoonSeal(
-            kem_ciphertext=bytes.fromhex(raw["kem_ciphertext"]),
-            hmac_tag=bytes.fromhex(raw["hmac_tag"]),
-            alg=raw["alg"],
-        )
-        return self.verify(payload, seal)
+        try:
+            seal = self._seal_from_hex(raw)
+        except Exception:
+            return SEAL_FAILED
+        return self.status(payload, seal)
+
+    def verify_dict(self, record: dict) -> bool:
+        """Verify a record that was sealed with seal_dict (authentic v2 seals only)."""
+        return self.status_dict(record) == SEAL_VERIFIED
 
 
 # ── PQCBootVerifier ───────────────────────────────────────────────────────────
@@ -301,7 +405,7 @@ class PQCBootVerifier:
     ) -> None:
         self._files = critical_files if critical_files is not None else _DEFAULT_CRITICAL_FILES
         self._store = store or PQCKeyStore()
-        self._manifest_dir = manifest_dir or _DEFAULT_KEY_DIR
+        self._manifest_dir = manifest_dir or _default_key_dir()
 
     def _hash_file(self, path: Path) -> str:
         h = hashlib.sha3_256()
@@ -460,7 +564,7 @@ class PQCShield:
     """
 
     def __init__(self, key_dir: Optional[str] = None) -> None:
-        kd = Path(key_dir) if key_dir else _DEFAULT_KEY_DIR
+        kd = Path(key_dir) if key_dir else _default_key_dir()
         self._store = PQCKeyStore(key_dir=kd)
         self._sealer = PQCCocoonSealer(store=self._store)
         self._verifier = PQCBootVerifier(store=self._store)
@@ -492,23 +596,14 @@ class PQCShield:
     # ── Cocoon sealing ────────────────────────────────────────────────────────
 
     def seal_cocoon(self, payload: bytes) -> Dict:
-        """Seal raw bytes. Returns {'kem_ciphertext', 'hmac_tag', 'alg'} hex dict."""
-        s = self._sealer.seal(payload)
-        return {
-            "kem_ciphertext": s.kem_ciphertext.hex(),
-            "hmac_tag": s.hmac_tag.hex(),
-            "alg": s.alg,
-        }
+        """Seal raw bytes. Returns a hex dict: kem_ciphertext, hmac_tag, alg, and
+        (v2, since 2026-12-16) signature, sig_alg, v."""
+        return self._sealer._seal_to_hex(self._sealer.seal(payload))
 
     def verify_cocoon(self, payload: bytes, seal_meta: Dict) -> bool:
         """Verify a seal produced by seal_cocoon."""
         try:
-            seal = CocoonSeal(
-                kem_ciphertext=bytes.fromhex(seal_meta["kem_ciphertext"]),
-                hmac_tag=bytes.fromhex(seal_meta["hmac_tag"]),
-                alg=seal_meta["alg"],
-            )
-            return self._sealer.verify(payload, seal)
+            return self._sealer.verify(payload, self._sealer._seal_from_hex(seal_meta))
         except Exception as exc:
             logger.warning(f"[Layer4] verify_cocoon error: {exc}")
             return False
@@ -520,6 +615,10 @@ class PQCShield:
     def verify_dict(self, record: Dict) -> bool:
         """Verify a dict record that was sealed with seal_dict."""
         return self._sealer.verify_dict(record)
+
+    def seal_status_dict(self, record: Dict) -> str:
+        """'verified' / 'failed' / 'legacy_unauthenticated' / 'absent' (issue #63)."""
+        return self._sealer.status_dict(record)
 
     # ── Boot verification ─────────────────────────────────────────────────────
 

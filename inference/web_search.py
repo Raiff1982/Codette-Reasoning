@@ -48,6 +48,14 @@ EXPLICIT_WEB_RESEARCH_PATTERNS = [
     # "the lookup table" and "I looked up to him" do not match.
     re.compile(r"\blook up\b(?! to\b)", re.I),
     re.compile(r"\bgoogle\b(?! (?:docs|drive|sheets|scholar)\b)", re.I),
+    # 2026-12-16, Jonathan: "use the phrase use web explicitly". Not followed by
+    # a word that makes it a software term ("use web sockets", "use the web
+    # API", "use web components").
+    re.compile(
+        r"\buse (?:the )?web\b(?!\s*(?:sockets?|apis?|apps?|servers?|pages?|browsers?|"
+        r"frameworks?|components?|workers?|fonts?|views?|hooks?|assembly|dev|design)\b)",
+        re.I,
+    ),
 ]
 CURRENT_FACT_HINT_PATTERNS = [
     re.compile(r"\blatest\b", re.I),
