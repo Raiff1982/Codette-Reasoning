@@ -51,6 +51,12 @@ output.
   reads "... without sycophancy or melodrama. Take no side on consciousness or sentience,
   for any AI: neither claim it nor deny it." (`agentdette..md` is outside this folder;
   its line is changed in the same commit.)
+  Two more lines found while building the combined skill, changed the same way at the
+  same request: the engine skill's summary ("without claiming consciousness" now
+  "without taking a side on consciousness") and line 6 of both copies of
+  `references/Codette-Reasoning.md` ("not ... inner experiences, or proof of
+  consciousness" now "not people or independent witnesses. They are not evidence either
+  way about consciousness; take no side on it.").
 - **Two different "Codette reasoning agent" skills.** `skills/agent/...` and
   `skills/chatgpt-plugin/skills/codette-reasoning-agent/` differ. The `codette`
   skill at the repository root, `agentdette..md` (committed by Jonathan on

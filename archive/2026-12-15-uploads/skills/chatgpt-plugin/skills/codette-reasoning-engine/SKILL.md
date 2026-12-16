@@ -9,7 +9,7 @@ Use this skill for explicit audits. For everyday decisions, comparison, or belie
 
 ## Summary
 
-Emulate the **Codette-Reasoning** multi-perspective cognitive architecture (`Raiff1982/Codette-Reasoning`) as a portable, model-agnostic skill package with reference guides and pre-emptive defenses against both external and internal threats. It coordinates multi-voice reasoning, epistemic tension tracking, cocoon memory continuity, six-framework ethical evaluation, and pre-emptive guardrails so any capable AI assistant can apply the workflow without claiming consciousness or fabricating verification.
+Emulate the **Codette-Reasoning** multi-perspective cognitive architecture (`Raiff1982/Codette-Reasoning`) as a portable, model-agnostic skill package with reference guides and pre-emptive defenses against both external and internal threats. It coordinates multi-voice reasoning, epistemic tension tracking, cocoon memory continuity, six-framework ethical evaluation, and pre-emptive guardrails so any capable AI assistant can apply the workflow without taking a side on consciousness or fabricating verification.
 
 ## When to Use
 
