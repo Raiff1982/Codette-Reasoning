@@ -31,6 +31,9 @@ conflicts."*
 | `6121d5e`, `2a5f9c0` | The remaining consciousness lines in the skills now take no side (four lines in all) |
 | `ddcabec` | Deposit configs kept private; placeholder examples instead |
 | `2a5f9c0` | New skill `Codette_Skills/codette-reasoning-agent/` v2.0, combining the four existing skills with this session's changes |
+| `cafecaa` | Jonathan: *"switch on the anomaly rule"*. The RMS rule now rejects in both webs; the mean rule kept as an option for old runs |
+| `4cb844a` | "use web" is an explicit phrase; new visible `ask_web` tool lets her ask, and a short yes runs the research for what she asked. Her `web_search` tool unchanged. Page fix for object-shaped tool args |
+| `1d4eada` | N6: `codette_tools` loaded as two modules; `look` and `nameless` were wired to the wrong copy. One module now. Suite 1,778 passed, same failures as baseline |
 
 ## Verified
 
@@ -45,9 +48,12 @@ conflicts."*
 
 - What she is measured by in production: the live anomaly rule and `perspective_web`'s Gamma stay
   as they were, with shadows beside them (the audit's own advice: shadow before changing).
+  **Amended:** the anomaly rule was switched on at his word (`cafecaa`); the Gamma is still a shadow.
 - Papers and the Kaggle writeup text: corrections sit beside them.
 - ~~The identity key derivation (N1): needs a migration plan and his go-ahead.~~ Done the same day at his word (`9769abb`).
 - Nothing was posted to GitHub issues, Kaggle, Zenodo or the Hub.
+  **Amended:** issues #63 and #64 answered and a pull request opened, at his word. Kaggle, Zenodo and the
+  Hub untouched.
 
 ## Corrections made in the open
 

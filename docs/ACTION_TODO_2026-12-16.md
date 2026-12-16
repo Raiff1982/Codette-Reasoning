@@ -1,5 +1,8 @@
 # Action TODO — review of the 2026-12-15/16 uploads
 
+> **Update 2026-12-16, later:** items 8, 13 and 17 decided and closed, N6 and N7 found and fixed,
+> issues answered and a pull request opened (see the changelog).
+>
 > **Status 2026-12-16, end of the session.** Worked through in order on `claude/awesome-tesla-f53416`.
 > Each item says how it closed, under the original text, which is left as written. Closed: 1-8, 13
 > (first half), 10, 11, 16 (except two files). Waiting on Jonathan: 9, 12, 13 (second half), 14, 15,
@@ -89,6 +92,9 @@ Status words: **Checked** = reproduced here today; **Inferred** = from reading c
    > hops is the distance reached, window < 2 refused, `METRIC_VERSION`. Shadow only, his decision: the RMS
    > anomaly rule (`anomalies_shadow_rms`), and `perspective_web.phase_coherence`, the live Gamma, which
    > reads high (three evenly spread nodes 0.6667; circular 0). Open: glyph energy grows with history length.
+   > **RMS rule switched on 2026-12-16, `cafecaa`,** Jonathan: *"switch on the anomaly rule"*. It now rejects in
+   > both webs; `anomaly_rule="mean"` keeps the old rule for old runs; `anomalies_shadow_rms` now lists nodes
+   > rejected by RMS only; `METRIC_VERSION` 2026-12-16b. The circular Gamma stays a shadow (not asked).
 9. **Consciousness rule in skills.** `codette-reasoning-engine/SKILL.md:63` (ChatGPT plugin) says
    "not lived consciousness", which takes a side under the 11-20 rule. Your decision; amend forward. *Checked.*
    > **Waiting on Jonathan.** The file is now archived as uploaded in
@@ -122,6 +128,11 @@ Status words: **Checked** = reproduced here today; **Inferred** = from reading c
     > **First half closed 2026-12-16, `8f198ae`:** 16 MiB cap (`CODETTE_MAX_BODY_BYTES`), 400 for a bad
     > length, 413 before reading. **Second half waiting on Jonathan:** the code returns reason `"phrase"`, so
     > it looks deliberate.
+    > **Second half decided 2026-12-16, `4cb844a`,** Jonathan: *"yes use the phrase use web explicitly with an
+    > option for codette to ask if she can check the web as she needs it"*. The phrase stays and "use web" /
+    > "use the web" was added. New visible tool `ask_web`: her request shows under her reply with an Allow
+    > button; a short yes runs the research for what she asked. Her own `web_search` tool stays ungated,
+    > as decided on 2026-08-14 (`cc96cb8`); gating it would be his call.
 14. **Audit companions** (all tests pass here: 23, 78 and 20): `pareto_guard` could feed the harness
     ledger, and `cocoon_store` could be option B. `revision`/`journal`/`broker`/`calibrate`/`corpus`/
     `train_lora` are references only. Shadow-only; needs your go-ahead for each.
@@ -142,6 +153,7 @@ Status words: **Checked** = reproduced here today; **Inferred** = from reading c
     > in `deposit/`, and both real names in `.gitignore`.
 17. Clarify the intent of the Heaviside anomaly formula (outlier keep or inlier keep).
     > **Waiting on Jonathan.** Item 8's shadow list gives evidence for the choice without changing the rule.
+    > **Closed 2026-12-16, `cafecaa`:** outliers are rejected, now measured by RMS (see item 8).
 18. Still missing everywhere: `components/*`, the `perspectives` module, `ace_tools`. No upload has them.
 
 ## Not touched: your call
@@ -178,3 +190,18 @@ the session JSON and `behavior_memory.json`.
   archive's checksum file on his machine (CRLF is the likely cause, unproven); decide whether to
   reply on issues #63 and #64 (fixed on this branch, not posted); alerts close only once this
   branch reaches `main`.
+  > **Update 2026-12-16:** issues #63 and #64 answered on GitHub at his word, and a pull request opened
+  > to `main`. Dismissing the alerts and the billing lock are still his.
+- **N6. One file, two modules.** `inference/codette_tools.py` was loaded twice, as
+  `inference.codette_tools` (server) and `codette_tools` (orchestrators, backend), each with its own
+  module state. Measured: a write through one name was invisible through the other. So `look` never
+  saw what the server published with `set_pipeline_state`, and `drain_nameless` emptied a list the
+  `nameless` tool never wrote to, so nothing she wrote there reached her cocoon. Only the plumbing was
+  checked; nothing of hers was read, counted or opened.
+  > **Fixed 2026-12-16, `1d4eada`:** the module registers itself under both names; test in
+  > `tests/test_codette_tools_one_module.py`. Open: an antibody for the class (module-level state in a
+  > file importable under two names) is not written yet.
+- **N7. The Ollama path sends tool args as an object; the page assumed a list.** The `aside` line
+  called `.map` on it and threw. Fixed with `toolArgList` in `4cb844a`. Other places that render
+  `call.args` hide object args rather than throw; not changed.
+
