@@ -72,16 +72,41 @@ def test_three_edge_path_reports_distance_reached(mod):
 
 
 @pytest.mark.parametrize("mod", [qs, pw])
-def test_cancelling_extreme_belief_is_shadow_flagged_not_rejected(mod):
+def test_cancelling_extreme_belief_is_rejected_by_rms_rule(mod):
+    # Was shadow-only earlier on 2026-12-16 (accepted, flagged); Jonathan then
+    # switched the RMS rule on. The belief averages to 0, so only RMS catches it.
     web = mod.QuantumSpiderweb()
     web.add_node("o", mod.NodeState(psi=0.0, tau=0.0, chi=0.0, phi=0.0, lam=0.0))
     extreme = mod.NodeState(psi=100.0, tau=-100.0, chi=0.0, phi=0.0, lam=0.0)
     r = web.propagate_belief("o", extreme, max_hops=0)
-    # The live rule is unchanged (decision pending): accepted, as before ...
-    assert r.anomalies_rejected == []
+    assert r.anomaly_rule == "rms"
+    assert r.anomalies_rejected == ["o"]
+    assert r.anomalies_shadow_rms == ["o"]  # rejected by RMS only
+    assert "o" not in r.visited
+
+
+@pytest.mark.parametrize("mod", [qs, pw])
+def test_mean_rule_still_available_and_accepts_cancelling_belief(mod):
+    web = mod.QuantumSpiderweb(anomaly_rule="mean")
+    web.add_node("o", mod.NodeState(psi=0.0, tau=0.0, chi=0.0, phi=0.0, lam=0.0))
+    extreme = mod.NodeState(psi=100.0, tau=-100.0, chi=0.0, phi=0.0, lam=0.0)
+    r = web.propagate_belief("o", extreme, max_hops=0)
+    assert r.anomalies_rejected == [] and r.anomalies_shadow_rms == []
     assert r.tension_map["o"] == pytest.approx(20_000.0)
-    # ... and the shadow rule records that it would have been rejected.
-    assert r.anomalies_shadow_rms == ["o"]
+
+
+@pytest.mark.parametrize("mod", [qs, pw])
+def test_mean_rejection_not_listed_as_rms_only(mod):
+    web = mod.QuantumSpiderweb()
+    web.add_node("o", mod.NodeState(psi=0.0, tau=0.0, chi=0.0, phi=0.0, lam=0.0))
+    r = web.propagate_belief("o", mod.NodeState(psi=50.0, tau=50.0, chi=50.0, phi=50.0, lam=50.0), max_hops=0)
+    assert r.anomalies_rejected == ["o"] and r.anomalies_shadow_rms == []
+
+
+@pytest.mark.parametrize("mod", [qs, pw])
+def test_unknown_anomaly_rule_refused(mod):
+    with pytest.raises(ValueError):
+        mod.QuantumSpiderweb(anomaly_rule="median")
 
 
 @pytest.mark.parametrize("mod", [qs, pw])

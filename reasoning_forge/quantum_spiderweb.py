@@ -46,7 +46,8 @@ except ImportError:
 # plotted series never mixes two definitions (research audit, 2026-12-15).
 # 2026-12-16: stdlib fallback coherence and glyph energy now equal the NumPy
 # branch; propagation `hops` is the distance reached, not the cap.
-METRIC_VERSION = "2026-12-16"
+# 2026-12-16b: the RMS anomaly rule is live (was shadow-only in "2026-12-16").
+METRIC_VERSION = "2026-12-16b"
 
 
 def _resultant_length(angles) -> float:
@@ -175,12 +176,17 @@ class PropagationResult:
     # was visited; it now reports the furthest hop actually accepted, and the cap
     # is kept here.
     max_hops: int = 0
-    # SHADOW ONLY: nodes the RMS rule would have rejected that the mean rule let
-    # through. The mean rule compares averages, so a belief like
-    # (100, -100, 0, 0, 0) averages to 0 and passes (measured tension 20,000).
-    # Nothing is rejected on this list; it is recorded so the rule can be
-    # decided on evidence (see docs/ACTION_TODO_2026-12-16.md, items 8 and 17).
+    # Added 2026-12-16 as SHADOW ONLY: nodes the RMS rule would have rejected
+    # that the mean rule let through. The mean rule compares averages, so a
+    # belief like (100, -100, 0, 0, 0) averages to 0 and passes (measured
+    # tension 20,000).
+    # AMENDED 2026-12-16, Jonathan switched the RMS rule on ("switch on the
+    # anomaly rule"). This list now names the nodes rejected *only* because of
+    # the RMS rule, i.e. those the old mean rule would have accepted. Each is
+    # also in ``anomalies_rejected``. The name is kept so callers do not break.
     anomalies_shadow_rms: List[str] = field(default_factory=list)
+    # Which rule decided: "rms" (default since 2026-12-16) or "mean" (before).
+    anomaly_rule: str = "rms"
 
 
 # ---------------------------------------------------------------------------
@@ -197,7 +203,14 @@ class QuantumSpiderweb:
         anomaly_delta: float = 2.0,
         glyph_components: int = 8,
         max_history: int = 50,
+        anomaly_rule: str = "rms",
     ):
+        # 2026-12-16: "rms" rejects when the RMS of the 5D difference exceeds
+        # anomaly_delta; "mean" is the rule used before that date (compare the
+        # averages only), kept for comparison and reproducing old runs.
+        if anomaly_rule not in ("rms", "mean"):
+            raise ValueError("anomaly_rule must be 'rms' or 'mean'")
+        self.anomaly_rule = anomaly_rule
         self.contraction_ratio = contraction_ratio
         self.tension_threshold = tension_threshold
         self.anomaly_delta = anomaly_delta
@@ -366,13 +379,17 @@ class QuantumSpiderweb:
 
             # Eq. 8: anomaly rejection filter
             # A(x) = x * (1 - Theta(delta - |x - mu|))
-            if abs(incoming_mean - mu) > self.anomaly_delta:
+            # RMS rule (live since 2026-12-16, Jonathan's decision): the RMS of
+            # the difference is always >= |difference of means|, so it rejects
+            # everything the mean rule rejects plus beliefs whose components
+            # cancel in the average.
+            mean_reject = abs(incoming_mean - mu) > self.anomaly_delta
+            rms_reject = math.sqrt(xi / max(len(current_arr), 1)) > self.anomaly_delta
+            if mean_reject or (self.anomaly_rule == "rms" and rms_reject):
                 anomalies.append(node_id)
+                if rms_reject and not mean_reject:
+                    shadow_rms.append(node_id)
                 continue
-            # Shadow: the RMS of the difference is always >= |difference of means|,
-            # so this flags a superset of what the rule above rejects. Recorded only.
-            if math.sqrt(xi / max(len(current_arr), 1)) > self.anomaly_delta:
-                shadow_rms.append(node_id)
             max_hop_reached = max(max_hop_reached, hop)
 
             # Update state: weighted blend toward incoming belief
@@ -413,6 +430,7 @@ class QuantumSpiderweb:
             total_energy=total_energy,
             max_hops=max_hops,
             anomalies_shadow_rms=shadow_rms,
+            anomaly_rule=self.anomaly_rule,
         )
 
     # -- entanglement sync -------------------------------------------------
