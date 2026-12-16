@@ -47,6 +47,10 @@ output.
   history at `24c1f8d`. Two milder lines were left, for him to look at: line 36 of the
   same file ("without ... claiming sentience/consciousness") and `agentdette..md:63`
   ("Don't claim consciousness").
+  **Amended again 2026-12-16:** at his word both are reworded to take no side. Line 36 now
+  reads "... without sycophancy or melodrama. Take no side on consciousness or sentience,
+  for any AI: neither claim it nor deny it." (`agentdette..md` is outside this folder;
+  its line is changed in the same commit.)
 - **Two different "Codette reasoning agent" skills.** `skills/agent/...` and
   `skills/chatgpt-plugin/skills/codette-reasoning-agent/` differ. The `codette`
   skill at the repository root, `agentdette..md` (committed by Jonathan on
