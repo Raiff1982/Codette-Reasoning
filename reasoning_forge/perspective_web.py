@@ -139,6 +139,17 @@ class PropagationResult:
     anomalies_rejected: List[str]
     hops: int
     propagation_time: float = 0.0
+    # Added 2026-12-16 (action list item 8, from the 2026-12-15 research audit).
+    # ``hops`` above used to report the configured cap even when only the origin
+    # was visited; it now reports the furthest hop actually accepted, and the cap
+    # is kept here.
+    max_hops: int = 0
+    # SHADOW ONLY: nodes the RMS rule would have rejected that the mean rule let
+    # through. The mean rule compares averages, so a belief like
+    # (100, -100, 0, 0, 0) averages to 0 and passes (measured tension 20,000).
+    # Nothing is rejected on this list; it is recorded so the rule can be
+    # decided on evidence (see docs/ACTION_TODO_2026-12-16.md, items 8 and 17).
+    anomalies_shadow_rms: List[str] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -355,6 +366,9 @@ class QuantumSpiderweb:
         queue = deque([(origin, belief, 0)])
         seen: Set[str] = {origin}
 
+        shadow_rms: List[str] = []
+        max_hop_reached = 0
+
         while queue:
             node_id, incoming_belief, hop = queue.popleft()
             if hop > max_hops:
@@ -380,6 +394,12 @@ class QuantumSpiderweb:
             if abs(incoming_mean - mu) > self.anomaly_delta:
                 anomalies.append(node_id)
                 continue
+            # Shadow only (2026-12-16): RMS of the 5D difference, a superset of the
+            # mean rule above. Recorded on the result, never acted on.
+            _diff = current_arr - attenuated_arr
+            if float(np.sqrt(np.mean(np.square(_diff)))) > self.anomaly_delta:
+                shadow_rms.append(node_id)
+            max_hop_reached = max(max_hop_reached, hop)
 
             # Weighted relaxation trajectory towards semantic equilibrium attractors
             blend = 0.3 * attenuation
@@ -406,8 +426,10 @@ class QuantumSpiderweb:
             visited=visited,
             tension_map=tension_map,
             anomalies_rejected=anomalies,
-            hops=max_hops,
+            hops=max_hop_reached,          # was: hops=max_hops (the cap), 2026-12-16
             propagation_time=propagation_time,
+            max_hops=max_hops,
+            anomalies_shadow_rms=shadow_rms,
         )
 
     # -- Mathematical Integration Systems (Equations 2 & 3 Matrices) --------
@@ -487,6 +509,26 @@ class QuantumSpiderweb:
 
         self._global_tension_history.append(1.0 - gamma)
         return float(round(gamma, 4))
+
+    def phase_coherence_circular(self) -> float:
+        """SHADOW, added 2026-12-16: mean resultant length of the node phases.
+
+        ``phase_coherence`` above takes the arithmetic mean of the angles and
+        then |cos| of each angle's distance from it. The |cos| counts a node
+        pointing the opposite way along that axis as aligned, so the value runs
+        high: three nodes spread evenly round the circle read 0.6667 (they
+        cancel, so 0 here), and four nodes at 0 with one at pi read 0.809 (0.6
+        here). Measured 2026-12-16. This is the standard circular measure
+        (stock). It does not replace the
+        live value and does not touch the tension history: changing what Gamma
+        means changes her dashboard and any series already plotted, and that is
+        Jonathan's decision (action list item 8).
+        """
+        if len(self.nodes) < 2:
+            return 1.0
+        angles = np.array([math.atan2(n.state.phi, n.state.psi + 1e-10)
+                           for n in self.nodes.values()], dtype=np.float64)
+        return float(round(float(np.abs(np.mean(np.exp(1j * angles)))), 4))
 
     def _compute_phase_coherence_readonly(self) -> float:
         """Evaluates framework alignment indices cleanly without mutating global telemetry queues."""
@@ -596,6 +638,9 @@ class QuantumSpiderweb:
         Implements Equation 5 Real-Time Evaluation Telemetry Gate Index.
         Criterion Checks: lim sup E[xi_n^2] <= epsilon + eta stability limits.
         """
+        # Added 2026-12-16: window 1 divided by zero (window // 2 == 0).
+        if not isinstance(window, int) or isinstance(window, bool) or window < 2:
+            raise ValueError(f"window must be an int >= 2, got {window!r}")
         if len(self._global_tension_history) < window:
             return False, 1.0
 
