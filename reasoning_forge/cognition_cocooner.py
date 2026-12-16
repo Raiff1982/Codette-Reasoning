@@ -118,6 +118,8 @@ class CognitionCocooner:
     Supports:
     - Plain text wrapping (prompts, functions, symbols)
     - AES-256 encryption for sensitive thoughts
+      (CORRECTED 2026-12-16: the cipher is Fernet, i.e. AES-128-CBC with an
+      HMAC-SHA256 tag. The line above is left as written.)
     - Persistent storage on disk
     - Integration with LivingMemoryKernel for recall
     """

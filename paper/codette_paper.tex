@@ -250,7 +250,9 @@ The QuantumSpiderweb is a five-dimensional cognitive graph simulating thought pr
 CognitionCocooner encapsulates thoughts as persistent ``cocoons''---encrypted snapshots of cognitive state including coherence, entanglement, resonance, and phase metrics, supporting cumulative understanding across sessions. DreamReweaver synthesizes dormant cocoons into creative connections by reviving past analyses and generating novel combinations.
 
 \subsection{Ethical Governance: AEGIS System}
-The AEGIS (Adaptive Ethical Governance and Immune System) functions as a reinforcement-aligned ethical regulator with recursive feedback, enforcing: agent-specific logging with timestamped audit trails, ethical consideration tracking per reasoning chain, AES-256 encrypted thought storage, and bias detection at the perspective-selection level. The explainable reasoning pipeline traces queries through CognitiveProcessor, NeuroSymbolicEngine, EthicalAIGovernance, and ExplainableAI modules.
+The AEGIS (Adaptive Ethical Governance and Immune System) functions as a reinforcement-aligned ethical regulator with recursive feedback, enforcing: agent-specific logging with timestamped audit trails, ethical consideration tracking per reasoning chain, encrypted thought storage (Fernet: AES-128-CBC with HMAC-SHA256),%
+% CORRECTED 2026-12-16: this sentence said ``AES-256 encrypted thought storage''. Fernet is AES-128.
+ and bias detection at the perspective-selection level. The explainable reasoning pipeline traces queries through CognitiveProcessor, NeuroSymbolicEngine, EthicalAIGovernance, and ExplainableAI modules.
 
 \subsection{Real-Time Visualization Interface}
 \codette{} includes a browser-based interface providing real-time visualization of internal cognitive dynamics: an animated QuantumSpiderweb canvas showing agent nodes, inter-agent tension edges, and attractor cloud formation; live dashboards for phase coherence~$\Gamma$, epistemic tension~$\xi$, and ethical alignment~$\eta$; perspective coverage indicators; and encrypted cocoon session persistence. The interface uses zero external JavaScript dependencies (pure Canvas API) and a pure Python stdlib HTTP server, ensuring deployment on any hardware without package management overhead.
@@ -853,7 +855,8 @@ Despite the Bias Mitigation perspective, outputs may reflect philosophical biase
 \begin{itemize}[leftmargin=*]
   \item Input sanitization and prompt injection detection
   \item Ethical guardrails via AEGIS at every reasoning step
-  \item Encrypted cocoon storage (AES-256)
+  % CORRECTED 2026-12-16: was ``Encrypted cocoon storage (AES-256)''. Fernet is AES-128-CBC + HMAC-SHA256.
+  \item Encrypted cocoon storage (Fernet: AES-128-CBC with HMAC-SHA256)
   \item Audit trail export
   \item Kill-switch mechanisms for reasoning chains exceeding ethical thresholds
 \end{itemize}

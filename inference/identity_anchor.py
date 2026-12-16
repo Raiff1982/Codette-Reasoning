@@ -15,6 +15,9 @@ This module gives Codette the ability to:
 
 PRIVACY ARCHITECTURE (privacy is number one):
 - All identity data is AES-256 encrypted at rest (Fernet)
+  CORRECTED 2026-12-16: Fernet is AES-128-CBC with an HMAC-SHA256 tag, not
+  AES-256. The line above is left as written. The key is derived from the
+  hostname and user name (see _get_fernet), so it is only as secret as those.
 - Only Codette's runtime can decrypt (key derived from machine + salt)
 - Identity data NEVER appears in API responses or logs
 - Identity context is injected into the system prompt ONLY — never user-visible
@@ -192,6 +195,7 @@ class IdentityAnchor:
 
     PRIVACY GUARANTEES:
     - All identity data encrypted at rest with AES-256 (Fernet)
+      (CORRECTED 2026-12-16: Fernet is AES-128-CBC + HMAC-SHA256; see module docstring.)
     - Encryption key is machine-specific (derived from hostname + username + salt)
     - Identity data is INTERNAL ONLY — never returned via API
     - No PII leaks into logs, cocoons, or response metadata
