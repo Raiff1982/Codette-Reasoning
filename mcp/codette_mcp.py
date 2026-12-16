@@ -23,6 +23,7 @@ Usage (the MCP client launches this; you don't run it by hand):
 import os
 import sys
 import json
+import re
 import time
 import subprocess
 import urllib.request
@@ -164,17 +165,53 @@ def _server_hint(err: Exception) -> str:
 # ---------------------------------------------------------------------------
 # Tool implementations — each returns a plain string (becomes MCP text content)
 # ---------------------------------------------------------------------------
-def tool_codette_reason(args: dict) -> str:
-    query = (args.get("query") or "").strip()
-    if not query:
-        raise ValueError("`query` is required")
+# ── Argument checks (added 2026-12-16) ─────────────────────────────────────────
+# These were coerced with bool(), so the JSON *string* "false" became True and
+# switched on web search and full synthesis. A negative max_adapters went straight
+# to the server. Now each argument must have the type its schema declares, or the
+# call fails with a clear message. Stock input validation, nothing her-specific.
+_ADAPTER_NAME = re.compile(r"^[a-z0-9_]{1,64}$")
+MAX_ADAPTERS_CAP = 16   # a sanity bound, not a measured limit; the schema says so
+
+
+def _req_str(args: dict, key: str) -> str:
+    v = args.get(key)
+    if not isinstance(v, str) or not v.strip():
+        raise ValueError(f"`{key}` is required and must be a non-empty string")
+    return v.strip()
+
+
+def _opt_bool(args: dict, key: str, default: bool = False) -> bool:
+    v = args.get(key, default)
+    if not isinstance(v, bool):
+        raise ValueError(f"`{key}` must be a JSON boolean (true/false), got {type(v).__name__}")
+    return v
+
+
+def _opt_int(args: dict, key: str, default: int, lo: int, hi: int) -> int:
+    v = args.get(key, default)
+    if isinstance(v, bool) or not isinstance(v, int) or not (lo <= v <= hi):
+        raise ValueError(f"`{key}` must be an integer from {lo} to {hi}")
+    return v
+
+
+def _reason_payload(args: dict) -> dict:
+    query = _req_str(args, "query")
+    adapter = args.get("adapter")
+    if adapter is not None and (not isinstance(adapter, str) or not _ADAPTER_NAME.match(adapter)):
+        raise ValueError("`adapter` must be an adapter name like `newton` (lowercase, digits, _)")
     payload = {
         "query": query,
-        "adapter": args.get("adapter"),  # None = auto-route
-        "max_adapters": args.get("max_adapters", 2),
-        "allow_web_search": bool(args.get("allow_web_search", False)),
-        "full_synthesis": bool(args.get("full_synthesis", False)),
+        "adapter": adapter,  # None = auto-route
+        "max_adapters": _opt_int(args, "max_adapters", 2, 1, MAX_ADAPTERS_CAP),
+        "allow_web_search": _opt_bool(args, "allow_web_search"),
+        "full_synthesis": _opt_bool(args, "full_synthesis"),
     }
+    return payload
+
+
+def tool_codette_reason(args: dict) -> str:
+    payload = _reason_payload(args)
     result = _http_post("/api/chat", payload, timeout=CHAT_TIMEOUT)
     if "error" in result and "response" not in result:
         return f"Codette error: {result['error']}"
@@ -193,13 +230,18 @@ def tool_codette_reason(args: dict) -> str:
     return response + footer
 
 
+def _synthesize_payload(args: dict) -> dict:
+    payload = {"problem": _req_str(args, "problem")}
+    domains = args.get("domains")
+    if domains:
+        if not isinstance(domains, list) or not all(isinstance(d, str) for d in domains):
+            raise ValueError("`domains` must be a list of strings")
+        payload["domains"] = domains
+    return payload
+
+
 def tool_codette_synthesize(args: dict) -> str:
-    problem = (args.get("problem") or "").strip()
-    if not problem:
-        raise ValueError("`problem` is required")
-    payload = {"problem": problem}
-    if args.get("domains"):
-        payload["domains"] = args["domains"]
+    payload = _synthesize_payload(args)
     result = _http_post("/api/synthesize", payload, timeout=CHAT_TIMEOUT)
     # Prefer human-readable rendering when present
     if isinstance(result, dict) and result.get("readable"):
@@ -208,9 +250,7 @@ def tool_codette_synthesize(args: dict) -> str:
 
 
 def tool_cocoon_search(args: dict) -> str:
-    query = (args.get("query") or "").strip()
-    if not query:
-        raise ValueError("`query` is required")
+    query = _req_str(args, "query")
     q = urllib.parse.quote(query)
     result = _http_get(f"/api/search?q={q}")
     return json.dumps(result, indent=2, default=str)
@@ -238,6 +278,7 @@ def tool_codette_adapters(_args: dict) -> str:
 TOOLS = {
     "codette_reason": {
         "handler": tool_codette_reason,
+        "validate": _reason_payload,
         "description": (
             "Ask Codette to reason about a query using its multi-perspective agents, "
             "cocoon memory, and integrity layer. Returns the synthesized answer plus "
@@ -256,6 +297,8 @@ TOOLS = {
                     "type": "integer",
                     "description": "How many perspective agents to blend (default 2).",
                     "default": 2,
+                    "minimum": 1,
+                    "maximum": MAX_ADAPTERS_CAP,
                 },
                 "full_synthesis": {
                     "type": "boolean",
@@ -273,6 +316,7 @@ TOOLS = {
     },
     "codette_synthesize": {
         "handler": tool_codette_synthesize,
+        "validate": _synthesize_payload,
         "description": (
             "Run Codette's cocoon synthesizer: mine cross-domain patterns from stored "
             "cocoons and forge a reasoning strategy for the given problem."
@@ -292,6 +336,7 @@ TOOLS = {
     },
     "cocoon_search": {
         "handler": tool_cocoon_search,
+        "validate": lambda a: _req_str(a, "query"),
         "description": "Full-text search Codette's cocoon memory (FTS5) for prior reasoning.",
         "inputSchema": {
             "type": "object",
@@ -337,9 +382,19 @@ def _error(req_id, code, message):
 
 def handle_message(msg: dict):
     """Return a response dict, or None for notifications."""
+    # 2026-12-16: the protocol version and the shapes of params/arguments were
+    # not checked; a "jsonrpc": "1.0" request was served.
+    if not isinstance(msg, dict):
+        return _error(None, -32600, "Invalid Request: not an object")
     method = msg.get("method")
     req_id = msg.get("id")
-    params = msg.get("params") or {}
+    if msg.get("jsonrpc") != "2.0" or not isinstance(method, str):
+        return _error(req_id, -32600, "Invalid Request: jsonrpc must be \"2.0\" and method a string")
+    params = msg.get("params")
+    if params is None:
+        params = {}
+    if not isinstance(params, dict):
+        return _error(req_id, -32602, "Invalid params: must be an object")
 
     if method == "initialize":
         # Best-effort boot of the Codette server so the model is loading by the
@@ -369,10 +424,21 @@ def handle_message(msg: dict):
 
     if method == "tools/call":
         name = params.get("name")
-        args = params.get("arguments") or {}
-        spec = TOOLS.get(name)
+        args = params.get("arguments")
+        if args is None:
+            args = {}
+        if not isinstance(args, dict):
+            return _error(req_id, -32602, "Invalid params: arguments must be an object")
+        spec = TOOLS.get(name) if isinstance(name, str) else None
         if not spec:
             return _error(req_id, -32602, f"Unknown tool: {name}")
+        try:
+            # Validate before ensure_server(): a malformed call must not launch anything.
+            if spec.get("validate"):
+                spec["validate"](args)
+        except ValueError as e:
+            return _result(req_id, {"content": [{"type": "text", "text": f"Tool error: {e}"}],
+                                    "isError": True})
         try:
             ensure_server()  # auto-launch if the server isn't up yet
             text = spec["handler"](args)

@@ -3129,6 +3129,18 @@ def _dumps_safe(obj, **kw):
     return json.dumps(_json_safe(obj), default=str, allow_nan=False, **kw)
 
 
+def _flag_value(v) -> bool:
+    """One rule for on/off request flags, JSON or form: True, 1, or the strings
+    1/true/yes/on (any case). Everything else is off (added 2026-12-16)."""
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, int):
+        return v == 1
+    if isinstance(v, str):
+        return v.strip().lower() in {"1", "true", "yes", "on"}
+    return False
+
+
 def _extra_allowed_origins():
     return [o for o in os.environ.get("CODETTE_ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
@@ -3997,8 +4009,13 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         query = data.get("query", "").strip()
         adapter = data.get("adapter")
         max_adapters = data.get("max_adapters", 2)
-        allow_web_search = bool(data.get("allow_web_search"))
-        full_synthesis = bool(data.get("full_synthesis"))
+        # 2026-12-16: was bool(...), which made the string "false" True. Same rule
+        # as the multipart path now (_flag_value); max_adapters must be a positive int.
+        allow_web_search = _flag_value(data.get("allow_web_search"))
+        full_synthesis = _flag_value(data.get("full_synthesis"))
+        if isinstance(max_adapters, bool) or not isinstance(max_adapters, int) or max_adapters < 1:
+            self._json_response({"error": "max_adapters must be a positive integer"}, 400)
+            return
 
         if not query:
             self._json_response({"error": "Empty query"}, 400)
