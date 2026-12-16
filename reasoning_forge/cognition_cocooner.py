@@ -425,7 +425,16 @@ class CognitionCocooner:
             return None
         if not isinstance(payload, dict) or "_pqc_seal" not in payload or shield is None:
             return None
+        # 2026-12-16 (issue #63): a v1 seal (no signature) cannot prove who made
+        # it, so it is not "verified" -- but nothing shows it was tampered with
+        # either. It reads as None, "cannot be checked", the same as unsealed.
+        status_fn = getattr(shield, "seal_status_dict", None)
         try:
+            if status_fn is not None:
+                status = status_fn(payload)
+                if status == "legacy_unauthenticated":
+                    return None
+                return status == "verified"
             return bool(shield.verify_dict(payload))
         except Exception:
             return False
