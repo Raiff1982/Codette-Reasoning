@@ -62,6 +62,12 @@ output.
   secret was found (`appPassword` is empty, `jwt_secret` is a schema field), but
   they carry Azure tenant and app-registration IDs. This repository is public, so
   they wait for Jonathan's OK.
+  **Decided 2026-12-16, Jonathan:** keep them private and use an example instead.
+  `deposit/Codetteconfig.example.json` and `deposit/azureCodetteRun.example.jsonc` have
+  the same shape with placeholders, written by hand, not copied: one system and one user
+  message in place of the 87-message conversation, and only the `QuantumSpiderweb` tool
+  (already public in this repository) in place of the real tool list and assistant ID.
+  Both real filenames are in `.gitignore` so they cannot be added by accident.
 - Everything private in `Codette.zip` (cocoons, memory and session databases,
   the identity file, emotional exemplars, session JSON, behaviour memory) was
   never extracted or opened, and is not here.

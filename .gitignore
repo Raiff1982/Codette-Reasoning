@@ -256,3 +256,8 @@ data/harness_ledger.db
 data/harness_ledger.db-wal
 data/harness_ledger.db-shm
 data/harness_ledger.db-journal
+
+# 2026-12-16: private deployment configs, kept off this public repository by
+# Jonathan's decision. Examples: archive/2026-12-15-uploads/deposit/*.example.*
+Codetteconfig.json
+azureCodetteRun.json
