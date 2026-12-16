@@ -28,6 +28,16 @@ and measurements are not included, and nothing connects to her server.
 
 Whether a given ChatGPT version accepts this plugin format was not tested from here.
 
+## Building the zip
+
+The repository ignores `*.zip`, so the zip is not committed; this folder is the source. From
+`Codette_Skills/chatgpt-plugin/`:
+
+    zip -r -X ../codette-reasoning-chatgpt-plugin-v2.0.zip plugin.json README.md custom-gpt-instructions.md skills
+
+(Correction, 2026-12-16: the commit that added this folder, `15add4f`, says the zip was committed
+too. It was not; the ignore rule kept it out.)
+
 ## Lineage
 
 - From `Codette_Skills/codette-reasoning-agent/` v2.0: the Reason and Audit modes, hard rules,
