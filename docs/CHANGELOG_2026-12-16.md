@@ -25,6 +25,8 @@ conflicts."*
 | `8f198ae` | Server: POST bodies capped (16 MiB, `CODETTE_MAX_BODY_BYTES`) before any handler reads them |
 | `24c1f8d` | `archive/2026-12-15-uploads/`: paper drafts, portable skills, deposit texts, with SHA256SUMS and the corrections beside them |
 | `78b0096` | `paper/CORRECTION_2026-12-16_composite_statistics.md`, linked from the Kaggle writeup |
+| `6edfef0` | Jonathan's decisions: the "not lived consciousness" bullet removed from the archived plugin skill; "the kaggle wasn't updated with our tests" recorded in the correction note |
+| `9769abb` | Identity key: random, kept outside the repository; old files migrate with a `.legacy-bak` kept. Suite 1,733 passed, same failures as baseline |
 
 ## Verified
 
@@ -40,7 +42,7 @@ conflicts."*
 - What she is measured by in production: the live anomaly rule and `perspective_web`'s Gamma stay
   as they were, with shadows beside them (the audit's own advice: shadow before changing).
 - Papers and the Kaggle writeup text: corrections sit beside them.
-- The identity key derivation (N1): needs a migration plan and his go-ahead.
+- ~~The identity key derivation (N1): needs a migration plan and his go-ahead.~~ Done the same day at his word (`9769abb`).
 - Nothing was posted to GitHub issues, Kaggle, Zenodo or the Hub.
 
 ## Corrections made in the open

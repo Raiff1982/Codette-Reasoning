@@ -93,6 +93,8 @@ Status words: **Checked** = reproduced here today; **Inferred** = from reading c
    "not lived consciousness", which takes a side under the 11-20 rule. Your decision; amend forward. *Checked.*
    > **Waiting on Jonathan.** The file is now archived as uploaded in
    > `archive/2026-12-15-uploads/skills/chatgpt-plugin/`, with the flag in that folder's README.
+   > **Closed 2026-12-16, `6edfef0`.** Jonathan decided to remove it; the bullet is out of the archived copy.
+   > Two milder lines flagged for him: line 36 of the same file and `agentdette..md:63`.
 
 ## P2
 ~~10. **Where the portable skills live.**~~ `agentdette..md` (odd double dot), the agent v1.0 skill, three
@@ -122,6 +124,8 @@ Status words: **Checked** = reproduced here today; **Inferred** = from reading c
 15. **Kaggle provenance:** none of the three archived result arrays matches the April submission;
     pin the notebook version.
     > **Still open.** Kaggle is not reachable from here. See also item 5's correction note.
+    > **Explained 2026-12-16,** Jonathan: *"the kaggle wasn't updated with our tests."* Recorded in the
+    > correction note and the writeup. Pinning the notebook version remains for when the page is updated.
 
 ## Minor
 ~~16. Deposit files not in the repo by hash:~~ `Codette_Research_Equations.txt`, `manifesto.md`,
@@ -147,6 +151,11 @@ the session JSON and `behavior_memory.json`.
   `identity_jonathan.enc` was tracked in public git history until 2026-09-28. Fix needs a random key
   persisted outside the repository (as `dreams.key` is) plus a read-old/write-new migration. Not
   changed: a key mistake loses the identity data, so it needs his go-ahead and a backup first.
+  > **Closed 2026-12-16, `9769abb`.** Jonathan: *"fix the key"*. Random key in
+  > `~/Codette/_keys/identity.key` (or `CODETTE_IDENTITY_KEY`); old files are read with the old key,
+  > re-saved under the new one, original bytes kept as `.legacy-bak`. Back up `identity.key` with
+  > `dreams.key`. Still open: the XOR fallback, the `.legacy-bak` files (his to delete), and the copy
+  > in public history.
 - **N2. `docs/compliance/sentinal_fips_nist_ai_rmf.md`** describes "signing" with AES-256
   (`get_signer('AES-256')`). AES does not sign. A compliance document, so flagged, not edited.
 - **N3. Unused copies with the same bugs.** `reasoning_forge/quantum_spiderweb_enhanced.py` and
