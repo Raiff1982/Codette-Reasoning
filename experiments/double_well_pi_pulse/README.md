@@ -37,13 +37,24 @@ Scan with the lowest 12 eigenstates (reproduces the full grid: 0.464 against 0.4
 The remaining ~0.5% at sigma = 10 is the counter-rotating (Bloch-Siegert) shift and the small
 permanent dipoles; a longer pulse or a small carrier detuning removes it.
 
-`MIN_CYCLES_PRODUCT = 2.5` in `pulse.py` is read off this scan, not a published constant.
+`MIN_CYCLES_PRODUCT = 2.5` in `pulse.py` is read off this scan, not a published constant. It is
+cautious: below it the calibration is not guaranteed, which is not the same as failing. Measured
+later the same day with `fast_check`: sigma = 5 (Delta_E * sigma = 1.3) still transfers 0.985 at
+eps = 0.005 and 0.947 at eps = 0.02; sigma = 1.5 transfers 0.128.
+
+## Used by
+
+- `benchmarks/regime_check_benchmark.py` and `benchmarks/regime_check_questions.json`: eight
+  yes/no correctness items (at least 90% transferred?), answers computed here and re-checked by
+  `tests/test_regime_check_benchmark.py`. Answering "yes" to all scores 0.625.
+- Her `physics_check` tool (`inference/codette_tools.py`), which runs `pulse.py --json`.
 
 ## Run
 
     python experiments/double_well_pi_pulse/pulse.py --fast            # under a second
     python experiments/double_well_pi_pulse/pulse.py --fast --sigma 3  # reproduces 0.46
     python experiments/double_well_pi_pulse/pulse.py                   # full grid, ~2.5 min
+    python experiments/double_well_pi_pulse/pulse.py --json --sigma 5 --eps 0.02
 
 Needs numpy and scipy.
 
@@ -51,3 +62,4 @@ Needs numpy and scipy.
 
 Nothing in her system imports this. Ideas for how it could help her are in the conversation of
 2026-12-16 and the changelog, and wait on Jonathan.
+*Amended 2026-12-16:* Jonathan asked for two of them the same day; see "Used by" above.

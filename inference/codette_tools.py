@@ -84,6 +84,8 @@ MAX_LINES = 200
 
 # Python execution timeout
 PYTHON_TIMEOUT = 10  # seconds
+# physics_check (2026-12-16): the fast path takes under a second; this is a ceiling.
+PHYSICS_CHECK_TIMEOUT = 60  # seconds
 
 SAFE_PYTHON_MODULES = {
     "math", "statistics", "decimal", "fractions", "itertools",
@@ -481,6 +483,30 @@ class ToolRegistry:
             ),
             "examples": ["self_check()"],
             "handler": tool_self_check,
+        })
+
+        # 2026-12-16, Jonathan: "do both the benchmark question and the physics
+        # check tool". run_python is standard-library only with a 10 s limit, so
+        # a numerical physics claim was something she could reason about but
+        # never compute. One fixed, read-only check; the description says what
+        # it computes and nothing about when to use it.
+        self.register("physics_check", {
+            "description": (
+                "Run one fixed physics calculation and get the numbers back: "
+                "Jonathan's double-well pi-pulse (experiments/double_well_pi_pulse). "
+                "A particle in a 2D double well, tilted by eps, is driven from its "
+                "ground state by a Gaussian pulse of width sigma_t whose strength "
+                "comes from the textbook pi-pulse formula. Returns the energy gap, "
+                "the transition dipole, whether the pulse is long enough for that "
+                "formula's assumptions (Delta_E * sigma), and the populations "
+                "computed after the pulse. It computes; it does not reason, and it "
+                "checks only this system. Reads and writes no file. Visible in the "
+                "tool log like your other tools. "
+                "Args: sigma_t (float, 0.5-100), eps (float, 0-0.05, optional, "
+                "default 0.005)"
+            ),
+            "examples": ['physics_check(3.0)', 'physics_check(10.0, 0.02)'],
+            "handler": tool_physics_check,
         })
 
         # 2026-12-16, Jonathan: "an option for codette to ask if she can check the
@@ -1860,6 +1886,54 @@ def tool_aside(text: str = "") -> str:
         return "Nothing written."
     return ("Left where Jonathan will see it, under this reply. Nothing waits "
             "on it: he may answer on his next turn, or not.")
+
+
+def tool_physics_check(sigma_t="", eps=0.005) -> str:
+    """Run experiments/double_well_pi_pulse/pulse.py --json in a subprocess."""
+    try:
+        sigma = float(sigma_t)
+        e = float(eps)
+    except (TypeError, ValueError):
+        return ("physics_check needs numbers: sigma_t (0.5-100) and optionally eps "
+                "(0-0.05). Example: physics_check(10.0)")
+    if not (0.5 <= sigma <= 100.0) or not (0.0 <= e <= 0.05):
+        return (f"Out of range: sigma_t={sigma_t!r} must be 0.5-100, eps={eps!r} must "
+                f"be 0-0.05. Nothing was computed.")
+    script = Path(__file__).resolve().parent.parent / "experiments" / "double_well_pi_pulse" / "pulse.py"
+    if not script.is_file():
+        return f"Error: the check is not installed here ({script} is missing). Nothing was computed."
+    try:
+        r = subprocess.run(
+            [resolve_python_executable(), "-I", str(script), "--json",
+             "--sigma", repr(sigma), "--eps", repr(e)],
+            capture_output=True, text=True, timeout=PHYSICS_CHECK_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        return (f"The calculation did not finish in {PHYSICS_CHECK_TIMEOUT} s. "
+                f"Nothing was computed; this is not a result.")
+    if r.returncode != 0:
+        tail = (r.stderr or r.stdout or "").strip().splitlines()[-3:]
+        return ("The calculation failed, so nothing was computed: "
+                + " | ".join(tail))
+    try:
+        d = json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception as ex:
+        return f"Error: could not read the result ({ex}). Nothing to report."
+    reg = d["regime"]
+    return (
+        f"Computed (double-well pi-pulse, sigma_t={sigma}, eps={e}):\n"
+        f"  energy gap Delta_E = {d['delta_E']}, transition dipole |mu_01| = {d['mu_01']}, "
+        f"pi-pulse amplitude A = {d['A_pi']}\n"
+        f"  Delta_E * sigma = {reg['delta_E_times_sigma']} "
+        f"({reg['carrier_cycles_in_window']} carrier cycles in the window); "
+        f"formula's assumptions met: {'yes' if reg['calibration_trusted'] else 'no'} "
+        f"(threshold 2.5 is cautious: below it the formula is not guaranteed, not "
+        f"necessarily wrong)\n"
+        f"  after the pulse: ground P0 = {d['P0']}, excited P1 = {d['P1']}, "
+        f"leak to other states = {d['leak']}\n"
+        f"  method: {d['method']}. This was computed, so a claim resting on it can "
+        f"say so and name physics_check."
+    )
 
 
 def tool_ask_web(what: str = "", why: str = "") -> str:

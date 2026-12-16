@@ -124,13 +124,46 @@ def propagate_eigenbasis(vals, vecs, x_flat, dA, delta_E, A, sigma_t, steps=4000
     return c
 
 
+def fast_check(sigma_t: float = 10.0, eps: float = 0.005, k: int = 12) -> dict:
+    """The whole check in one call: eigenstates, calibration, regime, transfer.
+
+    Used by the benchmark question set and by her ``physics_check`` tool
+    (both added 2026-12-16). Eigenbasis propagation, which reproduces the full
+    grid within 0.001 at sigma 3 and 10.
+    """
+    w = DoubleWell(eps=eps).build()
+    vals, vecs = w.eigenstates(k=k)
+    dE = float(vals[1] - vals[0])
+    mu = float(np.real(np.vdot(vecs[:, 0], w.x_flat * vecs[:, 1])) * w.dA)
+    A = pi_amplitude(mu, sigma_t)
+    c = propagate_eigenbasis(vals, vecs, w.x_flat, w.dA, dE, A, sigma_t)
+    p0, p1 = float(abs(c[0]) ** 2), float(abs(c[1]) ** 2)
+    return {
+        "inputs": {"sigma_t": sigma_t, "eps": eps},
+        "delta_E": round(dE, 6),
+        "mu_01": round(abs(mu), 6),
+        "A_pi": round(A, 6),
+        "regime": regime_check(dE, sigma_t),
+        "P0": round(p0, 4),
+        "P1": round(p1, 4),
+        "leak": float(f"{max(0.0, 1 - p0 - p1):.1e}"),
+        "method": "12-state eigenbasis; matches the full grid within 0.001 at sigma 3 and 10",
+    }
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--sigma", type=float, default=10.0)
     p.add_argument("--fast", action="store_true", help="eigenbasis propagation (12 states)")
+    p.add_argument("--eps", type=float, default=0.005, help="static tilt")
+    p.add_argument("--json", action="store_true", help="print fast_check() as JSON and exit")
     args = p.parse_args(argv)
+    if args.json:
+        import json
+        print(json.dumps(fast_check(args.sigma, args.eps)))
+        return
 
-    w = DoubleWell().build()
+    w = DoubleWell(eps=args.eps).build()
     vals, vecs = w.eigenstates(k=12 if args.fast else 4)
     dE = float(vals[1] - vals[0])
     mu = float(np.real(np.vdot(vecs[:, 0], w.x_flat * vecs[:, 1])) * w.dA)

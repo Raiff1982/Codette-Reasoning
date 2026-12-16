@@ -71,6 +71,12 @@ conflicts."*
 - `experiments/double_well_pi_pulse/`: Jonathan's double-well pi-pulse script, run and checked.
   As written it transfers 46.5% (the pulse is too short for its own calibration:
   Delta_E * sigma = 0.78); at sigma = 10 it transfers 99.5%, full grid. Not wired into her system.
+- Jonathan: *"do both the benchmark question and the physics check tool"*.
+  `benchmarks/regime_check_benchmark.py` with eight computed yes/no items (correctness only, strict
+  0/1 contract; answering yes to everything scores 0.625; live runs record which tools she used).
+  New visible tool `physics_check(sigma_t, eps)` runs the fixed double-well check in a subprocess
+  (60 s ceiling, reads and writes no file), because `run_python` cannot import numpy. Suite 1,793
+  passed, same failures as baseline.
 
 ## End of day
 
