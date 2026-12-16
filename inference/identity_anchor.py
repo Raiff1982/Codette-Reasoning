@@ -84,6 +84,24 @@ _log = logging.getLogger(__name__)
 # Lose identity.key and the re-saved files cannot be read: back it up with the
 # dream key. The foundational identities are in code and survive regardless.
 
+def identity_writes_unlocked() -> bool:
+    """The identity lock (2026-12-16, Jonathan: "the identity files lock for now
+    I'll back them up when I get back to my computer").
+
+    Until CODETTE_IDENTITY_UNLOCK is set to 1 / true / yes / on, nothing under
+    data/identities is written, migrated or removed, and no identity key is
+    created. Reading still works, with the new key if it already exists and the
+    old derived key otherwise, so she still recognises people; what she learns
+    about them in a session is kept in memory only, not saved.
+
+    To unlock, after backing up data/identities: set CODETTE_IDENTITY_UNLOCK=1
+    and restart. The first run then creates identity.key and migrates each file
+    (with a .legacy-bak beside it). Then back up identity.key too.
+    """
+    return os.environ.get("CODETTE_IDENTITY_UNLOCK", "").strip().lower() in (
+        "1", "true", "yes", "on")
+
+
 def identity_key_path() -> Path:
     """Where the identity key lives. Never under the repository."""
     env = os.environ.get("CODETTE_IDENTITY_KEY")
@@ -310,6 +328,20 @@ class IdentityAnchor:
         if not HAS_ENCRYPTION:
             return None
         self._legacy_fernet = self._derived_fernet()
+        if not identity_writes_unlocked():
+            # Locked: use an existing key for reading, but never create one.
+            kp = identity_key_path()
+            if kp.exists():
+                try:
+                    f = Fernet(kp.read_bytes().strip())
+                    self.key_source = "locked_existing_key"
+                    return f
+                except Exception as e:  # noqa: BLE001
+                    self.key_error = f"{type(e).__name__}: {e}"
+            self.key_source = "locked"
+            _log.info("[identity] identity files are locked (set CODETTE_IDENTITY_UNLOCK=1 "
+                      "after backing them up); reading only")
+            return self._legacy_fernet
         try:
             f = Fernet(_load_identity_key())
             self.key_source = "random_key_file"
@@ -431,9 +463,11 @@ class IdentityAnchor:
                     data = json.load(fh)
                 uid = data.get("user_id", f.stem.replace("identity_", ""))
                 self._merge_identity(uid, data)
-                # Re-save as encrypted and remove plaintext
-                self._save(uid)
-                f.unlink()  # Remove unencrypted version
+                # Re-save as encrypted and remove plaintext.
+                # 2026-12-16: only when the save worked. It used to unlink even
+                # when _save failed silently, which lost the identity.
+                if self._save(uid):
+                    f.unlink()  # Remove unencrypted version
             except Exception:
                 continue
 
@@ -487,6 +521,8 @@ class IdentityAnchor:
         """
         if user_id not in self.identities:
             return False
+        if not identity_writes_unlocked():
+            return False  # locked: see identity_writes_unlocked()
         path = path or self.identity_dir / f"identity_{user_id}.enc"
         tmp = path.with_name(path.name + ".tmp")
         try:

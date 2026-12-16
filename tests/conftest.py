@@ -88,6 +88,9 @@ _ISOLATED_PATHS = {
 }
 for _name, _path in _ISOLATED_PATHS.items():
     os.environ[_name] = str(_path)
+# 2026-12-16: identity writes are locked by default on her machine until Jonathan
+# has backed the files up. Tests write only into temp folders, so they unlock.
+os.environ["CODETTE_IDENTITY_UNLOCK"] = "1"
 
 # Her real stores, watched by machinery only (size, mtime). Never opened.
 WATCHED = [

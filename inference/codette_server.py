@@ -174,6 +174,10 @@ try:
     from identity_anchor import IdentityAnchor
     _identity_anchor = IdentityAnchor()
     print(f"  Identity anchor loaded ({len(_identity_anchor.identities)} known identities)")
+    if getattr(_identity_anchor, "key_source", "").startswith("locked"):
+        # 2026-12-16: locked until Jonathan backs the files up (identity_anchor).
+        print("  Identity files LOCKED: read only, nothing saved. After backing up "
+              "data/identities, set CODETTE_IDENTITY_UNLOCK=1 and restart.")
 except Exception as e:
     print(f"  Identity anchor unavailable: {e}")
 

@@ -93,3 +93,30 @@ def test_legacy_file_left_alone_when_key_unavailable(keyed):
     assert a.identities["fixture_person"].topics_discussed == ["fixture-topic"]
     assert (folder / "identity_fixture_person.enc").read_bytes() == raw
     assert not (folder / "identity_fixture_person.enc.legacy-bak").exists()
+
+
+def test_locked_writes_nothing_and_still_reads(keyed, monkeypatch):
+    folder, kp = keyed
+    folder.mkdir(parents=True)
+    raw = _legacy_file(ia.IdentityAnchor(identity_dir=folder / "scratch"), folder)
+    kp.unlink()                  # the fixture made one; start with no key
+    monkeypatch.delenv("CODETTE_IDENTITY_UNLOCK", raising=False)
+    before = sorted(p.name for p in folder.iterdir())
+    a = ia.IdentityAnchor(identity_dir=folder)
+    assert a.key_source == "locked"
+    assert a.identities["fixture_person"].topics_discussed == ["fixture-topic"]
+    assert a._save("fixture_person") is False
+    assert sorted(p.name for p in folder.iterdir()) == before     # no backup, no tmp
+    assert (folder / "identity_fixture_person.enc").read_bytes() == raw
+    assert not kp.exists()                                        # no key created
+
+
+def test_locked_plaintext_json_is_not_deleted(keyed, monkeypatch):
+    folder, _ = keyed
+    folder.mkdir(parents=True)
+    j = folder / "identity_fixture_person.json"
+    j.write_text(ia.json.dumps(ia.UserIdentity(user_id="fixture_person").to_dict()))
+    monkeypatch.delenv("CODETTE_IDENTITY_UNLOCK", raising=False)
+    a = ia.IdentityAnchor(identity_dir=folder)
+    assert "fixture_person" in a.identities
+    assert j.exists()            # was: unlinked even when the save failed
