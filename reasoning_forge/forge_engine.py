@@ -1992,9 +1992,13 @@ class ForgeEngine:
                         _tt_lens            = TimeTravelLens(config=TimeTravelConfig.default())
                         _time_travel_metrics = _tt_lens.observe(_tt_state)
                         _time_travel_metrics["extraction_confidence"] = round(_tt_conf, 3)
+                        # 2026-12-16: was `%.1f days` with `... or 0`, which logged an
+                        # unknown gap (no registration date) as 0 days.
+                        _tt_pi = _time_travel_metrics.get("preemption_gap_days")
                         logger.info(
-                            "  [TTLens] Π=%.1f days, closure=%s, high_zone=%s, conf=%.2f",
-                            _time_travel_metrics.get("preemption_gap_days") or 0,
+                            "  [TTLens] Π=%s, closure=%s, high_zone=%s, conf=%.2f",
+                            f"{_tt_pi:.1f} days" if _tt_pi is not None
+                            else _time_travel_metrics.get("preemption_gap_status"),
                             _time_travel_metrics.get("closure_class", "?"),
                             _time_travel_metrics.get("high_preemption_zone"),
                             _tt_conf,

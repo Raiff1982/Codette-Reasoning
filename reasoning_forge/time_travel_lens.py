@@ -253,6 +253,18 @@ class TimeTravelLens:
           state_id                  — identifier for this institutional state
           preemption_gap_days       — Π(s) in days (None if inf / nan)
           preemption_gap_raw        — raw float (may be inf or nan)
+                                      AMENDED 2026-12-16: now None when not finite;
+                                      see preemption_gap_status. inf/nan made the
+                                      server emit `Infinity`, which the browser's
+                                      JSON parser rejects (the reply vanished).
+          preemption_gap_status     — "observed" | "not_registered_in_text" |
+                                      "insufficient_data" (added 2026-12-16)
+          high_preemption_zone_basis — "observed_gap" when Π is a measured
+                                      interval, "registration_missing" when the
+                                      zone rests on Π = ∞ (no registration date
+                                      found in the text). Added 2026-12-16 so the
+                                      difference is visible; the zone rule itself
+                                      is unchanged (that is Jonathan's call).
           closure_score             — C(s) ∈ [0, 1]
           closure_class             — ClosureClass string value
           rupture                   — ℛ(s) as bool
@@ -270,10 +282,22 @@ class TimeTravelLens:
         non_closure = self.practical_non_closure(state)
         actor_gaps  = self.actor_preemption_gaps(state)
 
+        if math.isfinite(Pi):
+            gap_status = "observed"
+        elif Pi == INF:
+            gap_status = "not_registered_in_text"
+        else:
+            gap_status = "insufficient_data"
+
         return {
             "state_id":              state.state_id,
             "preemption_gap_days":   None if not math.isfinite(Pi) else round(Pi, 2),
-            "preemption_gap_raw":    Pi,
+            "preemption_gap_raw":    Pi if math.isfinite(Pi) else None,
+            "preemption_gap_status": gap_status,
+            "high_preemption_zone_basis": (
+                None if not high_zone
+                else "observed_gap" if gap_status == "observed"
+                else "registration_missing"),
             "closure_score":         round(C, 4),
             "closure_class":         state.closure_class.value,
             "rupture":               bool(R),

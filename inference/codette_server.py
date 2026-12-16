@@ -2952,7 +2952,10 @@ def _worker_thread():
                             _tt_obs["timestamp"] = _tt_time.time()
                             response_data["time_travel"] = _tt_obs
                             _last_time_travel_result = _tt_obs
-                            print(f"  [TTLens] Π={_tt_obs.get('preemption_gap_days') or '∞'} days, "
+                            # 2026-12-16: was `... or '∞'`, which printed a 0-day gap as ∞.
+                            _tt_pi = _tt_obs.get('preemption_gap_days')
+                            print(f"  [TTLens] Π={_tt_pi if _tt_pi is not None else _tt_obs.get('preemption_gap_status')}"
+                                  f"{' days' if _tt_pi is not None else ''}, "
                                   f"closure={_tt_obs.get('closure_class')}, "
                                   f"high_zone={_tt_obs.get('high_preemption_zone')}, "
                                   f"conf={_tt_conf:.2f}", flush=True)
@@ -3104,6 +3107,26 @@ def request_origin_ok(host_header, origin_header, extra_allowed=None):
     if o_host in _LOOPBACK_HOSTS and o_port == port:
         return True, "same origin"
     return False, "cross-origin"
+
+
+def _json_safe(obj):
+    """Replace non-finite floats with None, recursively (added 2026-12-16).
+
+    json.dumps writes inf/nan as `Infinity`/`NaN`. That is not JSON, and the
+    browser's parser rejects the whole reply. One TimeTravelLens field did this
+    and the turn's reply never reached the screen. Applied to every JSON reply and
+    SSE event, so any other non-finite metric is caught here too."""
+    if isinstance(obj, float):
+        return obj if obj == obj and obj not in (float("inf"), float("-inf")) else None
+    if isinstance(obj, dict):
+        return {k: _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_json_safe(v) for v in obj]
+    return obj
+
+
+def _dumps_safe(obj, **kw):
+    return json.dumps(_json_safe(obj), default=str, allow_nan=False, **kw)
 
 
 def _extra_allowed_origins():
@@ -3841,7 +3864,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
     def _json_response(self, data, status=200):
         """Send a JSON response."""
         try:
-            body = json.dumps(data, default=str).encode("utf-8")
+            body = _dumps_safe(data).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", len(body))
@@ -4092,7 +4115,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
     def _send_sse(self, event_type, data):
         """Send a Server-Sent Event."""
         try:
-            payload = f"event: {event_type}\ndata: {json.dumps(data, default=str)}\n\n"
+            payload = f"event: {event_type}\ndata: {_dumps_safe(data)}\n\n"
             self.wfile.write(payload.encode("utf-8"))
             self.wfile.flush()
         except Exception:
@@ -4159,7 +4182,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         export_data["_export_version"] = 1
         export_data["_exported_at"] = time.time()
 
-        body = json.dumps(export_data, default=str, indent=2).encode("utf-8")
+        body = _dumps_safe(export_data, indent=2).encode("utf-8")
         filename = f"codette_session_{session.session_id[:8]}.json"
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
