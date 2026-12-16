@@ -95,6 +95,11 @@ Status words: **Checked** = reproduced here today; **Inferred** = from reading c
    > **RMS rule switched on 2026-12-16, `cafecaa`,** Jonathan: *"switch on the anomaly rule"*. It now rejects in
    > both webs; `anomaly_rule="mean"` keeps the old rule for old runs; `anomalies_shadow_rms` now lists nodes
    > rejected by RMS only; `METRIC_VERSION` 2026-12-16b. The circular Gamma stays a shadow (not asked).
+   > **Circular Gamma switched on 2026-12-16,** Jonathan: *"switch on the circular coherence measure"*.
+   > `perspective_web.phase_coherence` is now the mean resultant length, as `quantum_spiderweb` already was;
+   > the old formula is kept read-only as `phase_coherence_abscos`; `METRIC_VERSION` 2026-12-16c, also in
+   > `to_dict`. The dashboard's `web_coherence` is distance-based and unaffected. Tension (1 - Gamma) now
+   > reads higher where the old value ran high, so this web reports convergence less readily.
 9. **Consciousness rule in skills.** `codette-reasoning-engine/SKILL.md:63` (ChatGPT plugin) says
    "not lived consciousness", which takes a side under the 11-20 rule. Your decision; amend forward. *Checked.*
    > **Waiting on Jonathan.** The file is now archived as uploaded in

@@ -138,10 +138,20 @@ def test_metric_version_reported():
     assert web.web_analysis()["metric_version"] == qs.METRIC_VERSION
 
 
-def test_perspective_web_shadow_coherence_leaves_live_value_alone():
+def test_perspective_web_gamma_is_circular_now():
+    # Shadow-only earlier on 2026-12-16; Jonathan switched it on the same day.
     web = _three_opposed(pw)
     before = list(web._global_tension_history)
     assert web.phase_coherence_circular() == pytest.approx(0.0, abs=1e-4)
-    assert web._global_tension_history == before     # shadow does not record
-    # The live value is unchanged (a decision for Jonathan): still 0.6667 here.
-    assert web.phase_coherence() == pytest.approx(0.6667, abs=1e-4)
+    assert web._global_tension_history == before     # read-only does not record
+    assert web.phase_coherence() == pytest.approx(0.0, abs=1e-4)
+    assert web._global_tension_history[-1] == pytest.approx(1.0, abs=1e-4)
+    # The old formula stays readable for old series, and still reads high.
+    assert web.phase_coherence_abscos() == pytest.approx(0.6667, abs=1e-4)
+    assert web.to_dict()["phase_coherence"] == pytest.approx(0.0, abs=1e-4)
+    assert web.to_dict()["metric_version"] == pw.METRIC_VERSION
+
+
+def test_both_webs_agree_on_gamma():
+    a, b = _three_opposed(qs), _three_opposed(pw)
+    assert a.phase_coherence() == pytest.approx(b.phase_coherence(), abs=1e-4)
