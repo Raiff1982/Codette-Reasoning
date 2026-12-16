@@ -18,7 +18,11 @@ PRIVACY ARCHITECTURE (privacy is number one):
   CORRECTED 2026-12-16: Fernet is AES-128-CBC with an HMAC-SHA256 tag, not
   AES-256. The line above is left as written. The key is derived from the
   hostname and user name (see _get_fernet), so it is only as secret as those.
+  AMENDED 2026-12-16: the key is now random and kept outside the repository
+  (identity_key_path); the derived key only reads files written before that.
+  The two lines above are left as written.
 - Only Codette's runtime can decrypt (key derived from machine + salt)
+  (AMENDED 2026-12-16: random key file outside the repository; see above.)
 - Identity data NEVER appears in API responses or logs
 - Identity context is injected into the system prompt ONLY — never user-visible
 - No PII is stored in cocoons or reasoning history
@@ -54,10 +58,66 @@ from reasoning_forge.behavior_governor import (
 
 # Encryption for identity data at rest
 try:
-    from cryptography.fernet import Fernet
+    from cryptography.fernet import Fernet, InvalidToken
     HAS_ENCRYPTION = True
 except ImportError:
     HAS_ENCRYPTION = False
+
+import logging
+_log = logging.getLogger(__name__)
+
+
+# ── The identity key (2026-12-16, Jonathan: "fix the key") ────────────────────
+#
+# Until this date the Fernet key was SHA-256(hostname + user name + a salt that
+# is written in this file). Anyone who can guess two names can rebuild it, and
+# identity_jonathan.enc was in public git history until 2026-09-28. Now the key
+# is 32 random bytes made once and kept OUTSIDE the repository, beside the dream
+# key (same pattern as cognition_cocooner.dream_key_path; stock, said plainly).
+#
+# The old derived key is still used to READ files written before this change.
+# Each such file is re-saved under the new key the first time it loads, and the
+# original bytes are kept beside it as identity_<id>.enc.legacy-bak (never
+# overwritten). That backup is still only as secret as the old key: delete it
+# once you are satisfied, it is a decision, not something this code does.
+#
+# Lose identity.key and the re-saved files cannot be read: back it up with the
+# dream key. The foundational identities are in code and survive regardless.
+
+def identity_key_path() -> Path:
+    """Where the identity key lives. Never under the repository."""
+    env = os.environ.get("CODETTE_IDENTITY_KEY")
+    if env:
+        return Path(env)
+    local = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+    return Path(local) / "Codette" / "_keys" / "identity.key"
+
+
+def _load_identity_key() -> bytes:
+    """Read the identity key, creating it once. Raises rather than replace one.
+
+    An empty or unreadable existing key is an error, not a reason to make a new
+    key: a new key would orphan every file written under the old one.
+    """
+    kp = identity_key_path()
+    if kp.exists():
+        key = kp.read_bytes().strip()
+        if not key:
+            raise ValueError(f"identity key at {kp} is empty; refusing to replace it")
+        Fernet(key)  # validates the format; raises on a damaged key
+        return key
+    kp.parent.mkdir(parents=True, exist_ok=True)
+    key = Fernet.generate_key()
+    try:
+        with open(kp, "xb") as f:   # exclusive: never overwrite a key made meanwhile
+            f.write(key)
+    except FileExistsError:
+        return _load_identity_key()
+    try:
+        os.chmod(kp, 0o600)
+    except OSError:
+        pass
+    return key
 
 IDENTITY_DIR = Path(__file__).parent.parent / "data" / "identities"
 IDENTITY_DIR.mkdir(parents=True, exist_ok=True)
@@ -212,7 +272,10 @@ class IdentityAnchor:
         self.identity_dir = identity_dir or IDENTITY_DIR
         self.identity_dir.mkdir(parents=True, exist_ok=True)
 
-        # Derive machine-specific encryption key
+        # Encryption: a random persisted key; the old derived key reads only.
+        self.key_source = "none"
+        self.key_error: Optional[str] = None
+        self._legacy_fernet = None
         self._fernet = self._init_encryption()
 
         # Active identities (loaded from disk + foundational)
@@ -238,7 +301,32 @@ class IdentityAnchor:
         self._session_start: float = time.time()
 
     def _init_encryption(self):
+        """Fernet for writing: the random persisted key (2026-12-16).
+
+        Falls back to the old derived key only when the key file cannot be read
+        or made, and says so in key_source / key_error and the log. That keeps
+        identity working (the earlier behaviour) instead of losing it.
         """
+        if not HAS_ENCRYPTION:
+            return None
+        self._legacy_fernet = self._derived_fernet()
+        try:
+            f = Fernet(_load_identity_key())
+            self.key_source = "random_key_file"
+            return f
+        except Exception as e:  # noqa: BLE001 - reported, never silent
+            self.key_error = f"{type(e).__name__}: {e}"
+            self.key_source = "legacy_derived"
+            _log.warning("[identity] identity key unavailable (%s); writing under "
+                         "the old derived key", self.key_error)
+            return self._legacy_fernet
+
+    def _derived_fernet(self):
+        """
+        The OLD key, kept to read files written before 2026-12-16. The docstring
+        below is the original, left as written; see the note at the top of this
+        module for why it is no longer used for writing.
+
         Derive a machine-specific encryption key for identity data.
 
         The key is derived from:
@@ -301,9 +389,20 @@ class IdentityAnchor:
         return base64.b64encode(xored)
 
     def _decrypt(self, encrypted: bytes) -> Dict:
-        """Decrypt identity data. Returns dict."""
+        """Decrypt identity data. Returns dict.
+
+        Tries the current key, then the old derived key (2026-12-16). Sets
+        self._last_decrypt_legacy so the loader knows to re-save the file.
+        """
+        self._last_decrypt_legacy = False
         if self._fernet:
-            plaintext = self._fernet.decrypt(encrypted)
+            try:
+                plaintext = self._fernet.decrypt(encrypted)
+            except InvalidToken:
+                if not self._legacy_fernet or self._legacy_fernet is self._fernet:
+                    raise
+                plaintext = self._legacy_fernet.decrypt(encrypted)
+                self._last_decrypt_legacy = True
         else:
             # Fallback: XOR decrypt (symmetric with encrypt)
             xored = base64.b64decode(encrypted)
@@ -316,9 +415,12 @@ class IdentityAnchor:
         for f in self.identity_dir.glob("identity_*.enc"):
             try:
                 with open(f, "rb") as fh:
-                    data = self._decrypt(fh.read())
+                    raw = fh.read()
+                data = self._decrypt(raw)
                 uid = data.get("user_id", f.stem.replace("identity_", ""))
                 self._merge_identity(uid, data)
+                if self._last_decrypt_legacy and self.key_source == "random_key_file":
+                    self._migrate_legacy_file(f, raw, uid)
             except Exception:
                 continue  # Can't decrypt = wrong machine or corrupted
 
@@ -334,6 +436,25 @@ class IdentityAnchor:
                 f.unlink()  # Remove unencrypted version
             except Exception:
                 continue
+
+    def _migrate_legacy_file(self, path: Path, raw: bytes, uid: str) -> None:
+        """Keep the old bytes beside the file, then re-save under the new key.
+
+        The backup is written with mode "x", so an earlier backup is never
+        replaced. If the backup cannot be written, the file is left as it was.
+        """
+        bak = path.with_name(path.name + ".legacy-bak")
+        try:
+            if not bak.exists():
+                with open(bak, "xb") as fh:
+                    fh.write(raw)
+        except OSError as e:
+            _log.warning("[identity] no backup for %s (%s); left under the old key",
+                         path.name, e)
+            return
+        if self._save(uid, path=path):
+            _log.info("[identity] %s re-saved under the identity key; old bytes in %s",
+                      path.name, bak.name)
 
     def _merge_identity(self, uid: str, data: Dict):
         """Merge loaded identity data into existing or create new."""
@@ -357,17 +478,29 @@ class IdentityAnchor:
                     if note not in existing_notes_set:
                         existing.notes.append(note)
 
-    def _save(self, user_id: str):
-        """Persist a user identity to disk (encrypted)."""
+    def _save(self, user_id: str, path: Optional[Path] = None) -> bool:
+        """Persist a user identity to disk (encrypted). True when written.
+
+        2026-12-16: written to a temporary file and then renamed over the old
+        one (stock), so a crash mid-write cannot leave half a file. ``path``
+        lets the migration re-save a file under the name it was found with.
+        """
         if user_id not in self.identities:
-            return
-        path = self.identity_dir / f"identity_{user_id}.enc"
+            return False
+        path = path or self.identity_dir / f"identity_{user_id}.enc"
+        tmp = path.with_name(path.name + ".tmp")
         try:
             encrypted = self._encrypt(self.identities[user_id].to_dict())
-            with open(path, "wb") as f:
+            with open(tmp, "wb") as f:
                 f.write(encrypted)
+            os.replace(tmp, path)
+            return True
         except Exception:
-            pass
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+            return False
 
     # ── Confidence thresholds ──
     CONFIDENCE_THRESHOLD = 0.4      # Min confidence to accept recognition

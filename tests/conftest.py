@@ -83,6 +83,8 @@ _ISOLATED_PATHS = {
     "CODETTE_KHRALEXI_DIR": _RUNTIME / "khralexi",
     "CODETTE_KHRALEXI_KEY": _RUNTIME / "keys" / "khralexi.key",
     "CODETTE_PQC_KEY_DIR": _RUNTIME / "keys" / "pqc",
+    # 2026-12-16: the identity key now lives outside the repository too.
+    "CODETTE_IDENTITY_KEY": _RUNTIME / "keys" / "identity.key",
 }
 for _name, _path in _ISOLATED_PATHS.items():
     os.environ[_name] = str(_path)
