@@ -10,6 +10,28 @@ closes: strike it through and say how (amend forward, never delete).
 openvino): **1,534 passed**, 1 failed (`test_trace_e2e`: NLTK data can't be fetched through the
 container's proxy; same on `main`), 7 skipped, 1 xfailed.
 
+> **NEWEST, 2026-12-16 (read this block first).** Handoff:
+> [HANDOFF_2026-12-16.md](HANDOFF_2026-12-16.md). PR #65 is merged (`main` = `82d46a7`); **PR #66 is
+> open** (circular coherence). Open items, most important first:
+>
+> 1. **Merge PR #66** as admin (squash or rebase). Then restart `claude/awesome-tesla-f53416` from `main`.
+> 2. **Identity files: back up, then unlock.** Back up `data/identities` and `dreams.key`, set
+>    `CODETTE_IDENTITY_UNLOCK=1`, restart, then back up `~/Codette/_keys/identity.key`. Delete the
+>    `.legacy-bak` files once satisfied. Until then nothing is written or migrated.
+> 3. **Actions billing lock**: every Pages run since 2026-11-18 has failed on it. Only Jonathan can clear it.
+> 4. **Run the PQC tests against real liboqs** on his machine (`tests/test_pqc_issues_63_64.py`);
+>    here they used a stand-in `oqs`.
+> 5. **Her `web_search`**: it stays ungated. Whether it should also need asking is his decision.
+> 6. **Kaggle page**: update it to the repository's numbers (correction note in `paper/`), then pin
+>    the notebook version.
+> 7. **v3.6 manuscript**: Zenodo blocks the container; download record 21482710 by hand and diff it.
+> 8. **Antibody for N6's class** (module state in a file importable under two names): not written yet.
+> 9. **Smaller**: the XOR fallback in `identity_anchor.py` (no `cryptography`), the AES "signing"
+>    wording in `docs/compliance/sentinal_fips_nist_ai_rmf.md` (N2, a compliance doc, flagged not
+>    edited), the unused `*_enhanced` spiderweb copies (N3), and the audit companions (item 14).
+>
+> Everything below this block is older and still stands where not struck through.
+
 Previous handoff: [HANDOFF_2026-11-18.md](HANDOFF_2026-11-18.md). Decisions file:
 [APPROVALS_2026-11-18.md](APPROVALS_2026-11-18.md). Wiring map:
 [WIRING_STATE_2026-11-18.md](WIRING_STATE_2026-11-18.md).
