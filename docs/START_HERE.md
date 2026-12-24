@@ -10,6 +10,15 @@ closes: strike it through and say how (amend forward, never delete).
 openvino): **1,534 passed**, 1 failed (`test_trace_e2e`: NLTK data can't be fetched through the
 container's proxy; same on `main`), 7 skipped, 1 xfailed.
 
+> **ADDED 2026-12-24: finish the Qwen4 LoRA (free route).** `Raiff1982/Codette-Qwen4-35B-A3B-Codette-LoRA`
+> holds only a card; no training has run. Jonathan chose a free route, so no paid Hugging Face GPUs.
+> - **Ready:** `training/kaggle_train_qwen4_codette.py` (steps in its header) and the data in
+>   `dataset_engine/qwen4/`. The data steps are tested; **the GPU steps have never been run.**
+> - **Jonathan:** run it on Kaggle (T4 x2), then review and merge the pull request it opens on the Hub.
+> - **His decisions:** empathy example 26 is left out for now (house rule of 2026-11-20); whether the
+>   STaR sets stay out (they scored below the baseline on GPQA). The present Hub card says they are
+>   included and that the MLP layers are trained; the new card corrects both.
+
 > **NEWEST, 2026-12-16 (read this block first).** Handoff:
 > [HANDOFF_2026-12-16.md](HANDOFF_2026-12-16.md). PR #65 is merged (`main` = `82d46a7`); **PR #66 is
 > open** (circular coherence). *Amended later the same day: #66 is merged; see item 1.* Open items,
