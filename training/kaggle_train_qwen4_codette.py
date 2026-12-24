@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Free Kaggle run: train the Codette LoRA on Qwen4-35B-A3B. Added 2026-12-24.
 
-NOT YET RUN. The data steps are tested (tests/test_qwen4_training.py); the GPU steps
+RUN 2026-12-24 by Jonathan on Kaggle, start to finish (docs/START_HERE.md has the numbers).
+As first written: NOT YET RUN. The data steps are tested (tests/test_qwen4_training.py); the GPU steps
 follow Unsloth's published recipe but have not been executed by us.
 
 HOW TO RUN (free, no Hugging Face credits):
