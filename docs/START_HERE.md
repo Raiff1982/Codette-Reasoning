@@ -17,7 +17,7 @@ container's proxy; same on `main`), 7 skipped, 1 xfailed.
 > - ~~**Jonathan:** run it on Kaggle (T4 x2),~~ then review and merge the pull request it opens on the Hub.
 >   **Run by Jonathan 2026-12-24:** 357 of 357 steps in 1.9 h, free. Loss on 24 held-out examples 1.8793 to
 >   1.3010; 6 steps skipped for NaN gradients (1, 2, 4, 5, 12, 314). The result is Hub pull request #1, checked
->   the same day and **not merged at the time of writing**. The "never been run" above is superseded.
+>   the same day and **not merged at the time of writing**. *Amended the same day:* Jonathan merged it; the adapter is live. The "never been run" above is superseded.
 > - **Still open:** nobody has read her replies with the adapter on, and no benchmark has been run. The
 >   adapter has not been tried on the UNCENSORED GGUF. `gguf/README.md` in the pull request is PEFT's blank card.
 > - **His decisions:** empathy example 26 is left out for now (house rule of 2026-11-20); whether the
