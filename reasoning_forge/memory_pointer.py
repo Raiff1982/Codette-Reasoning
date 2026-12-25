@@ -99,6 +99,20 @@ def _when(ts) -> str:
         return "date not recorded"
 
 
+def said_when(memory: Dict, store=None) -> str:
+    """When a memory was said, or that this is not known.
+
+    Exchanges imported before 2026-12-25 carry the date of the import; a store that
+    can tell (UnifiedMemory.import_date) is asked, so that is not shown as the date
+    she said it."""
+    imported = memory.get("imported_at")
+    if not imported and hasattr(store, "import_date"):
+        imported = store.import_date(memory)
+    if imported:
+        return f"date not recorded (imported {_when(imported)[:10]})"
+    return _when(memory.get("timestamp"))
+
+
 def reread(memory: str = "", page=1) -> str:
     """Open one page of a memory that recall excerpted."""
     global _opens_left
@@ -140,7 +154,7 @@ def reread(memory: str = "", page=1) -> str:
     start = (page - 1) * PAGE_CHARS
     body = text[start:start + PAGE_CHARS]
     lines = [
-        f"Memory {handle}, {_when(rec.get('timestamp'))}. Characters {start + 1:,}-"
+        f"Memory {handle}, {said_when(rec)}. Characters {start + 1:,}-"
         f"{start + len(body):,} of {len(text):,} (page {page} of {pages}).",
         f"Asked: {rec.get('query') or '(not recorded)'}",
         f"Your reply:\n{body}",

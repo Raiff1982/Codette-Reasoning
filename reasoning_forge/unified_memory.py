@@ -291,7 +291,29 @@ class UnifiedMemory:
         d = dict(row)
         d["metadata"] = json.loads(d.pop("metadata_json") or "{}")
         d["truncated"] = bool(d["metadata"].get("truncated"))
+        d["imported_at"] = self.import_date(d)
         return d
+
+    # 2026-12-25: _migrate_legacy gave every exchange it imported the moment of the
+    # import as its date. It now passes the real one on. Rows it already wrote can still
+    # be told apart: an import writes many in a second, and she cannot finish ten replies
+    # in two. Nothing is rewritten; this only keeps an import date from being shown as
+    # the date something was said.
+    IMPORT_BURST = 10
+
+    def import_date(self, cocoon: Dict) -> Optional[float]:
+        """When this exchange was imported, if its own date is not known. Otherwise None."""
+        meta = cocoon.get("metadata")
+        if isinstance(meta, dict) and meta.get("imported_at"):
+            return float(meta["imported_at"])
+        try:
+            at = float(cocoon.get("timestamp"))
+        except (TypeError, ValueError):
+            return None
+        near = self._conn.execute(
+            "SELECT COUNT(*) FROM (SELECT 1 FROM cocoons WHERE timestamp BETWEEN ? AND ? LIMIT ?)",
+            (at - 1.0, at + 1.0, self.IMPORT_BURST)).fetchone()[0]
+        return at if near >= self.IMPORT_BURST else None
 
     @classmethod
     def cut_status(cls, cocoon: Dict) -> str:
@@ -312,9 +334,12 @@ class UnifiedMemory:
     def store(self, query: str, response: str, adapter: str = "unknown",
               domain: str = "general", complexity: str = "MEDIUM",
               emotion: str = "neutral", importance: int = 7,
-              metadata: Optional[Dict] = None) -> str:
+              metadata: Optional[Dict] = None,
+              timestamp: Optional[float] = None) -> str:
         """
         Store a reasoning exchange as a cocoon.
+
+        `timestamp` is when it was said, for an exchange being imported. Default: now.
 
         This is the unified replacement for:
         - CognitionCocooner.wrap_reasoning()
@@ -327,8 +352,8 @@ class UnifiedMemory:
         # INSERT OR REPLACE below, the same question twice in one second REPLACED
         # the first exchange. A random id (cocoon_files.new_cocoon_id) keeps both.
         from reasoning_forge.cocoon_files import new_cocoon_id
-        cocoon_id = new_cocoon_id()
-        timestamp = time.time()
+        timestamp = time.time() if timestamp is None else float(timestamp)
+        cocoon_id = new_cocoon_id(timestamp)
         metadata = dict(metadata or {})
         stored_response = response[:self.MAX_STORED_RESPONSE]
         if len(response) > self.MAX_STORED_RESPONSE:
@@ -1060,8 +1085,31 @@ class UnifiedMemory:
     # ─────────────────────────────────────────────────────────
     # LEGACY MIGRATION
     # ─────────────────────────────────────────────────────────
+    @staticmethod
+    def _recorded_at(*records: Dict) -> Dict:
+        """store() arguments for the date an imported exchange was said.
+
+        The first date found in the records given. When there is none, the import's
+        own time is marked as that, so it is never read as the date it was said."""
+        for record in records:
+            for field in ("timestamp", "timestamp_unix"):
+                value = record.get(field)
+                try:
+                    at = float(value)
+                except (TypeError, ValueError):
+                    try:
+                        at = _dt.datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp()
+                    except (ValueError, OverflowError, OSError):
+                        continue
+                if 946684800 < at <= time.time() + 86400:       # 2000 to tomorrow
+                    return {"timestamp": at}
+        return {"metadata": {"imported_at": time.time()}}
+
     def _migrate_legacy(self):
         """Migrate legacy JSON cocoons and .cocoon files into SQLite.
+
+        2026-12-25: each keeps the date it was said. They all used to get the date of
+        the import, which made the oldest memories look like the newest to recall.
 
         Only runs on a cold start (`_total_stored == 0`); live writes go
         straight to SQLite via `store()`. That one-shot behaviour is deliberate
@@ -1091,6 +1139,7 @@ class UnifiedMemory:
                     wrapped = data.get("wrapped") or {}
                     _v3 = data.get("v3") or {}
                     _meta = wrapped.get("metadata") or {}
+                    _at = self._recorded_at(wrapped, data)
                     self.store(
                         query=wrapped.get("query") or _v3.get("query", ""),
                         response=(wrapped.get("response")
@@ -1101,7 +1150,8 @@ class UnifiedMemory:
                         domain=_meta.get("domain", "general"),
                         complexity=_meta.get("complexity", "MEDIUM"),
                         importance=7,
-                        metadata=_meta or None,
+                        metadata={**_meta, **_at.get("metadata", {})} or None,
+                        timestamp=_at.get("timestamp"),
                     )
                     migrated += 1
                 elif "summary" in data or "quote" in data:
@@ -1112,6 +1162,7 @@ class UnifiedMemory:
                         adapter="memory_kernel",
                         emotion=data.get("emotion", "neutral"),
                         importance=8,
+                        **self._recorded_at(data),
                     )
                     migrated += 1
                 else:
@@ -1135,6 +1186,7 @@ class UnifiedMemory:
                     adapter="consciousness_stack",
                     emotion=data.get("emotional_classification", "neutral").lower(),
                     importance=data.get("importance_rating", 7),
+                    **self._recorded_at(data, meta),
                 )
                 migrated += 1
             except Exception:
