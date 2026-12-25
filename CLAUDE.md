@@ -602,6 +602,8 @@ instance that taught it and a detector that is verified to catch that instance's
   *Again on 2026-12-25:* searches over every `*.json` in the repository went through this folder and `data/dream_reports/`, and
   one printed parts of seven lines from a dream report. **Never search the whole repository for anything but code.** Name the
   folders, or limit the search to `*.py` and `*.md`.
+  *And once more later on 2026-12-25:* a search for callers of `/api/chat` included `*.json` over the whole repository and
+  printed one filename from `cocoons/`. No contents were shown.
 - **Runtime state is not tracked.** `data/flags.jsonl`, `antibody_report.json`, `self_check_counts.json`,
   `tool_efficacy.json`, `background_jobs.json` are in `.gitignore`.
 - **Replies are stored whole, cut only on read, and the cut is stated** (`MAX_STORED_RESPONSE`, `response_cut_for_context`,

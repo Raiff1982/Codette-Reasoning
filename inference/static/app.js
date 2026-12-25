@@ -658,6 +658,13 @@ function sendMessage(opts) {
     const maxAdapters = parseInt(document.getElementById('max-adapters').value);
     const allowWebResearch = !!document.getElementById('web-research-toggle')?.checked;
 
+    // The system's help-line note, straight away: her answer can take minutes.
+    let careShown = false;
+    const showCare = note => { if (note && !careShown) { careShown = true; addMessage('care', note); } };
+    fetch('/api/care-note', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query }),
+    }).then(r => r.json()).then(d => showCare(d.care_note)).catch(() => {});
+
     // Show thinking
     const thinkingEl = showThinking(fullSynthesis ? 'full_synthesis' : adapter);
     isLoading = true;
@@ -704,6 +711,7 @@ function sendMessage(opts) {
     .then(data => {
         clearTimeout(timeoutId);
         thinkingEl.remove();
+        showCare(data.care_note);
 
         if (data.error) {
             addMessage('error', data.error);
@@ -1068,6 +1076,11 @@ function addMessage(role, content, meta = {}) {
 
         html += `</div>`;
         msg.innerHTML = html;
+    } else if (role === 'care') {
+        msg.setAttribute('role', 'note');
+        const text = escapeHtml(content).replace(/\n\n/g, '<br><br>').replace('findahelpline.com',
+            '<a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">findahelpline.com</a>');
+        msg.innerHTML = `<div class="bubble care-note"><div class="message-text">${text}</div></div>`;
     } else if (role === 'error') {
         msg.innerHTML = `<div class="bubble" style="border-left-color:var(--quantum)">
             <div class="message-text" style="color:var(--quantum)">${escapeHtml(content)}</div></div>`;
