@@ -21,7 +21,9 @@ claims (z3) are Phase C3. See docs/NEUROSYMBOLIC_GROUNDING.md.
 
 from __future__ import annotations
 
+import ast
 import json
+import operator
 import re
 import time
 from dataclasses import dataclass, field, asdict
@@ -31,8 +33,7 @@ from typing import List, Optional
 
 try:
     import sympy
-    from sympy import Eq, simplify, sympify
-    from sympy.core.sympify import SympifyError
+    from sympy import simplify
     _HAS_SYMPY = True
 except Exception:  # pragma: no cover - environment without sympy
     _HAS_SYMPY = False
@@ -97,6 +98,62 @@ def _split_comparison(claim: str) -> Optional[tuple]:
     return None
 
 
+_OPERATORS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+              ast.Pow: operator.pow, ast.USub: operator.neg, ast.UAdd: operator.pos}
+_CONSTANTS = frozenset(("pi", "E", "I"))
+_FUNCTIONS = frozenset(("sqrt", "sin", "cos", "tan", "log", "ln"))
+# So that a claim about a very large number cannot stop her: "9^9^9 > 10^100" never came
+# back. Within these, the slowest sympy was found to be takes about a second.
+_MAX_BITS = 10_000           # of a number raised to a power, some 3,000 digits
+_MAX_POWERS = 12             # of anything else, added up over one side of a claim
+_MAX_LETTERS = 4
+_NOT_READABLE = (SyntaxError, TypeError, ValueError, ArithmeticError, RecursionError, MemoryError)
+
+
+def _read(text: str):
+    """One side of a claim, as a sympy expression. Raises one of _NOT_READABLE for anything
+    that is not plain arithmetic.
+
+    2026-12-25: this was sympify(), which runs the text as Python, and the text is a sentence
+    from one of her replies. Whatever could get her to repeat a line, such as a document or a
+    web page, could run code on the computer she is on. Here it is parsed and never run.
+    Decimals are exact as well: 0.1 + 0.2 = 0.3 was refuted, by the way computers store them."""
+    powers = 0
+
+    def read(node):
+        nonlocal powers
+        kind = type(node)
+        if kind is ast.Constant and type(node.value) in (int, float):
+            return sympy.Rational(str(node.value))
+        if kind is ast.Name and node.id in _CONSTANTS:
+            return getattr(sympy, node.id)
+        if kind is ast.Name and len(node.id) == 1:
+            return sympy.Symbol(node.id)
+        if kind is ast.UnaryOp and type(node.op) in _OPERATORS:
+            return _OPERATORS[type(node.op)](read(node.operand))
+        if (kind is ast.Call and type(node.func) is ast.Name and node.func.id in _FUNCTIONS
+                and len(node.args) == 1 and not node.keywords):
+            return getattr(sympy, node.func.id)(read(node.args[0]))
+        if kind is ast.BinOp and type(node.op) in _OPERATORS:
+            a, b = read(node.left), read(node.right)
+            if type(node.op) is ast.Pow and b.is_number:
+                size = abs(float(b))
+                if a.is_Rational:
+                    too_large = size * max(int(a.p).bit_length(), int(a.q).bit_length()) > _MAX_BITS
+                else:
+                    powers += size
+                    too_large = powers > _MAX_POWERS
+                if too_large:
+                    raise ValueError("a power too large to work out")
+            return _OPERATORS[type(node.op)](a, b)
+        raise ValueError("not plain arithmetic")
+
+    found = read(ast.parse(text.strip().replace("^", "**"), mode="eval").body)
+    if len(found.free_symbols) > _MAX_LETTERS:
+        raise ValueError("too many unknowns")
+    return found
+
+
 def verify(claim: str) -> GroundingResult:
     """Verify a single claim. Pure: no logging, no side effects.
 
@@ -122,15 +179,14 @@ def verify(claim: str) -> GroundingResult:
 
     lhs_s, op, rhs_s = parsed
     try:
-        lhs = sympify(lhs_s)
-        rhs = sympify(rhs_s)
-    except (SympifyError, SyntaxError, TypeError, ValueError) as e:
+        lhs, rhs = _read(lhs_s), _read(rhs_s)
+        normalized = f"{lhs} {op} {rhs}"
+    except _NOT_READABLE as e:
         return GroundingResult(
             claim, Verdict.UNVERIFIABLE,
             f"could not parse into symbolic form: {e}",
         )
 
-    normalized = f"{lhs} {op} {rhs}"
     try:
         if op == "eq":
             truth = simplify(lhs - rhs) == 0
@@ -177,6 +233,19 @@ def verify(claim: str) -> GroundingResult:
 
 
 # ── z3 layer: universal validity + cross-claim contradiction detection ──────
+
+def refuted_sentences(text: str) -> List[str]:
+    """The sentences of a reply that are nothing but arithmetic, and wrong.
+
+    One with a letter in it is left out. "F = m * a" is a law and "x = 5" a solution, and
+    verify() calls both refuted, because they are not true for every value."""
+    wrong = []
+    for sentence in re.split(r"(?<=[.!?])\s+", text or ""):
+        s = re.sub(r"^\s*(?:[-*•>#]+|\(?\d{1,2}[.)])\s+", "", sentence).strip().rstrip(".")
+        if len(s) <= 200 and not re.search(r"[A-Za-z]", s) and verify(s).verdict is Verdict.REFUTED:
+            wrong.append(s)
+    return wrong
+
 
 def _sympy_to_z3(expr, smap):
     """Translate a sympy arithmetic expression into a z3 real expression.
@@ -281,7 +350,7 @@ def verify_consistency(claims: List[str]) -> GroundingResult:
         constraints = []
         for c in formal:
             lhs_s, op, rhs_s = _split_comparison(c)
-            constraints.append(_z3_rel(sympify(lhs_s), sympify(rhs_s), op, smap))
+            constraints.append(_z3_rel(_read(lhs_s), _read(rhs_s), op, smap))
         s = z3.Solver()
         s.add(*constraints)
         result = s.check()

@@ -235,9 +235,8 @@ class ConstraintEnforcer:
 
     @staticmethod
     def sentence_count(text: str) -> int:
-        """Count sentences (roughly)."""
-        sentences = re.split(r'[.!?]+', text.strip())
-        return len([s for s in sentences if s.strip()])
+        """Count sentences (roughly). "It costs $0.05." is one."""
+        return len([s for s in re.split(r'(?<=[.!?])\s+', text.strip()) if s])
 
     @staticmethod
     def has_anchor_phrases(text: str, phrases: List[str]) -> bool:

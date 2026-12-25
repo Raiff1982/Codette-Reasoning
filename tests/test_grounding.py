@@ -5,13 +5,17 @@ formalize must come back UNVERIFIABLE, never VERIFIED. A grounding layer that
 guesses is worse than none.
 """
 
+import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
 from reasoning_forge.grounding import (
-    verify, extract_claims, log_shadow, Verdict, GroundingResult, _HAS_SYMPY,
+    verify, extract_claims, log_shadow, refuted_sentences, verify_consistency, Verdict, GroundingResult, _HAS_SYMPY,
 )
 
 
@@ -70,6 +74,44 @@ def test_symbolic_equation_that_is_conditional_not_verified():
     # x == 5 is only true for one value; as a universal claim it's not verified.
     # (simplify(x-5) != 0 in general) -> REFUTED as a universal identity.
     assert verify("x == 5").verdict is Verdict.REFUTED
+
+
+# ── Text is read, never run (2026-12-25) ────────────────────────────────────
+
+@pytest.mark.parametrize("sentence", [
+    "open('{f}', 'w') == 1", "[open('{f}', 'w')] == 1", "(lambda: open('{f}', 'w'))() == 1", "sqrt(open('{f}', 'w')) == 1",
+    "exec('open(\\'{f}\\', \\'w\\')') == 1", "f'{{open('{f}', 'w')}}' == 1", "x if open('{f}', 'w') else 1 == 1"])
+def test_a_sentence_cannot_run_as_code(tmp_path, sentence):
+    """What she says can be steered by a document or a web page, and it all came through here."""
+    said = sentence.format(f=(tmp_path / "ran").as_posix())
+    assert verify(said).verdict is Verdict.UNVERIFIABLE
+    verify_consistency([said, said])
+    refuted_sentences(said)
+    assert not (tmp_path / "ran").exists()
+
+
+@pytest.mark.parametrize("right, wrong", [
+    ("0.1 + 0.2 = 0.3", "0.1 + 0.2 = 0.31"), ("0.01 + 0.28 = 0.29", "0.01 + 0.28 != 0.29"), ("0.1 + 0.2 <= 0.3", "0.1 + 0.2 > 0.3"),
+    ("1.1 * 3 = 3.3", "1.1 * 3 = 3.31"), ("-2 + 2 = 0", "- 2 + 2 = 4"), ("7 / 2 = 3.5", "7 / 2 = 3"), ("2^10 = 1024", "2^10 = 8"),
+    ("sqrt(2)**2 = 2", "sqrt(2) = 1.41"), ("2 * pi > 6.28", "2 * pi > 6.29"), ("log(E) = 1", "sin(pi / 2) = 0")])
+def test_decimals_are_exact(right, wrong):
+    """0.1 + 0.2 = 0.3 was refuted, and so was one in five sums like it."""
+    assert verify(right).verdict is Verdict.VERIFIED and verify(wrong).verdict is Verdict.REFUTED
+
+
+def test_a_claim_about_a_huge_number_does_not_stop_her():
+    claims = ["9^9^9 > 10^100", "9**(9*9*9*9*9*9*9*9*9) = 1", "2**9999 * 2**9999 = 1", "((x + 1)**9)**9 = 1",
+              "(a + b + c + d + e + f + g + h)**9 = 1", "(1 + sqrt(2))**99999 = 1", "1" * 5000 + " = 1", "(" * 500 + "1 = 1"]
+    code = f"from reasoning_forge.grounding import verify\nprint([verify(c).verdict.value for c in {claims!r}])"
+    out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=30)
+    assert out.stdout.strip() == str(["unverifiable"] * len(claims)), out.stderr[-500:]
+
+
+def test_only_wrong_arithmetic_is_called_wrong():
+    assert refuted_sentences("All of them.\n- 2 + 2 = 4.\n- 0.5 + 0.25 = 0.75. 1. 3 * 3 = 9. -2 + 2 = 0.") == []
+    assert refuted_sentences("We know. 2 + 2 = 5. Also 1 = 2. .5 + .5 = 2!") == ["2 + 2 = 5"]
+    # A law, a solution and a definition are not wrong for not holding everywhere.
+    assert refuted_sentences("F = m * a. x = 5. price = 5.") == [] == refuted_sentences("") == refuted_sentences(None)
 
 
 # ── Claim extraction (conservative) ─────────────────────────────────────────

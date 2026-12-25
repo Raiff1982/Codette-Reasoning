@@ -54,6 +54,14 @@ def test_the_merge_speaks_through_the_lead_lens():
     assert b.last_synth_voice == "empathy"
 
 
+def test_a_right_sum_is_not_reported_as_refuted():
+    """Cut at every full stop, "0.5 + 0.25 = 0.75" had the piece "25 = 0"."""
+    b = _backend(["newton", "philosophy"])
+    b._synthesize("q", {"newton": "First the total. 0.5 + 0.25 = 0.75. F = m * a.", "philosophy": "Well. 2 + 2 = 5.", "davinci": "1 = 2"})
+    assert b.last_synth_conflicts["refuted_claims"] == [{"lens": "philosophy", "claim": "2 + 2 = 5"}, {"lens": "davinci", "claim": "1 = 2"}]
+    assert b.last_synth_conflicts["grounding_available"] is True
+
+
 def test_the_merge_instructions_are_kept():
     from codette_shared import ADAPTER_PROMPTS
     b = _backend(["empathy", "philosophy"])

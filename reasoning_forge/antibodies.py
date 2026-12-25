@@ -544,6 +544,50 @@ def detect_missing_method(sources: List[Source]) -> List[Lead]:
     return out
 
 
+# ── class 7: text run as code ────────────────────────────────────────────────
+#
+# 2026-12-25: grounding.verify() gave sentences from her replies to sympify(), which runs
+# them as Python. Nothing about that call looks like eval; only sympy's manual says so.
+# The shape: one of these functions, given anything but a constant.
+
+def detect_text_run_as_code(sources: List[Source]) -> List[Lead]:
+    out: List[Lead] = []
+    for s in sources:
+        for n in ast.walk(s.tree) if s.tree is not None else ():
+            if not (isinstance(n, ast.Call) and n.args and not isinstance(n.args[0], ast.Constant)):
+                continue
+            # model.eval() and cursor.exec(sql) are other things; sympy.sympify(x) is not.
+            name = getattr(n.func, "id", None)
+            if name in ("eval", "exec") or (name or getattr(n.func, "attr", None)) in ("sympify", "parse_expr"):
+                out.append(Lead(s.rel, n.lineno, "runs its text as Python; where does the text come from?"))
+    return out
+
+
+# ── class 8: a sentence cut at a decimal point ───────────────────────────────
+#
+# 2026-12-25: seven places took text apart at every full stop, so "it costs $0.05" became
+# "it costs $0" and "05". One of them told her not to say that again, one reported a correct
+# sum as refuted, one counted two sentences where there was one. The shape: going through
+# the pieces of text.split("."), or a re.split() by nothing but a set of end marks.
+# (?<=[.!?])\s+ asks for a space after the mark, and is what the rest of the code uses.
+
+_ONLY_END_MARKS = re.compile(r"\[[^\]\\]*\.[^\]\\]*\]\+?")
+
+
+def detect_cut_at_a_point(sources: List[Source]) -> List[Lead]:
+    def splits_at(call, wanted) -> bool:
+        return (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and call.func.attr == "split"
+                and bool(call.args) and isinstance(call.args[0], ast.Constant) and wanted(str(call.args[0].value)))
+
+    out: List[Lead] = []
+    for s in sources:
+        for n in ast.walk(s.tree) if s.tree is not None else ():
+            pieces = n.iter if isinstance(n, (ast.For, ast.comprehension)) else None
+            if splits_at(pieces, lambda mark: mark == ".") or splits_at(n, _ONLY_END_MARKS.fullmatch):
+                out.append(Lead(s.rel, (pieces or n).lineno, "cuts at every full stop, also the one in 0.05"))
+    return out
+
+
 ANTIBODIES: List[Antibody] = [
     Antibody(
         "used_before_bound",
@@ -591,6 +635,19 @@ ANTIBODIES: List[Antibody] = [
         ["2026-11-18: codette_server called SubstrateMonitor().get_pressure(), which "
          "never existed; the governor got pressure 0.0 on every turn"],
         detect_missing_method),
+    Antibody(
+        "text_run_as_code",
+        "Text that is not a constant goes to a function that runs it as Python.",
+        ["2026-12-25: grounding.verify() gave sentences from her replies to sympify(), so a "
+         "document or a web page that got her to repeat a line could run code"],
+        detect_text_run_as_code),
+    Antibody(
+        "cut_at_a_point",
+        "Text is taken apart at every full stop, so a number with a decimal point is cut in two.",
+        ["2026-12-25: detect_runaway_phrase took $0.10, $0.50 and $0.05 for one repeated line, "
+         "'So the ball on its own costs $0', and she was told not to use it again",
+         "2026-12-25: 0.5 + 0.25 = 0.75 was reported as refuted, for its piece '25 = 0'"],
+        detect_cut_at_a_point),
 ]
 
 
