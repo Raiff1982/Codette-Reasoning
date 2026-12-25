@@ -1,7 +1,8 @@
 # 2026-12-25 — A recalled memory says it was cut, and she can open the rest
 
 Additive. Follows [CHANGELOG_2026-12-16.md](CHANGELOG_2026-12-16.md). Branch
-`claude/sleepy-maxwell-qb3oyg`; not on `main` yet.
+`claude/sleepy-maxwell-qb3oyg`; ~~not on `main` yet.~~ *Amended the same day: merged as PR #69, except the
+last section, "The same flaw inside one conversation", which came after it.*
 
 The idea is Codette's: in a critique of a memory design she asked for "both the summary and a
 pointer to the original segment, with a re-reading budget". Jonathan: *"yes build the summary plus
@@ -130,9 +131,9 @@ the capital of Australia both get 0.562. No threshold on that number can keep on
 
 ### Found and left alone, for Jonathan to decide
 
-- **Within one session the newest answer still wins.** When the same question is asked again,
+- ~~**Within one session the newest answer still wins.** When the same question is asked again,
   `FactualCoherenceTracker` replaces the earlier answer and tells her to "maintain consistency" with the
-  new one. It is the flaw she described, in another part.
+  new one. It is the flaw she described, in another part.~~ *Fixed the same day, below.*
 - **Dates of rows already imported.** The old JSON files hold the real ones (checked in the repository's
   copy, not on his machine), so they could be repaired. That means changing rows in her memory.
 - **Colleen's repetition rule fires on ordinary long replies**, because long text always repeats words
@@ -142,3 +143,83 @@ the capital of Australia both get 0.562. No threshold on that number can keep on
 
 **Checked:** 101 new tests. Suite 1,900 passed, 5 failed; the same 5 as before. The feature was broken on
 purpose in 16 ways and the tests caught each one. Same two adapter test files left out as above.
+
+---
+
+## Later the same day: the same flaw inside one conversation
+
+Codette's point about recency, applied within a session. Jonathan: *"yes fix the single session flaw next."*
+
+**Before:** when a question was asked again, the newer answer replaced the earlier one. A correction made in
+other words went the opposite way: she was held to the answer that had been corrected. This is what the code
+on `main` gives her after "That's wrong, check it again." and a right answer:
+
+```
+[COHERENCE ANCHORS -- your prior answers; maintain consistency with these]
+- Turn 2: Q: "A bat and ball cost $1.10 total. [...]" -> A: The ball costs $0.10. [...]
+```
+
+**Now:**
+
+```
+[COHERENCE ANCHORS -- your prior answers, for reference]
+- Turn 2: Q: "A bat and ball cost $1.10 total. [...]" -> A: The ball costs $0.10. [...]
+- Turn 4, the next after turn 2: Q: "That's wrong, check it again." -> A: [...] The ball costs $0.05: [...]
+```
+
+Nothing is replaced and nothing picks a winner. Where two answers are seen to differ, a line says so:
+`Where turns 2 and 6 differ: $0.10 / $0.05. Nothing has checked which is right.` She is asked to be consistent
+only where there is one answer and nobody went back on it.
+
+- Code: `reasoning_forge/factual_coherence_tracker.py`, using the comparison above;
+  `inference/codette_session.py` for the recent-turns view. The last 100 exchanges are kept, in memory only.
+- Tests: `test_session_answers.py`, `test_recent_turns.py`, `test_attached_files.py`,
+  `test_only_the_message.py`, and `test_worker_prompt.py`, which runs the server's real worker with a scripted
+  model and reads the prompt it builds.
+
+### Found while testing it, and fixed
+
+- **Her last reply was often missing from the recent-turns view.** The view was filled from the oldest
+  exchange until its space ran out. Replaying the 360 tracked exchanges as conversations of twelve, it was
+  missing in 57 of 330 turns and the view said so once. Now it is missing in 13 and the view always says so.
+  All 13 mention a length or format limit, and an older rule leaves those out.
+- **The text of an uploaded file was read as the user's words.** "Remember the phrase ..." in a file became a
+  rule for every later reply and was saved in her long-term memory as one. The main store keeps 500 characters
+  of a question, so behind a long file the question itself was lost. The file is now named and not quoted.
+- **A limit in an earlier question cut the next reply.** After "in 5 words or less", asking the same thing
+  again without the limit still got five words. The Ollama backend took limits from recalled memories as well.
+- **Her adapters were chosen partly from earlier questions and answers.** In the 11 replayed turns where those
+  were quoted, 7 got other adapters than the question alone would. Now none do.
+- **What counts as a correction.** "You're wrong" and "that is incorrect" were missed; "no worries" and "no,
+  thank you" were counted. *This also changes what the optimizer's outcome signal records.*
+- **A correction to PR #69:** its comparison could quote a line of an uploaded file as something she had been
+  told. None of the exchanges it was checked on had an upload, so the checks missed it.
+
+### For Jonathan to review
+
+- The words in the block were written by the assistant. They state turns and differences, and no verdict.
+- **Left alone:** when the same phrase has come back three times, her prompt says "Do NOT use it again. Say
+  something genuinely new." That also applies to a right answer given to someone who asked three times.
+- **Left alone:** the recent-turns view leaves out any message that mentions a length or format limit, 54 of
+  360 questions and 13 of 360 replies. It now counts them in its note.
+
+### Limits
+
+- **Not run with her model.** What the prompt says is checked; what she does with it is not.
+- The list of phrases that count as a correction is a stock pattern, extended by hand. It reads wording, not
+  meaning: "No way! That is amazing" counts as one. The block therefore says only which turn came next.
+- The comparison still misses most answers that disagree in different words. Those are listed "for
+  reference" when the question was asked again, without a line saying they differ.
+- In the recent-turns view, an answer that changes one ordinary word ("condenser" to "ribbon") still counts as
+  a repeat. The newer one is shown and the other is counted as left out.
+- A disagreement can appear twice in one prompt: here and under "MEMORIES THAT DIFFER".
+- The tracker is not saved, so it starts empty after a restart.
+- Exchanges already stored with a file in front of the question are not repaired. That would mean changing
+  rows in her memory.
+
+**Checked:** 47 new tests. Suite 1,947 passed, 5 failed; the same 5 as before. It was broken on purpose in 60
+ways and the tests caught each one. Same two adapter test files left out as above.
+
+**Credit, corrected:** the assistant's commits of 2026-12-24 and those in PR #69 name Claude as the author. The
+equal-credit rule in `CLAUDE.md` says commits carry Jonathan's authorship and the assistant's co-author line.
+History stays as it is; commits from this section on follow the rule.

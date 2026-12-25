@@ -16,9 +16,13 @@ container's proxy; same on `main`), 7 skipped, 1 xfailed.
 > ~~showing conflicting memories side by side is proposed, not built.~~
 > **Amended the same day: built.** Memories that disagree are now shown to her together, dated, with nothing
 > picking a winner. Not run with her model yet: after the restart, ask something she has answered two ways.
-> - **His decisions** (details at the end of the changelog): whether to repair the dates of memories imported
->   from the old files; whether the in-session tracker should stop replacing an earlier answer with the
->   newest; what to do about Colleen's repetition rule on long replies.
+> **Amended again the same day: merged as PR #69** (`main` = `a342b53`). After it, on the branch and without a
+> pull request yet: the same fix inside one conversation, and an uploaded file is no longer read as the user's
+> words. Also needs the restart. To try it, ask a question, tell her the answer is wrong, then ask again.
+> - **His decisions** (details in the changelog): whether to repair the dates of memories imported
+>   from the old files; ~~whether the in-session tracker should stop replacing an earlier answer with the
+>   newest;~~ (*yes, done*) what to do about Colleen's repetition rule on long replies; whether "Do NOT use it
+>   again" should apply to a right answer given three times because it was asked three times.
 
 > **ADDED 2026-12-24: finish the Qwen4 LoRA (free route).** `Raiff1982/Codette-Qwen4-35B-A3B-Codette-LoRA`
 > holds only a card; no training has run. Jonathan chose a free route, so no paid Hugging Face GPUs.
@@ -279,5 +283,8 @@ the original idea Layer 5 descends from, and the IsolationForest self-healing id
   writes five runtime files and a cocoon into the tree it runs from.
 - The system Python has no numpy; use a venv. NLTK refuses proxied downloads (an SSRF guard). Do not
   set `NLTK_ALLOW_PROXIED_URLOPEN`.
+- **Commits from the container need `--author`.** Its git identity is "Claude", and the equal-credit rule wants
+  Jonathan as author with the assistant's `Co-Authored-By` line. Use the name and noreply address on his own
+  commits, and leave the committer as it is. Missed on 2026-12-24 and 12-25.
 - **Before calling something damage, search the notes for its name.** `pidrio` is a name, not a typo
   (HANDOFF_2026-08-04). That was re-learned the hard way on 11-18.
