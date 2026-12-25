@@ -2196,6 +2196,10 @@ def tool_look() -> str:
         f"  who you're with  : identity {_get('identity_state')} "
         f"(confidence {_get('identity_confidence')})",
     ]
+    if p.get("differing_memories"):
+        lines.append(
+            f"  differing        : {p['differing_memories']} of those memories do not "
+            f"agree, and were shown side by side")
     if p.get("landmarks_repeated"):
         lines.append(
             f"  note             : the {_get('decision_landmarks')} decision "

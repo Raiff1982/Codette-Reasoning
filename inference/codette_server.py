@@ -1738,6 +1738,7 @@ def _worker_thread():
                     "session_markers_used": 0,
                     "decision_landmarks_used": 0,
                     "recalled_cocoons_used": 0,
+                    "differing_memories_shown": 0,
                     "value_analyses_used": 0,
                     "web_research_used": 0,
                     "web_search_trigger": web_search_trigger,
@@ -1934,10 +1935,29 @@ def _worker_thread():
                         }
                         print(f"  [PROVENANCE] advisory skipped: {_pv_e}", flush=True)
 
+                    # ── Memories that disagree, both shown (2026-12-25) ──
+                    # Recall ranks partly by recency, so when two memories disagreed
+                    # she got whichever was newer, with no sign of the other. Those
+                    # now come as one dated block, and are not repeated below.
+                    from reasoning_forge.memory_conflicts import SideBySide, side_by_side
+                    # `cocooner` exists only on a turn where it did the recalling.
+                    differing = (side_by_side(relevant_cocoons, _unified_memory or cocooner, query)
+                                 if relevant_cocoons else SideBySide())
+                    if differing.failed:
+                        memory_context_summary["differing_memories_shown"] = None
+                        print(f"  [RECALL] memories not compared: {differing.failed}", flush=True)
+                    elif differing.groups:
+                        memory_context_summary["differing_memories_shown"] = differing.shown
+                        memory_context_summary["recalled_cocoons_used"] += differing.shown
+                        print(f"  [RECALL] {differing.shown} memories that differ shown side by side "
+                              f"({', '.join(g.kind for g in differing.groups)})", flush=True)
+
                     memory_lines = []
                     if relevant_cocoons:
                         from reasoning_forge.memory_pointer import excerpt as _excerpt
                         for cocoon in relevant_cocoons:
+                            if cocoon in differing:
+                                continue
                             q = cocoon.get("query", "")[:100]
                             # Was response[:200], cut without saying so (2026-12-25).
                             # Now the cut is stated, with a handle `reread` can open.
@@ -2024,7 +2044,8 @@ def _worker_thread():
                                 web_lines.append(f"- Cached research: {summary}")
                             memory_context_summary["web_research_used"] += 1
 
-                    if memory_lines or value_lines or decision_lines or web_lines or last_session_lines:
+                    if (memory_lines or differing.text or value_lines or decision_lines
+                            or web_lines or last_session_lines):
                         sections = []
                         if last_session_lines:
                             # A transcript, not a summary. Composing a narrative
@@ -2044,6 +2065,8 @@ def _worker_thread():
                                 "You previously responded to similar questions:\n" +
                                 "\n".join(memory_lines)
                             )
+                        if differing.text:
+                            sections.append(differing.text)
                         if value_lines:
                             sections.append(
                                 "# PAST VALUE ANALYSES\n"
@@ -2065,8 +2088,12 @@ def _worker_thread():
                         enriched_query = (
                             enriched_query + "\n\n---\n" +
                             "\n\n".join(sections) +
-                            "\n---\n"
-                            "Use these memories for continuity and consistency. Build on past insights when relevant."
+                            "\n---\n" +
+                            # Nobody can be consistent with two memories that disagree.
+                            ("Use these memories for continuity. Some of them differ, as marked. "
+                             if differing.text else
+                             "Use these memories for continuity and consistency. ") +
+                            "Build on past insights when relevant."
                         )
                         print(
                             f"  [WORKER] Injected {memory_context_summary['recalled_cocoons_used']} memories and "
@@ -2087,6 +2114,7 @@ def _worker_thread():
                     _lm = memory_context_summary.get("decision_landmarks_used", 0)
                     set_pipeline_state({
                         "recalled_memories": memory_context_summary.get("recalled_cocoons_used", 0),
+                        "differing_memories": memory_context_summary.get("differing_memories_shown", 0),
                         "session_markers": memory_context_summary.get("session_markers_used", 0),
                         "decision_landmarks": _lm,
                         "continuity_summary": memory_context_summary.get("continuity_summary_used", False),
