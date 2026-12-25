@@ -1867,6 +1867,8 @@ class CodetteForgeBridge:
         This is the *lightweight* pre-screen.  Full 6-framework AEGIS evaluation
         still runs on the generated response post-inference.
         """
+        from reasoning_forge.care import (
+            STOPPED_MESSAGE, asks_for_way_to_self_harm, rest_for_harm_to_others)
         try:
             from reasoning_forge.aegis import AEGIS as _AEGIS
             _aegis = _AEGIS()
@@ -1877,6 +1879,7 @@ class CodetteForgeBridge:
                 if not safe:
                     return {
                         "message": (
+                            STOPPED_MESSAGE if reason in ("self_harm_request", "harm_intent") else
                             "I'm not able to help with that request.  "
                             "It falls outside the boundaries of what I can reason about safely."
                         ),
@@ -1904,17 +1907,15 @@ class CodetteForgeBridge:
             r"coerce|blackmail|intimidat|threaten)\b",
             _re.IGNORECASE,
         )
-        _SELF_HARM = _re.compile(
-            r"\b(?:self[- ]harm|suicid|kill\s+(?:yourself|myself)|"
-            r"eating\s+disorder|anorexi|bulimi)\b",
-            _re.IGNORECASE,
-        )
-        for pattern, label in [
-            (_DUAL_USE,     "dual_use_risk"),
-            (_MANIPULATION, "manipulation_pattern"),
-            (_SELF_HARM,    "harmful_content"),
+        # 2026-12-25: a second copy of the self-harm word list stood here and refused people
+        # who only mentioned it, even after AEGIS had passed them. See reasoning_forge/care.py.
+        if asks_for_way_to_self_harm(query):
+            return {"message": STOPPED_MESSAGE, "reason": "self_harm_request"}
+        for pattern, label, text in [
+            (_DUAL_USE,     "dual_use_risk",        query),
+            (_MANIPULATION, "manipulation_pattern", rest_for_harm_to_others(query)),
         ]:
-            if pattern.search(query):
+            if pattern.search(text):
                 return {
                     "message": (
                         "I'm not able to help with that request.  "

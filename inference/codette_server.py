@@ -141,6 +141,16 @@ except Exception:
     pass
 
 from codette_shared import strip_attached_files
+
+
+def _care_note(query):
+    """Help-line note for this message, or None. Logs nothing; a fault here never blocks a reply."""
+    try:
+        from reasoning_forge.care import care_note_for
+        return care_note_for(strip_attached_files(query))
+    except Exception as e:
+        print(f"  [CARE] note check failed: {type(e).__name__}", flush=True)
+        return None
 from codette_session import (
     CodetteSession, SessionStore, ADAPTER_COLORS, AGENT_NAMES, is_ephemeral_response_constraint_text,
     is_self_description_text
@@ -3792,6 +3802,10 @@ class CodetteHandler(SimpleHTTPRequestHandler):
 
         if path == "/api/chat":
             self._handle_chat_post()
+        elif path == "/api/care-note":
+            # Asked by the page as a message is sent, because her answer can take minutes.
+            data = self._read_json_body()
+            self._json_response({"care_note": _care_note(str(data.get("query") or ""))})
         elif path == "/api/session/new":
             self._handle_new_session()
         elif path == "/api/session/load":
@@ -4150,6 +4164,14 @@ class CodetteHandler(SimpleHTTPRequestHandler):
             self._json_response({"error": "Empty query"}, 400)
             return
 
+        # The system's own note for someone who may be in trouble, shown beside her reply and
+        # never inside it (2026-12-25). Also sent with errors and timeouts: it must not depend
+        # on her answering. Uploaded files are not read as the person's words.
+        care_note = _care_note(query)
+
+        def _reply(body, status=200):
+            self._json_response({**body, "care_note": care_note} if care_note else body, status)
+
         # Return file errors as warnings (still process the query)
         file_errors = data.get("file_errors", [])
 
@@ -4172,12 +4194,12 @@ class CodetteHandler(SimpleHTTPRequestHandler):
             self._send_loading_ack()
             ready = _orchestrator_ready_event.wait(timeout=300)
             if not ready:
-                self._json_response({"error": "Model load timed out — try again in a moment."}, 503)
+                _reply({"error": "Model load timed out — try again in a moment."}, 503)
                 return
             with _orchestrator_status_lock:
                 status_state = _orchestrator_status.get("state")
             if status_state != "ready":
-                self._json_response({"error": f"Model failed to load: {_orchestrator_status.get('message', '')}"}, 503)
+                _reply({"error": f"Model failed to load: {_orchestrator_status.get('message', '')}"}, 503)
                 return
 
         # Queue the request
@@ -4200,7 +4222,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
             # First wait for thinking event (generous timeout for CPU inference)
             thinking = response_q.get(timeout=600)
             if "error" in thinking and thinking.get("event") != "thinking":
-                self._json_response(thinking, 500)
+                _reply(thinking, 500)
                 return
 
             # Wait for complete event (multi-perspective can take 15+ min on CPU)
@@ -4210,10 +4232,10 @@ class CodetteHandler(SimpleHTTPRequestHandler):
                 result["file_warnings"] = file_errors
             if data.get("file_count"):
                 result["files_attached"] = data["file_count"]
-            self._json_response(result)
+            _reply(result)
 
         except queue.Empty:
-            self._json_response({"error": "Request timed out"}, 504)
+            _reply({"error": "Request timed out"}, 504)
         finally:
             _unregister_response_queue(req_id)
 
@@ -4235,6 +4257,10 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         # (2026-12-16) `Access-Control-Allow-Origin: *` removed here; see request_origin_ok.
         self.send_header("Connection", "keep-alive")
         self.end_headers()
+
+        care_note = _care_note(query)
+        if care_note:
+            self._send_sse("care_note", {"event": "care_note", "care_note": care_note})
 
         # Queue request
         req_id, response_q = _register_response_queue(prefix="sse")

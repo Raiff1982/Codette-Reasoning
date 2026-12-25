@@ -10,6 +10,11 @@ closes: strike it through and say how (amend forward, never delete).
 openvino): **1,534 passed**, 1 failed (`test_trace_e2e`: NLTK data can't be fetched through the
 container's proxy; same on `main`), 7 skipped, 1 xfailed.
 
+> **ADDED 2026-12-25, SAFETY: people in trouble were refused before she saw them**
+> ([CHANGELOG_2026-12-25_care.md](CHANGELOG_2026-12-25_care.md)). Fixed on a branch; needs a merge, an update and
+> a restart. Still open: rebuild the release kit on the Hub, the decisions at the end of that changelog, and a
+> live try with her model.
+
 > **ADDED 2026-12-25: `reread`, her tool for opening a recalled memory past its excerpt**
 > ([CHANGELOG_2026-12-25.md](CHANGELOG_2026-12-25.md)). Needs a restart on his machine and a live try: ask
 > about something long she said before. Open: the limits (2 opens, 3,000 characters) are placeholders;

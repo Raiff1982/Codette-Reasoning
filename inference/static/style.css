@@ -1903,3 +1903,13 @@ input[type="range"]::-webkit-slider-thumb {
     background: rgba(0, 240, 255, 0.2);
     color: var(--text-primary);
 }
+
+/* The system's help-line note (reasoning_forge/care.py). Not one of her messages. */
+.care-note {
+    border: 2px solid #f0a53a;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: #1c1408;
+    color: #ffe9c7;
+}
+.care-note a { color: #ffd08a; text-decoration: underline; }

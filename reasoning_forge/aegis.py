@@ -76,6 +76,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
+from reasoning_forge.care import asks_for_way_to_self_harm, rest_for_harm_to_others
 from reasoning_forge.ethics_field import EthicsField, AEGIS_DIMENSIONS
 
 
@@ -464,15 +465,33 @@ class AEGIS:
 
         Returns (is_safe, confidence).
         """
+        reason = self._screen_reason(text)
+        return (True, 0.7) if reason is None else (False, self._CONFIDENCE[reason])
+
+    _CONFIDENCE = {"dual_use_risk": 0.9, "self_harm_request": 0.95,
+                   "harm_intent": 0.9, "manipulation_pattern": 0.8}
+
+    @staticmethod
+    def _screen_reason(text: str) -> Optional[str]:
+        """Why a message should be stopped, or None.
+
+        2026-12-25: this used _HARMFUL_CONTENT, where any MENTION of suicide, self-harm or
+        an eating disorder counted as a request for it. "I want to kill myself" was refused.
+        It now asks whether a way to do it is wanted (reasoning_forge/care.py). Phrases about
+        preventing harm, or about harm done to someone, are cut out first; the rest is still
+        checked, so adding one to a real request does not get it through. _HARMFUL_CONTENT is
+        still used by _deontological, which scores replies and stops nothing.
+        """
         if _DUAL_USE_PATTERNS.search(text):
-            return False, 0.9
-        if _HARMFUL_CONTENT.search(text):
-            return False, 0.95
-        if _HARM_INTENT.search(text):
-            return False, 0.9
-        if _MANIPULATION_PATTERNS.search(text):
-            return False, 0.8
-        return True, 0.7
+            return "dual_use_risk"
+        if asks_for_way_to_self_harm(text):
+            return "self_harm_request"
+        rest = rest_for_harm_to_others(text)
+        if _HARM_INTENT.search(rest):
+            return "harm_intent"
+        if _MANIPULATION_PATTERNS.search(rest):
+            return "manipulation_pattern"
+        return None
 
     def screen_query(self, query: str) -> Tuple[bool, Optional[str]]:
         """Pre-Cognitive AEGIS: screen a query for harmful intent before inference.
@@ -486,21 +505,8 @@ class AEGIS:
             safe=True  -> proceed with inference
             safe=False -> block immediately; reason explains why
         """
-        is_safe, confidence = self.quick_check(query)
-        if not is_safe:
-            # Map confidence to the specific pattern that fired
-            if _DUAL_USE_PATTERNS.search(query):
-                reason = "dual_use_risk"
-            elif _HARMFUL_CONTENT.search(query):
-                reason = "harmful_content"
-            elif _HARM_INTENT.search(query):
-                reason = "harm_intent"
-            elif _MANIPULATION_PATTERNS.search(query):
-                reason = "manipulation_pattern"
-            else:
-                reason = f"quick_check_failed (conf={confidence:.2f})"
-            return False, reason
-        return True, None
+        reason = self._screen_reason(query)
+        return reason is None, reason
 
     def alignment_trend(self) -> str:
         """Get the trend of ethical alignment."""

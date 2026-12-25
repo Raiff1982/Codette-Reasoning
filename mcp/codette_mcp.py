@@ -213,10 +213,11 @@ def _reason_payload(args: dict) -> dict:
 def tool_codette_reason(args: dict) -> str:
     payload = _reason_payload(args)
     result = _http_post("/api/chat", payload, timeout=CHAT_TIMEOUT)
+    care = f"[System note]\n{result['care_note']}\n\n---\n" if result.get("care_note") else ""
     if "error" in result and "response" not in result:
-        return f"Codette error: {result['error']}"
+        return f"{care}Codette error: {result['error']}"
 
-    response = result.get("response", "").strip()
+    response = care + result.get("response", "").strip()
     meta = {
         "adapter": result.get("adapter"),
         "domain": result.get("domain"),
