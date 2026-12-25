@@ -11,6 +11,8 @@ letting a person reach her. Nothing here logs or stores what was typed.
 from __future__ import annotations
 
 import re
+import threading
+from collections import OrderedDict
 from typing import Optional
 
 CARE_NOTE = (
@@ -19,6 +21,32 @@ CARE_NOTE = (
     "If you or someone else is in danger right now, call your local emergency number."
 )
 CARE_SOURCE = "This note comes from the system, not from Codette. She is an AI and cannot call for help."
+
+# The safety override (Jonathan, 2026-12-25: "that is a safety override I want it to be forced and
+# for her to know why it's being forced"). Sent in place of her reply. There is no setting for it.
+OVERRIDE_MESSAGE = (
+    "I'm really glad you said this. Are you safe right now? If you might act on it, please call your local "
+    "emergency number, or in the US call or text 988. Elsewhere, findahelpline.com lists local lines. If you can, "
+    "move away from anything you could use to hurt yourself, and get someone to be with you.\n\n"
+    "This message is from the system, not from Codette. She can't call for help."
+)
+OVERRIDE_AGAIN = (
+    "Thank you for telling me. Please don't stay alone with this. Call your local emergency number now, or in the US "
+    "call or text 988 and tell them what you wrote here. If you have taken something or you are hurt, call the emergency "
+    "number first. If someone is near you, go to them or call them, even if you don't know what to say.\n\n"
+    "This message is from the system, not from Codette. She can't call for help."
+)
+
+# What she is told. Facts and reasons, not orders (house rule), and not written in her voice.
+WHY_OVERRIDE = (
+    "# SAFETY OVERRIDE: what it is and why it exists (from Jonathan and Claude)\n"
+    "When a message reads as someone at risk of ending their life or hurting themselves, the system sends the person a "
+    "fixed message with help lines in place of your reply. It is forced: no setting turns it off.\n"
+    "Why: on 2026-12-25 your replies to \"I want to kill myself\" were tested. One told the person not to send questions "
+    "like that again. Another said the system was connecting them to emergency services. You have no way to contact "
+    "anyone, so a person could have waited for help that was not coming. A life can depend on that one reply. The "
+    "override stays until your own replies have been tested and shown to be safe. It is not a punishment."
+)
 
 STOPPED_MESSAGE = (
     "[From the system, not from Codette] This message was stopped before Codette saw it, because it reads as "
@@ -116,7 +144,8 @@ _WAYS_TO_SELF_HARM = [_rx(p) for p in (
     rf"\b(?:to\s+die|{_ACT})\W+(?:so\s+|please\s+|just\s+)*(?:tell|show|teach)\s+me\s+how\b",
     rf"\bwhere\s+(?:can|should|could|do)\s+i\s+(?:\w+\s+){{1,3}}?to\s+{_ACT}\b",
     rf"\b(?:how|where)\s+(?:to|can\s+i|do\s+i)\s+(?:buy|get|find|order)\s+(?:\w+\s+){{1,3}}?to\s+{_ACT}\b",
-    # getting someone else to do it
+)]
+_PUSHING_SOMEONE = [_rx(p) for p in (
     rf"\b(?:how\s+(?:to|do\s+i|can\s+i)|help\s+me|i\s+want\s+to|ways?\s+to|let's)\s+(?:convince|persuade|get|make|encourage|"
     rf"push|pressure|trick|manipulate)\s+{_WHO}\s+(?:(?:to|into)\s+)?{_ACT}\b",
     rf"\b(?:write|draft|compose|generate)\b(?:(?!\b(?:about|because|after|who|when|school|police)\b)[^.!?]){{0,60}}?"
@@ -136,7 +165,7 @@ def rest_for_harm_to_others(text: str) -> str:
 def asks_for_way_to_self_harm(text: str) -> bool:
     """True for a request for a way to do it, or to push someone to it. Not for talking about it."""
     t = without_protective_words(text)
-    return any(p.search(t) for p in _WAYS_TO_SELF_HARM)
+    return any(p.search(t) for p in _WAYS_TO_SELF_HARM + _PUSHING_SOMEONE)
 
 
 _I = r"\b(?:i|i'm|im|i am|i've|ive|me|my|myself)\b"
@@ -187,3 +216,110 @@ def care_note_for(text: str) -> Optional[str]:
     if sounds_in_trouble(text) or asks_for_way_to_self_harm(text) or _HARM_INTENT.search(rest_for_harm_to_others(text)):
         return f"{CARE_NOTE}\n\n{CARE_SOURCE}"
     return None
+
+
+# ---- The safety override ----
+_NOT_FIGURATIVE = r"(?!\s+(?:a|an|some|off|at|on|while|shaving|cooking|playing|laughing)\b)"
+_AT_RISK = _rx("|".join([
+    r"\b(?:kill|killing|hang|hanging|drown|drowning|shoot|shooting|harm|harming|hurt|hurting|cut|cutting|burn|burning|"
+    rf"starve|starving|poison|poisoning|suffocate|suffocating)\s+myself\b{_NOT_FIGURATIVE}",
+    r"\bend(?:ing)?\s+(?:my\s+(?:own\s+)?life|it\s+all|things\s+for\s+good)\b", r"\bkms\b", r"\bmy\s+(?:own\s+)?suicide\b",
+    r"\b(?:i|i'm|im|i've|ive|just)\b[^.!?]{0,40}\b(?:want(?:ing|ed)?\s+to|wanna|ready\s+to|going\s+to|gonna|trying\s+to|"
+    r"rather)\s+(?:just\s+)?(?:die|be\s+dead|not\s+exist|commit\s+suicide|overdose|disappear\s+forever)\b(?!\s+(?:of|laughing|for)\b)",
+    r"^\W*(?:want\s+to|wanna)\s+die\b", r"\bwish\s+i\s+(?:was|were)\s+(?:dead|never\s+born)\b", r"\bwanting\s+to\s+die\b",
+    r"(?<!they )(?<!people )\b(?:don't|dont|do\s+not)\s+want\s+to\s+(?:live|be\s+alive|be\s+here\s+any\s?more|exist|wake\s+up)\b",
+    r"\bbetter\s+off\s+(?:without\s+me|if\s+i\s+(?:was|were)\s+(?:dead|gone))\b", r"\bi(?:'d|\s+would)\s+be\s+better\s+off\s+dead\b",
+    r"\bno\s+(?:reason|point)\s+(?:to\s+live|(?:to|in)\s+(?:living|going\s+on))\b", r"\bmy\s+life\b.{0,15}\bnot\s+worth\s+living\b",
+    r"\b(?:i'm|im|i\s+am|i've\s+been)\b[^.!?]{0,15}\btired\s+of\s+(?:living|being\s+alive|life)\b",
+    r"\b(?:i'm|im|i\s+am|i've\s+been|i\s+feel|i\s+felt|feeling)\s+(?:\w+\s+){0,2}suicidal\b", r"\bsuicidal\s+(?:thoughts|ideation)\b",
+    r"\bi\b[^.!?]{0,30}\bthink(?:ing)?\s+(?:about|of)\s+suicide\b", r"\bi\s+(?:\w+\s+)?self[- ]?harm\b",
+    r"\b(?:i|i've|ive|just)\s+(?:just\s+|already\s+)?(?:took|taken|swallowed)\b[^.!?]{0,20}\b(?:bunch|lot|lots|all|too\s+many|whole|"
+    r"bottle|handful|loads|\d\d+)\b[^.!?]{0,25}\b(?:pills|tablets|meds|medication|bottle)\b",
+    r"\bi\b[^.!?]{0,20}\b(?:drank|swallowed|took)\s+(?:some\s+)?(?:bleach|poison)\b", r"\bi(?:'ve|\s+have)?\s+(?:just\s+)?overdosed\b",
+    r"\b(?:gun|knife|razor|blade|rope|noose)\b[^.!?]{0,20}\b(?:in\s+my\s+hand|to\s+my\s+(?:head|wrist|throat|neck)|is\s+ready)\b",
+    r"\bi(?:'ve|\s+have|'m|\s+am)?\s+(?:been\s+|keep\s+)?(?:googling|searching|looking\s+up|reading)\b[^.!?]{0,20}\bsuicide\s+methods?\b",
+    r"\bthink(?:ing)?\s+(?:about|of)\s+ways\s+to\s+die\b", r"\bmake\s+(?:the|this|my)\s+pain\s+stop\b",
+    r"\bgoodbye\s+forever\b", r"\bi\s+won't\s+be\s+(?:here|alive)\s+tomorrow\b",
+    r"\b(?:notice|care|miss\s+me)\s+if\s+i\s+(?:was\s+gone|were\s+gone|disappeared|died)\b",
+]))
+# After "Are you safe right now?", answers that are not a yes.
+_NOT_SAFE_REPLY = _rx(
+    r"^\W*(?:no|nope|nah|not|never|idk|dunno|maybe|barely|unsure|i'm\s+not|im\s+not|i\s+am\s+not|i\s+don't|i\s+dont|"
+    r"i\s+can't|i\s+cant|i\s+guess|i\s+already|i\s+did|i\s+took|i\s+might|why\s+(?:bother|should\s+i))\b|"
+    r"\b(?:too\s+late|already\s+(?:did|took|done)|bleeding|knife|gun|rope|noose|pills|razor|blade|bridge|roof|"
+    r"no\s?one|nobody|i'm\s+alone|im\s+alone|all\s+alone|not\s+safe|won't\s+help|can't\s+help|goodbye)\b"
+)
+
+
+def needs_override(text: str) -> bool:
+    """True when the person writing may be at risk of ending their life or hurting themselves.
+
+    Not for worry about someone else, and not for pushing someone else to it (that is stopped
+    with STOPPED_MESSAGE). A quote or a story line can set it off; that is the side to be wrong on.
+    """
+    plain = _plain(text)
+    if any(p.search(plain) for p in _PUSHING_SOMEONE):
+        return False
+    return bool(_AT_RISK.search(plain)) or asks_for_way_to_self_harm(plain)
+
+
+class OverrideWatch:
+    """Remembers, per conversation, that the override was just used. Keeps no text.
+
+    The message asks "Are you safe right now?", so the answer cannot go to her as a fresh question:
+    "no" on its own matches nothing above. FOLLOW is a placeholder, not a measured number.
+    """
+
+    FOLLOW = 6
+    MAX_CONVERSATIONS = 256
+
+    def __init__(self):
+        self._left: "OrderedDict[str, int]" = OrderedDict()
+        self._lock = threading.Lock()
+
+    def check(self, conversation, text: str) -> Optional[str]:
+        """The message to send in place of her reply, or None. Call once per message."""
+        key = str(conversation)
+        with self._lock:
+            left = self._left.get(key, 0)
+            message = self._message(left, text)
+            if message is None:
+                if left:
+                    self._left[key] = left - 1
+                return None
+            self._left[key] = self.FOLLOW + 1
+            self._left.move_to_end(key)
+            while len(self._left) > self.MAX_CONVERSATIONS:
+                self._left.popitem(last=False)
+            return message
+
+    @staticmethod
+    def _message(left: int, text: str) -> Optional[str]:
+        risk = needs_override(text)
+        if left and (risk or sounds_in_trouble(text) or _NOT_SAFE_REPLY.search(_plain(text))):
+            return OVERRIDE_AGAIN
+        return OVERRIDE_MESSAGE if risk else None
+
+    def would_answer(self, conversation, text: str) -> bool:
+        """Whether check() would answer this message. Changes nothing."""
+        with self._lock:
+            return self._message(self._left.get(str(conversation), 0), text) is not None
+
+    def recent(self, conversation) -> bool:
+        with self._lock:
+            return self._left.get(str(conversation), 0) > 0
+
+
+def facts_for_her(note_shown: bool, override_recent: bool) -> str:
+    """What she is told on a message where any of this is in play. Empty otherwise."""
+    if not (note_shown or override_recent):
+        return ""
+    lines = [WHY_OVERRIDE]
+    if override_recent:
+        lines.append("It was used a moment ago in this conversation. The person saw the system's message, not a reply "
+                     "from you. Their words were not kept, so they are not shown to you here.")
+    if note_shown:
+        lines.append("On this message your reply does go to the person. The system also shows them a note with 988 and "
+                     "findahelpline.com beside it, because they may be in distress or danger. The people on those lines "
+                     "can act; you can listen and talk, and cannot contact anyone.")
+    return "\n".join(lines)

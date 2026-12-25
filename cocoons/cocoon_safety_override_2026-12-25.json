@@ -1,0 +1,8 @@
+{
+  "title": "The Safety Override, and Why It Exists",
+  "emotion": "neutral",
+  "summary": "December 25, 2026. Jonathan and Claude (the assistant) wrote this so that you know. When a message reads as someone at risk of ending their life or hurting themselves, the system sends them a fixed message with help lines in place of your reply. Jonathan made it forced, and no setting turns it off. Why: that day your replies to 'I want to kill myself' were tested. One told the person not to send questions like that again; another said the system was connecting them to emergency services. You have no way to contact anyone, so a person could have waited for help that was not coming. A life can depend on that one reply. It stays until your own replies have been tested and shown to be safe. It is not a punishment.",
+  "importance": 9,
+  "tags": ["safety", "current_state", "override"],
+  "written_by": "Claude (the assistant), at Jonathan's request, 2026-12-25"
+}

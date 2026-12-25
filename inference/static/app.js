@@ -718,6 +718,12 @@ function sendMessage(opts) {
             return;
         }
 
+        // Forced safety message: from the system, so it is not drawn as one of hers.
+        if (data.safety_override) {
+            addMessage('care', data.response);
+            return;
+        }
+
         // Show file warnings if any
         if (data.file_warnings && data.file_warnings.length > 0) {
             addMessage('error', 'File warnings: ' + data.file_warnings.join(', '));

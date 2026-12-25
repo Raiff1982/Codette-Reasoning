@@ -141,6 +141,29 @@ except Exception:
     pass
 
 from codette_shared import strip_attached_files
+# At the top and unguarded on purpose: the safety override is forced, so the server does not
+# start without it.
+from reasoning_forge.care import OverrideWatch, facts_for_her
+
+_override_watch = OverrideWatch()
+
+
+def _conversation_key():
+    return getattr(_get_active_session(), "session_id", None)
+
+
+def _safety_override(query):
+    """The finished reply when the system must answer in place of her, or None.
+
+    Runs before the queue and before the model is needed, so it is instant and works while she
+    is still loading. The person's words are not kept or logged.
+    """
+    message = _override_watch.check(_conversation_key(), strip_attached_files(query))
+    if message is None:
+        return None
+    print("  [SAFETY] override used: the system answered in place of Codette", flush=True)
+    return {"event": "complete", "response": message, "adapter": "system", "safety_override": True,
+            "tokens": 0, "time": 0, "confidence": 0, "perspectives": {}, "web_sources": [], "web_used": False}
 
 
 def _care_note(query):
@@ -2187,6 +2210,10 @@ def _worker_thread():
                         enriched_query + "\n\n---\n" + identity_context + "\n---"
                     )
 
+                # What the safety override is and why, on the messages where it matters.
+                if request.get("care_facts"):
+                    enriched_query += "\n\n---\n" + request["care_facts"] + "\n---"
+
                 if coherence_block:
                     enriched_query = coherence_block + enriched_query
 
@@ -3805,7 +3832,10 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         elif path == "/api/care-note":
             # Asked by the page as a message is sent, because her answer can take minutes.
             data = self._read_json_body()
-            self._json_response({"care_note": _care_note(str(data.get("query") or ""))})
+            # When the override will answer, that message carries the help lines itself.
+            q = str(data.get("query") or "")
+            forced = _override_watch.would_answer(_conversation_key(), strip_attached_files(q))
+            self._json_response({"care_note": None if forced else _care_note(q), "safety_override": forced})
         elif path == "/api/session/new":
             self._handle_new_session()
         elif path == "/api/session/load":
@@ -4164,6 +4194,12 @@ class CodetteHandler(SimpleHTTPRequestHandler):
             self._json_response({"error": "Empty query"}, 400)
             return
 
+        # Forced (Jonathan, 2026-12-25). Nothing above or below can turn it off.
+        forced = _safety_override(query)
+        if forced:
+            self._json_response(forced)
+            return
+
         # The system's own note for someone who may be in trouble, shown beside her reply and
         # never inside it (2026-12-25). Also sent with errors and timeouts: it must not depend
         # on her answering. Uploaded files are not read as the person's words.
@@ -4215,6 +4251,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
             "web_research_query": web_research_query,
             "web_permission_granted": web_permission_granted,
             "full_synthesis": full_synthesis,
+            "care_facts": facts_for_her(bool(care_note), _override_watch.recent(_conversation_key())),
         })
 
         # Wait for response (with timeout)
@@ -4258,6 +4295,11 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         self.send_header("Connection", "keep-alive")
         self.end_headers()
 
+        forced = _safety_override(query)
+        if forced:
+            self._send_sse("complete", forced)
+            return
+
         care_note = _care_note(query)
         if care_note:
             self._send_sse("care_note", {"event": "care_note", "care_note": care_note})
@@ -4271,6 +4313,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
             "adapter": adapter,
             "max_adapters": 2,
             "full_synthesis": full_synthesis,
+            "care_facts": facts_for_her(bool(care_note), _override_watch.recent(_conversation_key())),
         })
 
         try:

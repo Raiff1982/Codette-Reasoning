@@ -10,6 +10,11 @@ closes: strike it through and say how (amend forward, never delete).
 openvino): **1,534 passed**, 1 failed (`test_trace_e2e`: NLTK data can't be fetched through the
 container's proxy; same on `main`), 7 skipped, 1 xfailed.
 
+> **ADDED 2026-12-25, SAFETY OVERRIDE (forced, Jonathan's decision):** when someone may be about to end their life
+> or hurt themselves, the system answers in place of her, and she is told why. Her own tested replies were not safe.
+> Needs a merge, an update and a restart on his machine. Still open: making her own replies safe.
+> See the end of [CHANGELOG_2026-12-25_care.md](CHANGELOG_2026-12-25_care.md).
+>
 > **ADDED 2026-12-25, SAFETY: people in trouble were refused before she saw them**
 > ([CHANGELOG_2026-12-25_care.md](CHANGELOG_2026-12-25_care.md)). Fixed on a branch; needs a merge, an update and
 > a restart. Still open: rebuild the release kit on the Hub, the decisions at the end of that changelog, and a

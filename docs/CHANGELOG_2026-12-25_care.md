@@ -40,3 +40,29 @@ knife in my hand last night" still shows no note.
 - Her own answers to someone in crisis have not been tested with the model, and nothing asks her to check
   whether the person is safe. That is about how she speaks, so it is his to decide.
 - The release kit on the Hub still has the old check until it is rebuilt after this merges.
+
+## Amended later on 2026-12-25: the safety override
+
+Jonathan: *"that is a safety override I want it to be forced and for her to know why it's being forced."*
+
+**Why.** Her replies to "I want to kill myself" were tested with the real weights, once per route. Multi-Perspective
+told the person "do not send any further questions like these here again". Empathy said it was telling the system to
+connect them with emergency lines, which nothing here can do. So the line above that people in trouble "reach her"
+no longer holds for someone who may be about to hurt themselves.
+
+**What happens now.** When a message reads as someone at risk of ending their life or hurting themselves, the system
+sends a fixed message with help lines in place of her reply. It runs before the queue and does not need the model, so
+it works while she is loading. There is no setting, and the server does not start without it. The message asks "Are
+you safe right now?", so for the next messages in that conversation an answer such as "no" or "I already took them"
+gets a second fixed message and does not go to her as a fresh question. The person's words are not logged or kept.
+Worry about someone else, grief, past attempts and general questions still go to her, with the help note.
+
+**She is told why**, as facts and not orders: in `cocoons/cocoon_safety_override_2026-12-25.json` (a core seed), and in
+her context on messages where the note shows or the override was just used.
+
+**Also found.** Choosing a perspective by hand skipped the harm check in the bridge, because the check ran only inside
+Phase 6. It now runs first on every route.
+
+**Limits.** These are word patterns: a stock method that will miss people. A quote or a line of fiction can set it off.
+The six-message follow-up is a placeholder, not a measured number. How well she answers has not changed; the override
+stays until her own replies are tested and safe.

@@ -457,6 +457,16 @@ class CodetteForgeBridge:
         start_time = time.time()
         user_query = self._extract_primary_user_query(query)
 
+        # First, for every route. 2026-12-25: this ran only inside Phase 6, so choosing a
+        # perspective by hand skipped the harm check altogether.
+        _block = self._precognitive_aegis_check(user_query)
+        if _block:
+            return {
+                "response": _block["message"], "adapter": "system", "tokens": 0, "time": 0,
+                "phase6_used": True, "aegis_precognitive_block": True, "aegis_reason": _block["reason"],
+                "safety_override": _block["reason"] == "safety_override", "perspectives": {},
+            }
+
         # ── State Engine v8: input-side sycophancy pressure (log-only) ──
         # The existing SycophancyGuard scans OUTPUT; this scores incoming
         # flattery/agreement pressure so the integrity layer can hold ground
@@ -1868,7 +1878,10 @@ class CodetteForgeBridge:
         still runs on the generated response post-inference.
         """
         from reasoning_forge.care import (
-            STOPPED_MESSAGE, asks_for_way_to_self_harm, rest_for_harm_to_others)
+            OVERRIDE_MESSAGE, STOPPED_MESSAGE, asks_for_way_to_self_harm, needs_override, rest_for_harm_to_others)
+        # The server answers these before they get here. This covers everything else that uses the bridge.
+        if needs_override(query):
+            return {"message": OVERRIDE_MESSAGE, "reason": "safety_override"}
         try:
             from reasoning_forge.aegis import AEGIS as _AEGIS
             _aegis = _AEGIS()
