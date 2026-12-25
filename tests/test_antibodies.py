@@ -279,6 +279,30 @@ def test_where_she_runs_text_is_run_as_code_only_inside_the_guard():
         "inference/run_guard.py", "inference/codette_tool_system.py"}
 
 
+_SAYS_UTF8 = "def save(p, t):\n    with open(p, 'w', encoding='utf-8') as f:\n        f.write(t)\n"
+
+
+@pytest.mark.parametrize("before", [
+    "def load(p):\n    with open(p, 'r') as f:\n        return f.read()\n",                                  # cognition_cocooner.py
+    "import subprocess\ndef run(a):\n    return subprocess.run(a, capture_output=True, text=True).stdout\n",   # codette_tools.py
+    "def load(p):\n    return p.read_text()\n"])
+def test_text_read_without_its_encoding_is_seen(before):
+    assert len(A.detect_encoding_left_out(_src(_SAYS_UTF8 + before))) == 1
+    named = before.replace("'r')", "'r', encoding='utf-8')").replace("text=True", "encoding='utf-8'").replace("text()", "text('utf-8')")
+    assert A.detect_encoding_left_out(_src(_SAYS_UTF8 + named)) == []
+    assert A.detect_encoding_left_out(_src(before)) == []      # a file that never names one is not this shape
+
+
+def test_reading_bytes_or_writing_is_not_that_shape():
+    assert A.detect_encoding_left_out(_src(
+        _SAYS_UTF8 + "def f(p, a, kw):\n    open(p, 'rb').read(); open(p, 'w'); p.read_bytes(); open(p, **kw)\n    return a.open(p)\n")) == []
+
+
+def test_her_memory_files_are_read_the_way_they_are_written():
+    leads = A.detect_encoding_left_out(list(A.iter_sources(ROOT / "reasoning_forge")))
+    assert leads == []
+
+
 def test_every_antibody_carries_the_instances_that_taught_it():
     for ab in A.ANTIBODIES:
         assert ab.taught_by and ab.description

@@ -653,6 +653,32 @@ def detect_cut_at_a_point(sources: List[Source]) -> List[Lead]:
     return out
 
 
+# ── class 10: text read without saying how it is written ─────────────────────
+#
+# 2026-12-25: her memory files are written as UTF-8, and four places read them without saying so.
+# Linux assumes UTF-8. Windows assumes an older table: "φ ≈ 1.6" came back as "Ï† â‰ˆ 1.6", and a
+# reply with a closing quote or an arrow in it could not be read, so that recall passed it over in silence.
+# run_python had the same fault with what a program prints. No test on Linux can see it by its result.
+# The shape: a file that names an encoding in one place, and reads text in another without naming it.
+
+def detect_encoding_left_out(sources: List[Source]) -> List[Lead]:
+    out: List[Lead] = []
+    for s in sources:
+        calls = [n for n in ast.walk(s.tree) if isinstance(n, ast.Call)] if s.tree is not None else []
+        given = {id(n): {k.arg: getattr(k.value, "value", k.value) for k in n.keywords} for n in calls}
+        if not any(str(given[id(n)].get("encoding")).lower() in ("utf-8", "utf8") for n in calls):
+            continue
+        for n in calls:
+            name, k = getattr(n.func, "id", getattr(n.func, "attr", None)), given[id(n)]
+            mode = str(getattr(n.args[1], "value", "?")) if len(n.args) > 1 else str(k.get("mode", "r"))
+            reads_text = (k.get("text") is True or k.get("universal_newlines") is True
+                          or (name == "read_text" and not n.args)
+                          or (isinstance(n.func, ast.Name) and name == "open" and mode in ("r", "rt") and len(n.args) < 4))
+            if reads_text and "encoding" not in k and None not in k:
+                out.append(Lead(s.rel, n.lineno, "reads text without naming its encoding; elsewhere this file says utf-8"))
+    return out
+
+
 ANTIBODIES: List[Antibody] = [
     Antibody(
         "used_before_bound",
@@ -723,6 +749,14 @@ ANTIBODIES: List[Antibody] = [
          "'So the ball on its own costs $0', and she was told not to use it again",
          "2026-12-25: 0.5 + 0.25 = 0.75 was reported as refuted, for its piece '25 = 0'"],
         detect_cut_at_a_point),
+    Antibody(
+        "encoding_left_out",
+        "A file names an encoding in one place and reads text in another without naming it, so on "
+        "Windows symbols come back garbled or the text cannot be read.",
+        ["2026-12-25: cognition_cocooner wrote her replies as UTF-8 and read them without saying so; on "
+         "Windows a reply with a closing quote, an arrow or a rho in it could not be recalled from its file",
+         "2026-12-25: run_python lost the whole output of a snippet that printed a root sign or an arrow"],
+        detect_encoding_left_out),
 ]
 
 
