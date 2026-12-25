@@ -13,7 +13,12 @@ container's proxy; same on `main`), 7 skipped, 1 xfailed.
 > **ADDED 2026-12-25: `reread`, her tool for opening a recalled memory past its excerpt**
 > ([CHANGELOG_2026-12-25.md](CHANGELOG_2026-12-25.md)). Needs a restart on his machine and a live try: ask
 > about something long she said before. Open: the limits (2 opens, 3,000 characters) are placeholders;
-> showing conflicting memories side by side is proposed, not built.
+> ~~showing conflicting memories side by side is proposed, not built.~~
+> **Amended the same day: built.** Memories that disagree are now shown to her together, dated, with nothing
+> picking a winner. Not run with her model yet: after the restart, ask something she has answered two ways.
+> - **His decisions** (details at the end of the changelog): whether to repair the dates of memories imported
+>   from the old files; whether the in-session tracker should stop replacing an earlier answer with the
+>   newest; what to do about Colleen's repetition rule on long replies.
 
 > **ADDED 2026-12-24: finish the Qwen4 LoRA (free route).** `Raiff1982/Codette-Qwen4-35B-A3B-Codette-LoRA`
 > holds only a card; no training has run. Jonathan chose a free route, so no paid Hugging Face GPUs.
