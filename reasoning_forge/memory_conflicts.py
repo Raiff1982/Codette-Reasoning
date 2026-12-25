@@ -88,6 +88,17 @@ def _meta(memory: Dict) -> Dict:
     return meta if isinstance(meta, dict) else {}
 
 
+def _as_said(memory: Dict) -> Dict:
+    """The memory with only what was typed. The text of an uploaded file was stored in
+    front of the question, and it is not something she was told."""
+    from inference.codette_shared import strip_attached_files
+    asked = memory.get("query") or ""
+    said = strip_attached_files(asked)
+    if said.lstrip().startswith("--- Attached File:"):
+        said = ""                       # stored before 2026-12-25 and cut before the question
+    return memory if said == asked else {**memory, "query": said}
+
+
 def _from_conversation(memory: Dict) -> bool:
     if not memory.get("query") or not memory.get("response"):
         return False
@@ -135,8 +146,8 @@ def find(recalled: Iterable[Dict], candidates: Callable[[Dict], Iterable[Dict]],
     """The disagreements between recalled memories and any others the store has.
 
     `candidates(memory)` gives the stored memories worth comparing it with."""
-    recalled = list(recalled)
-    asked = set(topic_words(question)) - _PARTICLES
+    recalled = [_as_said(m) for m in recalled]
+    asked = set(topic_words(_as_said({"query": question})["query"])) - _PARTICLES
     groups: List[Group] = []
     taken: Set[str] = set()
     for memory in recalled if asked else ():
@@ -144,7 +155,7 @@ def find(recalled: Iterable[Dict], candidates: Callable[[Dict], Iterable[Dict]],
             break
         if key(memory) in taken or not _from_conversation(memory):
             continue
-        others = {key(c): c for c in [*recalled, *candidates(memory)]}
+        others = {key(c): c for c in [*recalled, *map(_as_said, candidates(memory))]}
         found = []
         for other in others.values():
             if (key(other) in taken or not _from_conversation(other)

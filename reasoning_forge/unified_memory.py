@@ -351,7 +351,9 @@ class UnifiedMemory:
         # Was: f"cocoon_{int(time.time())}_{md5(query)[:6]}" (2026-12-16). With the
         # INSERT OR REPLACE below, the same question twice in one second REPLACED
         # the first exchange. A random id (cocoon_files.new_cocoon_id) keeps both.
+        from inference.codette_shared import name_attached_files
         from reasoning_forge.cocoon_files import new_cocoon_id
+        query = name_attached_files(query)      # or the cut below keeps the file and loses the question
         timestamp = time.time() if timestamp is None else float(timestamp)
         cocoon_id = new_cocoon_id(timestamp)
         metadata = dict(metadata or {})

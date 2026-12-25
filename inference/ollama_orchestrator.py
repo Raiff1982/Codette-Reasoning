@@ -120,6 +120,7 @@ from codette_shared import (          # noqa: E402  (after bootstrap_environment
     _PERMANENT_LOCKS,
     _DIRECTNESS,
     ADAPTER_PROMPTS,
+    extract_primary_user_query,
 )
 
 GEN_OPTIONS = {
@@ -483,7 +484,9 @@ class OllamaOrchestrator:
             print(f"  [OLLAMA] Generating with perspective: {adapter_name}")
 
         # CONSTRAINT PRIORITY SYSTEM
-        constraints = extract_constraints(query)
+        # From the user's message, as on the other two backends (2026-12-25). `query` is
+        # the whole prompt, so "5 words" in a recalled memory used to limit this reply.
+        constraints = extract_constraints(extract_primary_user_query(query))
         constraint_override = build_constraint_override(constraints)
         if constraint_override:
             system_prompt = constraint_override + system_prompt

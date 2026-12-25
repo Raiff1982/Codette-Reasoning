@@ -24,6 +24,7 @@ _root = str(Path(__file__).parent.parent)
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
+from inference.codette_shared import name_attached_files, strip_attached_files
 from reasoning_forge.statement_difference import difference
 
 # Import Cocoon subsystems (graceful fallback if not available)
@@ -130,8 +131,10 @@ DB_PATH = Path(__file__).parent.parent / "data" / "codette_sessions.db"
 
 
 def words_said(role: str, content: Any) -> str:
-    """What was said, on one line."""
-    return " ".join(str(content or "").split())
+    """What was said, on one line. The server puts an uploaded file's text in front of the
+    user's message, and none of it is something the user said (2026-12-25)."""
+    text = str(content or "")
+    return " ".join((name_attached_files(text) if role == "user" else text).split())
 
 _EPHEMERAL_CONSTRAINT_PATTERNS = [
     re.compile(r'(?:under|fewer than|less than|max(?:imum)?|at most|no more than)\s+\d+\s+words', re.I),
@@ -388,7 +391,10 @@ class CodetteSession:
         if not self.constraint_tracker:
             return None
 
-        constraints = self.constraint_tracker.process_turn(query, is_first_turn=is_first_turn)
+        # A rule written in an uploaded file is not a rule the user set (2026-12-25): one
+        # "Remember the phrase ..." in a document used to be asked of every later reply.
+        constraints = self.constraint_tracker.process_turn(
+            strip_attached_files(query), is_first_turn=is_first_turn)
 
         if constraints and constraints.constraints:
             # Record constraint detection as a decision landmark — deduplicated so
@@ -453,7 +459,7 @@ class CodetteSession:
         """Return prior Q→A anchors relevant to this query for system-prompt injection."""
         if not self.factual_coherence_tracker:
             return ""
-        return self.factual_coherence_tracker.get_coherence_block(query)
+        return self.factual_coherence_tracker.get_coherence_block(strip_attached_files(query))
 
     def record_coherence_turn(self, query: str, response: str) -> None:
         """Store the Q→A anchor for this turn after the response is finalized."""
@@ -463,7 +469,7 @@ class CodetteSession:
         # A greeting or a one-liner is not worth a line of its own in the prompt. It is
         # still kept (2026-12-25): "The ball costs $0.05." can contradict a long answer.
         self.factual_coherence_tracker.record(
-            query, response, turn, anchor=len(response) > 60)
+            strip_attached_files(query), response, turn, anchor=len(response) > 60)
 
     def check_constraint_compliance(self, response: str) -> Dict[str, Any]:
         """Check if response meets detected constraints.

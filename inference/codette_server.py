@@ -140,6 +140,7 @@ try:
 except Exception:
     pass
 
+from codette_shared import strip_attached_files
 from codette_session import (
     CodetteSession, SessionStore, ADAPTER_COLORS, AGENT_NAMES, is_ephemeral_response_constraint_text,
     is_self_description_text
@@ -1843,20 +1844,23 @@ def _worker_thread():
                     value_analysis_cocoons = []
                     decision_landmark_cocoons = []
                     web_research_cocoons = []
+                    # With a file in front of the message, recall searched for the file's
+                    # first words and not for what was asked (2026-12-25).
+                    asked = strip_attached_files(query) or query
                     if _is_benchmark_query:
                         recall_source = "skipped_benchmark"
                     elif _unified_memory:
-                        relevant_cocoons = _unified_memory.recall_relevant(query, max_results=memory_budget)
-                        value_analysis_cocoons = _unified_memory.recall_value_analyses(query, max_results=max(1, min(2, memory_budget)))
+                        relevant_cocoons = _unified_memory.recall_relevant(asked, max_results=memory_budget)
+                        value_analysis_cocoons = _unified_memory.recall_value_analyses(asked, max_results=max(1, min(2, memory_budget)))
                         decision_landmark_cocoons = _unified_memory.recall_by_domain("decision_landmark", limit=max(1, min(2, memory_budget)))
                         if allow_web_search:
                             web_research_cocoons = _unified_memory.recall_web_research(
-                                request.get("web_research_query") or query, max_results=2)
+                                request.get("web_research_query") or asked, max_results=2)
                         recall_source = "unified_memory"
                     else:
                         from reasoning_forge.cognition_cocooner import CognitionCocooner
                         cocooner = CognitionCocooner(storage_path="cocoons")
-                        relevant_cocoons = cocooner.recall_relevant(query, max_results=memory_budget)
+                        relevant_cocoons = cocooner.recall_relevant(asked, max_results=memory_budget)
                         recall_source = "cocooner"
 
                     # ── Provenance check on the recall set (SHADOW) ──────────

@@ -267,8 +267,9 @@ class ConstraintEnforcer:
             for rule in constraints.format_rules:
                 lines.append(f"- Format: {rule}")
 
-        lines.append("")
-        return "\n".join(lines)
+        # The blank line is what ends the block. Without it, a message that opens with
+        # "- " bullets was taken for more of it and stripped (_extract_primary_user_query).
+        return "\n".join([*lines, "", ""])
 
 
 class ConstraintTracker:
