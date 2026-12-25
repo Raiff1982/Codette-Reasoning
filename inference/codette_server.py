@@ -630,7 +630,9 @@ def _get_orchestrator():
                             constellation_stars=_stars,
                         )
 
-                        if _kernel:
+                        # An empty kernel is falsy (__len__) but present: a fresh copy
+                        # skipped its seeds and was recorded as having no kernel.
+                        if _kernel is not None:
                             try:
                                 from memory_systems.seed_loader import warm_start
                                 n = warm_start(_kernel)
@@ -669,7 +671,7 @@ def _get_orchestrator():
 
                     # Add memory count from forge kernel
                     mem_count = 0
-                    if hasattr(_forge_bridge, 'forge') and hasattr(_forge_bridge.forge, 'memory_kernel') and _forge_bridge.forge.memory_kernel:
+                    if hasattr(_forge_bridge, 'forge') and hasattr(_forge_bridge.forge, 'memory_kernel') and _forge_bridge.forge.memory_kernel is not None:
                         mem_count = len(_forge_bridge.forge.memory_kernel.memories)
                     with _orchestrator_status_lock:
                         _orchestrator_status.update({"phase6": "enabled", "phase7": "enabled", "memory_count": mem_count})
@@ -823,7 +825,7 @@ def _run_health_check():
             return entry
 
         # Memory kernel
-        if hasattr(forge, 'memory_kernel') and forge.memory_kernel:
+        if hasattr(forge, 'memory_kernel') and forge.memory_kernel is not None:
             mem_count = len(forge.memory_kernel.memories)
             p6["components"]["memory_kernel"] = _reach_report(
                 forge.memory_kernel, {"memories": mem_count})
@@ -3076,7 +3078,7 @@ def _worker_thread():
                         response_data["ethical_checks"] = ethical_checks
 
                 # Add updated memory count from cocoon
-                if _forge_bridge and hasattr(_forge_bridge, 'forge') and hasattr(_forge_bridge.forge, 'memory_kernel') and _forge_bridge.forge.memory_kernel:
+                if _forge_bridge and hasattr(_forge_bridge, 'forge') and hasattr(_forge_bridge.forge, 'memory_kernel') and _forge_bridge.forge.memory_kernel is not None:
                     response_data["memory_count"] = len(_forge_bridge.forge.memory_kernel.memories)
 
                 # Add perspectives if available
@@ -3317,7 +3319,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
         # API routes
         if path == "/api/status":
             # Dynamically update memory count from forge kernel
-            if _forge_bridge and hasattr(_forge_bridge, 'forge') and hasattr(_forge_bridge.forge, 'memory_kernel') and _forge_bridge.forge.memory_kernel:
+            if _forge_bridge and hasattr(_forge_bridge, 'forge') and hasattr(_forge_bridge.forge, 'memory_kernel') and _forge_bridge.forge.memory_kernel is not None:
                 with _orchestrator_status_lock:
                     _orchestrator_status["memory_count"] = len(_forge_bridge.forge.memory_kernel.memories)
             self._json_response(_orchestrator_status)

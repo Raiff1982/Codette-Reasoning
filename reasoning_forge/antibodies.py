@@ -449,6 +449,67 @@ def detect_lifetime_over_window(sources: List[Source]) -> List[Lead]:
     return out
 
 
+# ── class 8: "empty" read as "not there" ──────────────────────────────────────
+# (Numbered 8: class 7 is on another branch, open the same day.)
+#
+# 2026-12-25: LivingMemoryKernelV2 defines __len__, so `if self.memory_kernel:` is
+# False while it holds nothing. A fresh copy never stored its first memory, so it
+# stayed empty. The shape: a truth test on a name bound to an instance of a
+# repository class that has __len__ and no __bool__.
+
+def _tail(node) -> str:
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "getattr"
+            and len(node.args) >= 2 and isinstance(node.args[1], ast.Constant)):
+        return str(node.args[1].value)
+    return ""
+
+
+def detect_empty_read_as_absent(sources: List[Source]) -> List[Lead]:
+    trees = [s for s in sources if s.tree is not None]
+    sized = set()
+    for s in trees:
+        for c in ast.walk(s.tree):
+            if isinstance(c, ast.ClassDef):
+                defs = {f.name for f in c.body if isinstance(f, ast.FunctionDef)}
+                if "__len__" in defs and "__bool__" not in defs:
+                    sized.add(c.name)
+    assigns = [(_tail(t), n.value) for s in trees for n in ast.walk(s.tree)
+               if isinstance(n, ast.Assign) for t in n.targets if _tail(t)]
+    names = set()
+    for target, value in assigns:
+        if isinstance(value, ast.Call) and _tail(value) == "":
+            f = value.func
+            # RepoClass(...) or RepoClass.from_something(...)
+            if _tail(f) in sized or (isinstance(f, ast.Attribute) and _tail(f.value) in sized):
+                names.add(target)
+    for _ in range(2):          # self.memory_kernel = living_memory; k = getattr(f, 'memory_kernel')
+        names |= {t for t, v in assigns if _tail(v) in names}
+
+    def operands(test):
+        if isinstance(test, ast.BoolOp):
+            for v in test.values:
+                yield from operands(v)
+        elif isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+            yield from operands(test.operand)
+        else:
+            yield test
+
+    out = []
+    for s in trees:
+        for n in ast.walk(s.tree):
+            if isinstance(n, (ast.If, ast.IfExp, ast.While)):
+                for o in operands(n.test):
+                    if _tail(o) in names:
+                        out.append(Lead(s.rel, o.lineno,
+                                        f"'{_tail(o)}' may hold an object with __len__; when it is "
+                                        "empty this reads as absent. Use `is not None` if absence is meant"))
+    return out
+
+
 # ── class 6: a call to a method the class does not have ──────────────────────
 #
 # 2026-11-18: codette_server built `sm = SubstrateMonitor()` and called
@@ -584,6 +645,14 @@ ANTIBODIES: List[Antibody] = [
         ["2026-11-17: SubstrateMonitor violation_rate read 0.25, 0.50, 1.00 after "
          "20, 40, 100 turns at one violation every two turns"],
         detect_lifetime_over_window),
+    Antibody(
+        "empty_read_as_absent",
+        "A truth test asks whether a component exists, but the component has "
+        "__len__, so an empty one reads as missing.",
+        ["2026-12-25: a fresh copy's empty memory kernel was falsy, so its first "
+         "memory was never stored and its seeds were reported as not attempted; "
+         "found while preparing the release kit"],
+        detect_empty_read_as_absent),
     Antibody(
         "missing_method",
         "A method is called on an instance of a repository class that defines no "
