@@ -24,6 +24,8 @@ _root = str(Path(__file__).parent.parent)
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
+from reasoning_forge.statement_difference import difference
+
 # Import Cocoon subsystems (graceful fallback if not available)
 try:
     from reasoning_forge.quantum_spiderweb import QuantumSpiderweb, NodeState
@@ -125,6 +127,11 @@ ADAPTER_COLORS = {
 }
 
 DB_PATH = Path(__file__).parent.parent / "data" / "codette_sessions.db"
+
+
+def words_said(role: str, content: Any) -> str:
+    """What was said, on one line."""
+    return " ".join(str(content or "").split())
 
 _EPHEMERAL_CONSTRAINT_PATTERNS = [
     re.compile(r'(?:under|fewer than|less than|max(?:imum)?|at most|no more than)\s+\d+\s+words', re.I),
@@ -453,7 +460,10 @@ class CodetteSession:
         if not self.factual_coherence_tracker:
             return
         turn = len(self.messages)
-        self.factual_coherence_tracker.record(query, response, turn)
+        # A greeting or a one-liner is not worth a line of its own in the prompt. It is
+        # still kept (2026-12-25): "The ball costs $0.05." can contradict a long answer.
+        self.factual_coherence_tracker.record(
+            query, response, turn, anchor=len(response) > 60)
 
     def check_constraint_compliance(self, response: str) -> Dict[str, Any]:
         """Check if response meets detected constraints.
@@ -487,7 +497,7 @@ class CodetteSession:
 
     def _capture_decision_landmark(self, role: str, content: str) -> None:
         """Promote explicit decisions/constraints into durable session landmarks."""
-        text = str(content or "").strip().replace("\n", " ")
+        text = words_said(role, content)
         if not text:
             return
 
@@ -553,15 +563,17 @@ class CodetteSession:
 
         for msg in recent:
             role = msg.get("role")
-            text = str(msg.get("content", "")).strip().replace("\n", " ")
+            text = words_said(role, msg.get("content"))
             if not text:
                 continue
             if is_ephemeral_response_constraint_text(text):
                 continue
             snippet = text[:140] + ("..." if len(text) > 140 else "")
-            if role == "user" and len(user_intents) < 3:
+            # Only the last of each is used below. Both lists used to stop at three, so
+            # from the fourth exchange on "latest" named the one before it.
+            if role == "user":
                 user_intents.append(snippet)
-            elif role == "assistant" and len(assistant_commitments) < 3:
+            elif role == "assistant":
                 assistant_commitments.append(snippet)
 
             lowered = text.lower()
@@ -619,6 +631,10 @@ class CodetteSession:
         not a cost to be traded against knowing *what* was said, so timestamps
         are exempt — and bounded anyway, since max_turns caps the line count and
         each stamp is a fixed width.
+
+        2026-12-25: the budget is spent on the newest exchange first. It used to be
+        filled from the oldest, so in ordinary conversation the reply that "try again"
+        or "why?" refers to was often the one left out, and nothing said so.
         """
         if not self.messages:
             return ""
@@ -644,10 +660,31 @@ class CodetteSession:
         # into a runaway echo ("keep continuity" then parrots it forever). Skip a
         # snippet whose normalized token set overlaps an already-included one by
         # >60% (Jaccard), so a repeated phrase appears at most once.
+        #
+        # 2026-12-25: a changed answer is not a repeat. The three-letter floor drops
+        # "3", "5", "no" and the C of "C minor", so "Rex is 5 years old" was hidden for
+        # resembling "Rex is 3 years old". And only like is compared with like: a reply
+        # used to be hidden for resembling its own question.
         def _norm_tokens(text: str) -> set:
             return {w for w in ''.join(
                 c if c.isalnum() or c.isspace() else ' ' for c in text.lower()
             ).split() if len(w) > 2}
+
+        def _fine_print(text: str) -> set:
+            """The small words a changed answer changes: numbers, negations, single letters."""
+            words = re.findall(r"\d+(?:[.,:/]\d+)*|[a-z]+(?:'[a-z]+)?", text.lower().replace("\u2019", "'"))
+            return {w for w in words if w[0].isdigit() or w.endswith("n't")
+                    or w in ("no", "not", "never", "without") or (len(w) == 1 and w not in "ai")}
+
+        def _repeats(text: str, exchange: dict, shown: list) -> bool:
+            toks = _norm_tokens(text)
+            for other, other_exchange in shown:
+                prev = _norm_tokens(other)
+                if (len(toks & prev) / (len(toks | prev) or 1) > 0.6
+                        and _fine_print(text) == _fine_print(other)
+                        and difference(exchange, other_exchange) is None):
+                    return True
+            return False
 
         def _stamp(msg: dict, turns_ago: int) -> str:
             """Where this line sits in time. Never guessed."""
@@ -660,49 +697,48 @@ class CodetteSession:
                 return f"T-{turns_ago} ??:??"
             return f"T-{turns_ago} {clock}"
 
-        ordered = list(reversed(turns))
-        newest_index = len(ordered) - 1
-
-        snippets = []
-        seen_token_sets: list = []
-        used = 0
-        omitted = 0
-        for turn_pos, turn in enumerate(ordered):
-            turns_ago = newest_index - turn_pos
-            for msg in turn:
-                role = msg.get("role", "unknown").upper()
-                content = str(msg.get("content", "")).strip().replace("\n", " ")
+        snippets: List[str] = []           # newest first until the end
+        shown: Dict[str, list] = {"user": [], "assistant": []}
+        used = repeated = limits = older = 0
+        for turns_ago, turn in enumerate(turns):
+            if older:
+                older += len(turn)
+                continue
+            exchange = {side: " ".join(words_said(role, m.get("content")) for m in turn if m["role"] == role)
+                        for side, role in (("query", "user"), ("response", "assistant"))}
+            lines = []
+            for msg in reversed(turn):
+                role = msg["role"]
+                content = words_said(role, msg.get("content"))
                 if not content:
                     continue
                 if is_ephemeral_response_constraint_text(content):
+                    limits += 1
                     continue
-                toks = _norm_tokens(content)
-                if toks:
-                    dup = False
-                    for prev in seen_token_sets:
-                        inter = len(toks & prev)
-                        union = len(toks | prev) or 1
-                        if inter / union > 0.6:
-                            dup = True
-                            break
-                    if dup:
-                        omitted += 1      # a hole she can see is a hole she can cross
-                        continue
-                    seen_token_sets.append(toks)
-                if len(content) > 180:
-                    content = content[:177] + "..."
-                # Budget the content, not the clock.
-                body = f"- {role}: {content}"
-                if used + len(body) > max_chars:
-                    break
-                snippets.append(f"- [{_stamp(msg, turns_ago)}] {role}: {content}")
-                used += len(body)
-            if used >= max_chars:
-                break
+                # A repeated question stays when its answer does. Without it the answer
+                # reads as the reply to whatever was asked before.
+                if _repeats(content, exchange, shown[role]) and not (role == "user" and lines):
+                    repeated += 1      # a hole she can see is a hole she can cross
+                    continue
+                lines.append((msg, role, content))
+            bodies = [f"{role.upper()}: {text if len(text) <= 180 else text[:177] + '...'}"
+                      for _, role, text in lines]
+            # Budget the content, not the clock. The newest exchange is always shown.
+            cost = sum(len(body) + 2 for body in bodies)
+            if snippets and used + cost > max_chars:
+                older = len(turn)
+                continue
+            used += cost
+            for (msg, role, content), body in zip(lines, bodies):
+                shown[role].append((content, exchange))
+                snippets.append(f"- [{_stamp(msg, turns_ago)}] {body}")
+        snippets.reverse()
 
-        if omitted:
+        left_out = [f"{n} {what}" for n, what in (
+            (repeated, "near-duplicate"), (limits, "with a length or format limit"), (older, "older")) if n]
+        if left_out:
             snippets.append(
-                f"- [{omitted} near-duplicate turn(s) omitted from this view — "
+                f"- [messages omitted from this view: {', '.join(left_out)} — "
                 "the conversation is continuous, this summary is not]"
             )
 
@@ -742,7 +778,7 @@ class CodetteSession:
         for msg in reversed(self.messages):
             if msg.get("role") not in {"user", "assistant"}:
                 continue
-            text = str(msg.get("content", "")).strip().replace("\n", " ")
+            text = words_said(msg["role"], msg.get("content"))
             if not text:
                 continue
             if is_ephemeral_response_constraint_text(text):

@@ -1651,7 +1651,8 @@ def _worker_thread():
                     try:
                         coherence_block = session.get_coherence_block(query)
                         if coherence_block:
-                            print(f"  [WORKER] Coherence anchors injected: {coherence_block.count(chr(10))} lines", flush=True)
+                            print(f"  [WORKER] Coherence anchors injected: {coherence_block.count(chr(10) + '- ')} lines"
+                                  + (", with answers that differ" if " differ: " in coherence_block else ""), flush=True)
                     except Exception as e:
                         print(f"  [WORKER] Coherence block failed (non-critical): {e}", flush=True)
 
@@ -2371,14 +2372,15 @@ def _worker_thread():
                             })
 
                         # Record Q→A anchor for cross-turn coherence.
-                        # Gate on response length — greetings and one-liners
-                        # ("Hello!", "Sure, go ahead") are not useful anchors.
+                        # Greetings and one-liners ("Hello!", "Sure, go ahead") are
+                        # not useful anchors; record_coherence_turn keeps them only
+                        # to compare with (2026-12-25).
                         # Benchmark queries are never recorded: each exam
                         # question is independent and anchoring them
                         # cross-contaminates later questions.
                         try:
                             _resp_text = result.get("response", "")
-                            if len(_resp_text) > 60 and not _is_benchmark_query:
+                            if _resp_text and not _is_benchmark_query:
                                 session.record_coherence_turn(query, _resp_text)
                         except Exception:
                             pass
