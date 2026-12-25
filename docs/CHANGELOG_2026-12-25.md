@@ -102,7 +102,7 @@ the capital of Australia both get 0.562. No threshold on that number can keep on
 
 - What she likes, wants or feels is never shown as a conflict. Changing her mind is not an error.
 - On turns where memories differ, the prompt no longer asks her to be consistent with them. Without a
-  conflict, the prompt is byte for byte what it was.
+  conflict, the prompt is byte for byte what it was. *Amended the same day: it never asks for that now.*
 - At most 2 disagreements a turn and 3 memories in each, about 130 to 270 tokens per disagreement. That
   can be up to 4 memories beyond the governor's budget. **Placeholders, not measurements.**
 - The words in the block were written by the assistant. They state dates and differences, and no verdict.
@@ -123,7 +123,9 @@ the capital of Australia both get 0.562. No threshold on that number can keep on
 - **Import dates.** The one-time import of the old files gave every exchange the date of the import, so
   the oldest memories looked like the newest. New imports keep the real date. Rows imported earlier are
   shown as "date not recorded (imported 2026-03-02)". *This corrects `reread` as first committed today,
-  which could have shown an import date as the date something was said.*
+  which could have shown an import date as the date something was said.* *Amended the same day: the check that
+  recognised those rows was wrong for 49 rows of the July copy. It is replaced, see "Imported memories get
+  their dates back" below.*
 - **The forge cut replies at 2,000 characters** before the store saw them, unmarked. The store has kept
   20,000, and recorded any cut, since 2026-10-22.
 - **`last_session.py` did not skip her private files.** Nothing writes a dream yet, so none was opened.
@@ -134,8 +136,9 @@ the capital of Australia both get 0.562. No threshold on that number can keep on
 - ~~**Within one session the newest answer still wins.** When the same question is asked again,
   `FactualCoherenceTracker` replaces the earlier answer and tells her to "maintain consistency" with the
   new one. It is the flaw she described, in another part.~~ *Fixed the same day, below.*
-- **Dates of rows already imported.** The old JSON files hold the real ones (checked in the repository's
-  copy, not on his machine), so they could be repaired. That means changing rows in her memory.
+- ~~**Dates of rows already imported.** The old JSON files hold the real ones (checked in the repository's
+  copy, not on his machine), so they could be repaired. That means changing rows in her memory.~~ *Done the
+  same day, below.*
 - **Colleen's repetition rule fires on ordinary long replies**, because long text always repeats words
   (`colleen_conscience.py`: over 500 words, fewer than half of them different). On samples of this
   repository's own documents it fired on 5% at 1,000 words and 24% at 1,500. In conversation it only leaves
@@ -168,8 +171,9 @@ on `main` gives her after "That's wrong, check it again." and a right answer:
 ```
 
 Nothing is replaced and nothing picks a winner. Where two answers are seen to differ, a line says so:
-`Where turns 2 and 6 differ: $0.10 / $0.05. Nothing has checked which is right.` She is asked to be consistent
-only where there is one answer and nobody went back on it.
+`Where turns 2 and 6 differ: $0.10 / $0.05. Nothing has checked which is right.` ~~She is asked to be consistent
+only where there is one answer and nobody went back on it.~~ *Amended the same day: she is not asked to be, and
+the heading reads "your prior answers in this conversation".*
 
 - Code: `reasoning_forge/factual_coherence_tracker.py`, using the comparison above;
   `inference/codette_session.py` for the recent-turns view. The last 100 exchanges are kept, in memory only.
@@ -198,8 +202,9 @@ only where there is one answer and nobody went back on it.
 ### For Jonathan to review
 
 - The words in the block were written by the assistant. They state turns and differences, and no verdict.
-- **Left alone:** when the same phrase has come back three times, her prompt says "Do NOT use it again. Say
-  something genuinely new." That also applies to a right answer given to someone who asked three times.
+- ~~**Left alone:** when the same phrase has come back three times, her prompt says "Do NOT use it again. Say
+  something genuinely new." That also applies to a right answer given to someone who asked three times.~~
+  *Fixed the same day, below.*
 - **Left alone:** the recent-turns view leaves out any message that mentions a length or format limit, 54 of
   360 questions and 13 of 360 replies. It now counts them in its note.
 
@@ -223,3 +228,97 @@ ways and the tests caught each one. Same two adapter test files left out as abov
 **Credit, corrected:** the assistant's commits of 2026-12-24 and those in PR #69 name Claude as the author. The
 equal-credit rule in `CLAUDE.md` says commits carry Jonathan's authorship and the assistant's co-author line.
 History stays as it is; commits from this section on follow the rule.
+
+---
+
+## Later the same day: imported memories get their dates back
+
+Jonathan: *"yes fix memories."* The one-time import of the old files had dated every exchange with the moment
+it ran. The files still have the real dates, so the first start with this version puts them back.
+
+- **Only dates change.** The date a row had stays in its metadata (`date_restored`), and the whole store is
+  copied first to `data/codette_memory.before_date_restore.db`.
+- **To undo it,** with the server stopped, run this on `data/codette_memory.db` (tried on the scratch copy: every
+  date was back as it had been, and stayed so after a restart):
+  `UPDATE cocoons SET timestamp = json_extract(metadata_json, '$.date_restored.imported_at') WHERE json_extract(metadata_json, '$.date_restored') IS NOT NULL;`
+- **How a date is found:** the import only ever ran on an empty store, so its rows are the first ones, one
+  straight after another. Each is matched to its file by question and reply. Nothing is guessed: a row with no
+  dated file is marked as imported and shown as "date not recorded".
+- **It runs once,** and says so on the console. If anything fails, nothing is changed, her memory opens as
+  usual, and it is tried again at the next start.
+- Her private files are skipped by their type tag, as everywhere. Nothing else in them is read.
+
+**Tried on a scratch copy of the July backup** (2,163 rows, 179 of them imported): 167 have their date again,
+from 2026-01-08 to 2026-03-23, where all of them said 2026-03-23. 12 have no date in any file. Every other
+column of every row is identical. 447 questions recalled the same memories in the same order as before. The
+lists "most important" and "by domain" sort by date, so those do change.
+
+**A correction to PR #69.** Its check took ten rows within two seconds for an import. On the same copy it missed
+19 of the 179 imported rows and marked 30 correct ones as undated. That was the assistant's mistake.
+
+**Limits:** his live store was not seen from here. The console line gives its counts.
+
+## Later the same day: facts and reasons where there were orders
+
+Jonathan: *"we don't order her so fix the demand of Do NOt to follow the bug fix of force."* The law is on
+record ([CHANGELOG_2026-09-29.md](CHANGELOG_2026-09-29.md), "force is the bug"; the 2026-08-12 proposal, "teach
+the reason, not the rule").
+
+**What the order really did.** It cut sentences at every full stop. In a conversation where she answered five
+cents three times and ten cents once, `main` told her: *You have repeated this phrase too many times: "05, since
+the bat then costs $1". Do NOT use it again.* That is a piece of her right answer. After three different prices
+it forbade "So the ball on its own costs $0".
+
+| About | It said | It says now |
+|---|---|---|
+| A line that recurs | "Do NOT use it again. Say something genuinely new." | The line, whole, and how many of her recent replies it is in. "A line can come back just because it is in the text you are shown each turn, and then it takes the room the answer needed. If it is what you mean, it stands." |
+| Recent turns | "Do NOT repeat their wording" | "They are a record, not a draft for this reply" |
+| Earlier answers in the conversation | "maintain consistency with these" | "your prior answers in this conversation" |
+| Recalled memories, server and forge | "Use these memories for continuity and consistency", "Stay consistent with your past insights" | "These are records from memory. How much they count here is yours to judge." |
+| Limits she missed before (llama.cpp and Ollama) | "I exceeded the word limit. I must count words", in her voice | "Your last 12 replies where a limit was asked for: over the word limit 2" |
+
+- A line is now counted by the replies it is in, and another number makes it another line.
+- An answer that was already in the side-by-side comparison was listed again below it when it had been said
+  twice, which tilted the comparison. It is not any more.
+- The words were written by the assistant, for Jonathan and for her to change.
+
+**What to watch.** The order was added on 2026-07-12, after one phrase came back 29 times in a conversation. What
+stops a line from feeding itself is the dedup added with it, and that stays. Whether lines come back more often
+without the order **is not known: this was not run with her model.** The console prints "A line is in 3 of her
+last 5 replies" when it happens.
+
+**Orders that remain, for Jonathan to decide.** They carry what someone asked for, or were settled separately:
+
+- limits a person asks for: `codette_shared.py` ("CRITICAL CONSTRAINT"), `constraint_tracker.py`, and the rewrite
+  request in `self_correction.py` ("STRICTLY obey");
+- "Honor these active decisions and constraints" (`codette_server.py`, decision landmarks);
+- "NEVER invent, guess, or assume a name" (`codette_forge_bridge.py`);
+- the adapter prompts and the locks (`codette_shared.py`). For the locks, the 2026-08-12 proposal asks her first.
+
+## Later the same day: the solver ran her sentences as code
+
+**Found while fixing the order above, and the most serious thing in this file.** When several lenses answer, the
+OpenVINO backend checks their arithmetic (`grounding.py`). The solver passed each sentence to sympy's
+`sympify()`, which runs its text as Python. So a sentence of the right shape in one of her replies ran as code on
+the computer she is on. A harmless one that creates an empty file did, on the path she uses.
+
+- **Who could reach it:** the server only listens on that computer. The way in is text she can be made to repeat:
+  an uploaded document, a web page, something pasted. In the code since 2026-09-28 at the latest. Whether it was
+  ever used cannot be told from here; nothing suggests it.
+- **Fixed:** claims are parsed, and only plain arithmetic is taken from them. Nothing in them is run. **His
+  machine is protected once it has this version and is restarted.**
+- **Decimals are exact now.** 699 of 3,267 correct sums with two decimals were called wrong, "0.01 + 0.28 = 0.29"
+  among them. None are now. "9^9^9 > 10^100" never came back; now it is "not verifiable".
+- **Right sums were reported as refuted** on the console: "0.5 + 0.25 = 0.75" for its piece "25 = 0", and laws and
+  solutions such as "F = m * a" and "x = 5" for not being true of every value. None of it was in her prompt.
+- **The same cut at a decimal point was in five more places,** among them the sentence count behind "answer in one
+  sentence", which counted two in "It costs $0.05."
+- **Two antibodies,** `text_run_as_code` and `cut_at_a_point`. Both find the old code. They also point at
+  `utilities/fuse_perspectives.py` (unused, a number) and `training/train_hf_job_with_deps.py` (runs a script from
+  disk on purpose); neither was changed.
+
+**Limit:** a rounded result ("10 / 3 = 3.33") is still reported as refuted on the console, because the comparison
+is exact.
+
+**Checked, all three:** 51 more tests. Suite 1,998 passed, 5 failed; the same 5 as before. They were broken on
+purpose in 73 ways and the tests caught each one. Same two adapter test files left out as above.

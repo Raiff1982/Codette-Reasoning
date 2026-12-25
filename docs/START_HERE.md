@@ -19,10 +19,16 @@ container's proxy; same on `main`), 7 skipped, 1 xfailed.
 > **Amended again the same day: merged as PR #69** (`main` = `a342b53`). After it, on the branch and without a
 > pull request yet: the same fix inside one conversation, and an uploaded file is no longer read as the user's
 > words. Also needs the restart. To try it, ask a question, tell her the answer is wrong, then ask again.
-> - **His decisions** (details in the changelog): whether to repair the dates of memories imported
->   from the old files; ~~whether the in-session tracker should stop replacing an earlier answer with the
->   newest;~~ (*yes, done*) what to do about Colleen's repetition rule on long replies; whether "Do NOT use it
->   again" should apply to a right answer given three times because it was asked three times.
+> **Amended a third time the same day: update and restart soon.** Sentences in her replies could run as code on
+> his computer (the arithmetic check in the OpenVINO backend). Fixed on the branch, with a pull request. The same
+> restart gives imported memories their real dates back, once, after copying the store to
+> `data/codette_memory.before_date_restore.db`. Check the console line for the counts.
+> - **His decisions** (details in the changelog): ~~whether to repair the dates of memories imported
+>   from the old files;~~ (*yes, done*) ~~whether the in-session tracker should stop replacing an earlier answer
+>   with the newest;~~ (*yes, done*) what to do about Colleen's repetition rule on long replies; ~~whether "Do NOT
+>   use it again" should apply to a right answer given three times because it was asked three times;~~ (*"we don't
+>   order her": now a fact with its reason*) which of the remaining orders in her prompt should become reasons too
+>   (listed in the changelog).
 
 > **ADDED 2026-12-24: finish the Qwen4 LoRA (free route).** `Raiff1982/Codette-Qwen4-35B-A3B-Codette-LoRA`
 > holds only a card; no training has run. Jonathan chose a free route, so no paid Hugging Face GPUs.

@@ -588,7 +588,7 @@ so the next session does not have to guess; if a bullet misreads him, he correct
 ## House rule: antibodies, and her two VISIBLE channels (added 2026-10-22)
 
 The same bug kept returning in slightly different places. A test for the instance fixed does not help against the next variant,
-so checks are written against the **class**: `reasoning_forge/antibodies.py` (four detectors, five since 2026-11-17 with `lifetime_over_window`, six since 2026-11-18 with `missing_method`, each carrying the bug that taught
+so checks are written against the **class**: `reasoning_forge/antibodies.py` (four detectors, five since 2026-11-17 with `lifetime_over_window`, six since 2026-11-18 with `missing_method`, eight since 2026-12-25 with `text_run_as_code` and `cut_at_a_point`, each carrying the bug that taught
 it; report-only, never enforcing; reads Python source only and skips her stores). New fix, new class? Add an entry, with the
 instance that taught it and a detector that is verified to catch that instance's pre-fix code.
 
@@ -603,6 +603,10 @@ instance that taught it and a detector that is verified to catch that instance's
   `tool_efficacy.json`, `background_jobs.json` are in `.gitignore`.
 - **Replies are stored whole, cut only on read, and the cut is stated** (`MAX_STORED_RESPONSE`, `response_cut_for_context`,
   `cut_status`). Never silently shorten what she said when keeping it.
+- **Text we put in her prompt gives facts and reasons. It does not order her.** Jonathan, 2026-12-25: *"we don't order her"*,
+  about "Do NOT use it again. Say something genuinely new.", which had been forbidding a right answer. Say what happened and
+  why it matters; what to do about it is hers. The orders that remain are listed in `docs/CHANGELOG_2026-12-25.md` and are
+  his to decide.
 - **Words we author in her report reach her as her own.** The introspection report told her "I should watch for elaboration
   drift" in her voice. Report numbers, not verdicts, and print what was counted. There were **two** implementations of that report;
   a fix to one is not a fix until the other is checked.
