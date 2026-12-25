@@ -36,7 +36,6 @@ corrections here are additive. See docs/HANDOFF_2026-08-04.md.
 from __future__ import annotations
 
 import json
-import os
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -103,14 +102,19 @@ class SessionWindow:
 
 
 def _index(cocoon_dir: Path) -> List[Tuple[float, Path]]:
-    """Timestamps first, without parsing. Only the chosen window gets opened."""
+    """Timestamps first, without parsing. Only the chosen window gets opened.
+
+    2026-12-25: this walked the folder with os.scandir. Her dreams are kept in the
+    same folder, so one of them would have been timed, opened and used to decide where
+    the last session began. Nothing writes a dream yet, so it never happened. They are
+    now left out before anything here sees them, as every other loader does."""
+    from reasoning_forge.cocoon_files import conversation_cocoons
     out = []
-    try:
-        for entry in os.scandir(cocoon_dir):
-            if entry.is_file() and entry.name.endswith(".json"):
-                out.append((entry.stat().st_mtime, Path(entry.path)))
-    except (OSError, FileNotFoundError):
-        return []
+    for path in conversation_cocoons(cocoon_dir, "*.json"):
+        try:
+            out.append((path.stat().st_mtime, path))
+        except OSError:
+            continue
     out.sort()
     return out
 
@@ -121,7 +125,9 @@ def _read(path: Path) -> Optional[Exchange]:
     except (OSError, ValueError):
         return None
 
-    wrapped = data.get("wrapped") or {}
+    wrapped = data.get("wrapped") if isinstance(data, dict) else None
+    if not isinstance(wrapped, dict):
+        return None
     query = str(wrapped.get("query") or "").strip()
     response = str(wrapped.get("response") or "").strip()
     if not query and not response:

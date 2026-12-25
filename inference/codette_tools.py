@@ -572,6 +572,21 @@ class ToolRegistry:
             "handler": tool_cocoon,
         })
 
+        # 2026-12-25, from her own critique of a memory design (a pointer to the
+        # original, and a budget to re-read it). reasoning_forge/memory_pointer.py.
+        self.register("reread", {
+            "description": (
+                "Open the full text of a recalled memory. Recall shows only the "
+                "start of an old reply, marked like [first 200 of 1,843 "
+                "characters; memory m3f9c1a]; give that handle here. Two re-reads "
+                "per turn, one page each; long memories have more pages. Not "
+                "private. Use it or not; an excerpt may be enough. "
+                "Args: memory (str), page (int, default=1)"
+            ),
+            "examples": ['reread("m3f9c1a")', 'reread("m3f9c1a", 2)'],
+            "handler": tool_reread,
+        })
+
     def register(self, name: str, spec: dict):
         self.tools[name] = spec
 
@@ -963,6 +978,7 @@ FREE_ROUND_TOOLS = frozenset({
     "who", "look", "care_check", "bearing", "read_note", "leave_note",
     "aside", "cocoon", "nameless", "khralexi", "raise_flag", "self_check",
     "ask_web",  # 2026-12-16: records a visible request, fetches nothing itself
+    "reread",   # 2026-12-25: her own memory; has its own per-turn budget
 })
 MAX_FREE_ROUNDS = 3
 
@@ -1999,6 +2015,12 @@ def tool_cocoon(kind: str = "", text: str = "") -> str:
         return str(e)
 
 
+def tool_reread(memory: str = "", page: int = 1) -> str:
+    """Open a recalled memory past its excerpt. See reasoning_forge/memory_pointer.py."""
+    from reasoning_forge.memory_pointer import reread
+    return reread(memory, page)
+
+
 def tool_care_check() -> str:
     """Mark this turn as checking on the person, not answering the question."""
     set_pipeline_state({"care_check": True})
@@ -2174,6 +2196,10 @@ def tool_look() -> str:
         f"  who you're with  : identity {_get('identity_state')} "
         f"(confidence {_get('identity_confidence')})",
     ]
+    if p.get("differing_memories"):
+        lines.append(
+            f"  differing        : {p['differing_memories']} of those memories do not "
+            f"agree, and were shown side by side")
     if p.get("landmarks_repeated"):
         lines.append(
             f"  note             : the {_get('decision_landmarks')} decision "

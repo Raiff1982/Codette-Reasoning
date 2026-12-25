@@ -146,3 +146,30 @@ def test_introspection_does_not_count_a_dream(tmp_path):
     eng._load_reasoning_from_json()
     eng._load_behavioral_from_json()
     assert len(eng._cocoons) == 1 and len(eng._behavioral) == 0
+
+
+def test_the_last_session_is_found_without_opening_or_timing_a_dream(tmp_path, monkeypatch):
+    import os
+    from pathlib import Path
+    from reasoning_forge import last_session
+    # A made-up envelope between two conversations 50 minutes apart. Counting its time
+    # would join them into one session.
+    for name, at in (("cocoon_1_a.json", 1000), ("cocoon_3_c.json", 4000)):
+        _convo(tmp_path, name, q=f"question at {at}")
+        os.utime(tmp_path / name, (at, at))
+    _dream(tmp_path, "cocoon_2_b.json")
+    os.utime(tmp_path / "cocoon_2_b.json", (2500, 2500))
+    opened = []
+    real = Path.read_text
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: (opened.append(self.name), real(self, *a, **k))[1])
+    window = last_session.previous_session(before=5000, cocoon_dir=tmp_path)
+    assert [e.query for e in window.exchanges] == ["question at 4000"]
+    assert "cocoon_2_b.json" not in opened
+
+
+def test_the_last_session_copes_with_a_missing_folder_and_odd_files(tmp_path):
+    from reasoning_forge import last_session
+    assert not last_session.previous_session(before=9e9, cocoon_dir=tmp_path / "missing").exchanges
+    (tmp_path / "list.json").write_text("[1, 2]", encoding="utf-8")
+    (tmp_path / "text.json").write_text('{"type": "note", "wrapped": "a string"}', encoding="utf-8")
+    assert not last_session.previous_session(before=9e9, cocoon_dir=tmp_path).exchanges
