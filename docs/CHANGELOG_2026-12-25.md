@@ -418,3 +418,9 @@ Found in the same run. Both are older than today's work, and neither shows on Li
 `main` without this has 2,035 passed and the same 5 failed. The guard's tests also pass on all ten Pythons. The guard
 was broken on purpose in 52 ways and the tests caught 51; the last changes nothing, since something else loads the same
 module. Bandit has the same 13 findings before and after.
+
+**To repeat the Windows part in a Linux container:** install `wine64`, unpack the official `python` packages from
+NuGet (3.10.11, 3.11.9, 3.12.10, 3.13.17 and 3.14.11 were used) with `pytest` beside them, and run
+`tools/python.exe -m pytest tests/test_run_guard.py` in a bare environment (`env -i`), with the output going through a
+pipe. Wine 9 has no `CopyFile2`, which Python 3.12 and later use to copy files, so `tests/test_scratchpad.py` stops
+there unless that function is hidden first.
