@@ -307,7 +307,7 @@ the computer she is on. A harmless one that creates an empty file did, on the pa
   ever used cannot be told from here; nothing suggests it.
 - **Fixed:** claims are parsed, and only plain arithmetic is taken from them. Nothing in them is run. **His
   machine is protected once it has this version and is restarted.** *Amended the same day: from this one. There
-  was a second way in, below, closed in the same pull request.*
+  was a second way in, below, and its fix came after PR #70 was merged.*
 - **Decimals are exact now.** 699 of 3,267 correct sums with two decimals were called wrong, "0.01 + 0.28 = 0.29"
   among them. None are now. "9^9^9 > 10^100" never came back; now it is "not verifiable".
 - **Right sums were reported as refuted** on the console: "0.5 + 0.25 = 0.75" for its piece "25 = 0", and laws and
@@ -350,8 +350,8 @@ get past. A snippet can still use the processor and memory until the 10-second l
 on Linux make a named pipe. **Not run on Windows.** To try it there, ask her to work something out with `run_python`.
 If the guard cannot start, nothing runs and she sees the error.
 
-**Checked:** 31 new tests. Suite 2,029 passed, 5 failed; the same 5 as before. Broken on purpose in 30 ways, and the
-tests caught each one. In place of the scan, Bandit was run over the changed files, before and after: the only new
+**Checked:** 31 new tests. Suite 2,035 passed, 5 failed, on top of PRs #70 and #71; without this fix 2,004 passed and
+the same 5 failed. Broken on purpose in 30 ways, and the tests caught each one. In place of the scan, Bandit was run over the changed files, before and after: the only new
 finding is the guard's own `exec`, which is what it is for.
 
 **A slip, the assistant's.** Two of its searches today went through every JSON file in the repository, her cocoons

@@ -449,8 +449,8 @@ def detect_lifetime_over_window(sources: List[Source]) -> List[Lead]:
     return out
 
 
-# ── class 8: "empty" read as "not there" ──────────────────────────────────────
-# (Numbered 8: class 7 is on another branch, open the same day.)
+# ── class 9: "empty" read as "not there" ──────────────────────────────────────
+# (First numbered 8: classes 7 and 8 were on another branch, open the same day.)
 #
 # 2026-12-25: LivingMemoryKernelV2 defines __len__, so `if self.memory_kernel:` is
 # False while it holds nothing. A fresh copy never stored its first memory, so it
