@@ -99,15 +99,13 @@ def _when(ts) -> str:
         return "date not recorded"
 
 
-def said_when(memory: Dict, store=None) -> str:
+def said_when(memory: Dict) -> str:
     """When a memory was said, or that this is not known.
 
-    Exchanges imported before 2026-12-25 carry the date of the import; a store that
-    can tell (UnifiedMemory.import_date) is asked, so that is not shown as the date
-    she said it."""
-    imported = memory.get("imported_at")
-    if not imported and hasattr(store, "import_date"):
-        imported = store.import_date(memory)
+    An imported one whose file has no date is marked with the moment of the import
+    (UnifiedMemory), and that is not shown as the date it was said."""
+    meta = memory.get("metadata")
+    imported = meta.get("imported_at") if isinstance(meta, dict) else None
     if imported:
         return f"date not recorded (imported {_when(imported)[:10]})"
     return _when(memory.get("timestamp"))

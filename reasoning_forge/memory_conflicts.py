@@ -193,7 +193,7 @@ def _short(text: str, limit: int) -> str:
 def _lines(side: Side, store) -> List[str]:
     memory = side.memory
     asked = _short(memory["query"], QUESTION_CHARS)
-    out = [f"- {memory_pointer.said_when(memory, store)}",
+    out = [f"- {memory_pointer.said_when(memory)}",
            f"  Q: {asked}",
            f"  A: {memory_pointer.excerpt(memory, store)}"]
     visible = asked if side.said_by == "told" else memory["response"][:memory_pointer.EXCERPT_CHARS]

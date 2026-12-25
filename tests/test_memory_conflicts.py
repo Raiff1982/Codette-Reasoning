@@ -157,9 +157,7 @@ def test_a_difference_past_the_excerpt_is_quoted_and_can_be_opened(mem):
 
 
 def test_an_import_date_is_not_shown_as_the_date_it_was_said(mem):
-    _said(mem, BALL, "The ball costs $0.50.")
-    for i in range(12):
-        mem.store(f"filler {i}", "x", timestamp=MARCH + i / 100)
+    mem.store(BALL, "The ball costs $0.50.", timestamp=MARCH, metadata={"imported_at": MARCH})
     _said(mem, BALL, "The ball costs $0.05.", day=60)
     assert "- date not recorded (imported 2026-03-02)" in _show(mem).text
 

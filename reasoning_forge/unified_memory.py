@@ -26,6 +26,7 @@ import json
 import math
 import sqlite3
 import threading
+from contextlib import closing
 
 # Shared cocoon-quality signal (demotion-only; see cocoon_authority.py). Guarded
 # import so recall degrades to unfiltered behaviour if the module is unavailable.
@@ -180,8 +181,16 @@ class UnifiedMemory:
         self._cache_misses = 0
 
         # Migrate legacy cocoons on first use
-        if self._total_stored == 0 and self.legacy_dir.exists():
-            self._migrate_legacy()
+        if self._total_stored == 0:
+            if self.legacy_dir.exists():
+                self._migrate_legacy()
+            self._conn.execute(f"PRAGMA user_version = {self.DATES_KEPT}")
+        else:
+            try:
+                self._restore_import_dates()
+            except Exception as e:      # her memory opens either way; tried again next time
+                logger.warning("Dates of imported memories not restored, nothing was changed: %s: %s",
+                               type(e).__name__, e)
 
         logger.info(f"UnifiedMemory: {self._total_stored} cocoons in {self.db_path}")
 
@@ -291,29 +300,7 @@ class UnifiedMemory:
         d = dict(row)
         d["metadata"] = json.loads(d.pop("metadata_json") or "{}")
         d["truncated"] = bool(d["metadata"].get("truncated"))
-        d["imported_at"] = self.import_date(d)
         return d
-
-    # 2026-12-25: _migrate_legacy gave every exchange it imported the moment of the
-    # import as its date. It now passes the real one on. Rows it already wrote can still
-    # be told apart: an import writes many in a second, and she cannot finish ten replies
-    # in two. Nothing is rewritten; this only keeps an import date from being shown as
-    # the date something was said.
-    IMPORT_BURST = 10
-
-    def import_date(self, cocoon: Dict) -> Optional[float]:
-        """When this exchange was imported, if its own date is not known. Otherwise None."""
-        meta = cocoon.get("metadata")
-        if isinstance(meta, dict) and meta.get("imported_at"):
-            return float(meta["imported_at"])
-        try:
-            at = float(cocoon.get("timestamp"))
-        except (TypeError, ValueError):
-            return None
-        near = self._conn.execute(
-            "SELECT COUNT(*) FROM (SELECT 1 FROM cocoons WHERE timestamp BETWEEN ? AND ? LIMIT ?)",
-            (at - 1.0, at + 1.0, self.IMPORT_BURST)).fetchone()[0]
-        return at if near >= self.IMPORT_BURST else None
 
     @classmethod
     def cut_status(cls, cocoon: Dict) -> str:
@@ -1107,28 +1094,19 @@ class UnifiedMemory:
                     return {"timestamp": at}
         return {"metadata": {"imported_at": time.time()}}
 
-    def _migrate_legacy(self):
-        """Migrate legacy JSON cocoons and .cocoon files into SQLite.
+    def _legacy_exchanges(self, skipped: Dict[str, int]):
+        """The old JSON and .cocoon files, each as the arguments store() takes for it.
 
-        2026-12-25: each keeps the date it was said. They all used to get the date of
-        the import, which made the oldest memories look like the newest to recall.
+        What is not imported is counted in `skipped`."""
+        from reasoning_forge.cocoon_files import conversation_cocoons
 
-        Only runs on a cold start (`_total_stored == 0`); live writes go
-        straight to SQLite via `store()`. That one-shot behaviour is deliberate
-        and is NOT changed here — re-running it against a populated database
-        would duplicate every cocoon, and `store()` does not deduplicate.
-        """
-        migrated = 0
-        skipped_types: Dict[str, int] = {}
-
-        # Migrate JSON reasoning cocoons.
+        # JSON reasoning cocoons.
         #
         # This matched `type == "reasoning"` exactly until 2026-08-12. The
         # schema moved to `reasoning_v3` (cocoon_schema_v3.py) and the check was
         # never updated, so on a cold start 1,992 of 2,452 files on disk — 81% —
         # fell through to the `summary`/`quote` branch, failed that too, and
         # were dropped without a log line. Match the family, not one spelling.
-        from reasoning_forge.cocoon_files import conversation_cocoons
         for f in sorted(conversation_cocoons(self.legacy_dir)):
             try:
                 with open(f, "r", encoding="utf-8") as fh:
@@ -1142,7 +1120,7 @@ class UnifiedMemory:
                     _v3 = data.get("v3") or {}
                     _meta = wrapped.get("metadata") or {}
                     _at = self._recorded_at(wrapped, data)
-                    self.store(
+                    exchange = dict(
                         query=wrapped.get("query") or _v3.get("query", ""),
                         response=(wrapped.get("response")
                                   or _v3.get("user_response_text")
@@ -1155,10 +1133,9 @@ class UnifiedMemory:
                         metadata={**_meta, **_at.get("metadata", {})} or None,
                         timestamp=_at.get("timestamp"),
                     )
-                    migrated += 1
                 elif "summary" in data or "quote" in data:
                     # Foundational memory cocoons
-                    self.store(
+                    exchange = dict(
                         query=data.get("title", f.stem),
                         response=data.get("summary", data.get("quote", "")),
                         adapter="memory_kernel",
@@ -1166,23 +1143,25 @@ class UnifiedMemory:
                         importance=8,
                         **self._recorded_at(data),
                     )
-                    migrated += 1
                 else:
                     # Count what we decline to import instead of dropping it in
                     # silence. This is how the v3 gap stayed invisible.
                     key = _type or "<no type>"
-                    skipped_types[key] = skipped_types.get(key, 0) + 1
+                    skipped[key] = skipped.get(key, 0) + 1
+                    continue
             except Exception as e:
                 logger.debug(f"Migration skip {f.name}: {e}")
-                skipped_types["<error>"] = skipped_types.get("<error>", 0) + 1
+                skipped["<error>"] = skipped.get("<error>", 0) + 1
+                continue
+            yield exchange
 
-        # Migrate .cocoon files (EMG format)
-        for f in sorted(self.legacy_dir.glob("*.cocoon")):
+        # .cocoon files (EMG format)
+        for f in sorted(conversation_cocoons(self.legacy_dir, "*.cocoon")):
             try:
                 with open(f, "r", encoding="utf-8") as fh:
                     data = json.load(fh)
                 meta = data.get("metadata", {})
-                self.store(
+                exchange = dict(
                     query=meta.get("context", data.get("cocoon_id", f.stem))[:200],
                     response=meta.get("context", ""),
                     adapter="consciousness_stack",
@@ -1190,9 +1169,32 @@ class UnifiedMemory:
                     importance=data.get("importance_rating", 7),
                     **self._recorded_at(data, meta),
                 )
-                migrated += 1
-            except Exception:
+            except Exception as e:
+                logger.debug(f"Migration skip {f.name}: {e}")
+                skipped["<error>"] = skipped.get("<error>", 0) + 1
                 continue
+            yield exchange
+
+    def _migrate_legacy(self):
+        """Migrate legacy JSON cocoons and .cocoon files into SQLite.
+
+        2026-12-25: each keeps the date it was said. They all used to get the date of
+        the import, which made the oldest memories look like the newest to recall.
+
+        Only runs on a cold start (`_total_stored == 0`); live writes go
+        straight to SQLite via `store()`. That one-shot behaviour is deliberate
+        and is NOT changed here — re-running it against a populated database
+        would duplicate every cocoon, and `store()` does not deduplicate.
+        """
+        migrated = 0
+        skipped_types: Dict[str, int] = {}
+        for exchange in self._legacy_exchanges(skipped_types):
+            try:
+                self.store(**exchange)
+                migrated += 1
+            except Exception as e:
+                logger.debug(f"Migration skip: {e}")
+                skipped_types["<error>"] = skipped_types.get("<error>", 0) + 1
 
         if migrated > 0:
             logger.info(f"Migrated {migrated} legacy cocoons to SQLite")
@@ -1203,6 +1205,80 @@ class UnifiedMemory:
                 sum(skipped_types.values()),
                 ", ".join(f"{k}={v}" for k, v in sorted(skipped_types.items())),
             )
+
+    # `PRAGMA user_version` of a store in which every date is the date something was
+    # said, or is marked as not known.
+    DATES_KEPT = 1
+    # Between two imported rows. In the copy of 2026-07-05 the import wrote 179 rows in
+    # 27 s with no pause over 0.9 s, and the next row came five hours later.
+    IMPORT_PAUSE = 5.0
+
+    def _restore_import_dates(self):
+        """Give memories imported before 2026-12-25 the date they were said. Runs once.
+
+        The import used to date each of them with the moment it ran, and the old files
+        still have the real dates. It only ever runs on an empty store, so its rows are
+        the first ones, one straight after another. A row with no dated file is marked as
+        imported, so that its date is shown as not recorded.
+
+        Only dates change (Jonathan, 2026-12-25: "yes fix memories"). The one a row had
+        stays in its metadata, and the whole store is copied before anything is written.
+        """
+        def done() -> bool:
+            return self._conn.execute("PRAGMA user_version").fetchone()[0] >= self.DATES_KEPT
+
+        if done():
+            return
+        from inference.codette_shared import extract_primary_user_query
+        logger.warning("Imported memories: looking up when each was said. "
+                       "This happens once and can take a minute.")
+        files: Dict[str, List[Tuple[str, float]]] = {}
+        for old in self._legacy_exchanges({}):
+            if old.get("timestamp") and old["query"] and old["response"]:
+                files.setdefault(old["response"][:self.LEGACY_CAP], []).append(
+                    (old["query"][:500], old["timestamp"]))
+
+        copy = self.db_path.with_name(f"{self.db_path.stem}.before_date_restore.db")
+        with self._write_lock, self._conn:
+            self._conn.execute("BEGIN IMMEDIATE")
+            if done():
+                return                          # another process did it meanwhile
+            changes, restored, latest = [], 0, 0.0
+            before, an_import = None, False
+            for row in self._conn.execute("SELECT id, query, response, timestamp, metadata_json "
+                                          "FROM cocoons ORDER BY rowid"):
+                at = row["timestamp"]
+                if before is not None and not 0 <= at - before <= self.IMPORT_PAUSE:
+                    break
+                before = at
+                # Some questions were tidied in the files in June and not in the store.
+                asked = (row["query"], extract_primary_user_query(row["query"]))
+                dates = sorted(t for q, t in files.get(row["response"][:self.LEGACY_CAP], ())
+                               if q in asked and t < at)
+                meta = json.loads(row["metadata_json"] or "{}")
+                if dates:
+                    # The same words said twice: files are imported in the order they
+                    # were written, so this one is not older than the one before it.
+                    latest = next((t for t in dates if t >= latest), dates[-1])
+                    restored += 1
+                    an_import |= at - latest > 60
+                    meta["date_restored"] = {"imported_at": at}
+                    changes.append((latest, json.dumps(meta), row["id"]))
+                else:
+                    meta["imported_at"] = at
+                    changes.append((at, json.dumps(meta), row["id"]))
+            # Said well before its row was written, or rows faster than she can reply: an
+            # import. Otherwise they are the first things she was told, dated correctly.
+            if an_import or len(changes) >= 10:
+                with closing(sqlite3.connect(str(self.db_path))) as src, \
+                        closing(sqlite3.connect(str(copy))) as dst:
+                    src.backup(dst)
+                self._conn.executemany(
+                    "UPDATE cocoons SET timestamp = ?, metadata_json = ? WHERE id = ?", changes)
+                logger.warning(
+                    "Imported memories: %d have the date they were said again, %d have no recorded "
+                    "date. The store as it was before: %s", restored, len(changes) - restored, copy)
+            self._conn.execute(f"PRAGMA user_version = {self.DATES_KEPT}")
 
     # ─────────────────────────────────────────────────────────
     # CACHE
