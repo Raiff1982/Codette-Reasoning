@@ -16,7 +16,7 @@ Zero external dependencies beyond what the forge already uses.
 import json, os, time, hashlib, sqlite3
 import re
 from pathlib import Path
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, Tuple
 
 # Add project root to path
 import sys
@@ -750,33 +750,26 @@ class CodetteSession:
 
         return "\n".join(snippets)
 
-    def detect_runaway_phrase(self, min_repeats: int = 3, lookback: int = 12) -> Optional[str]:
-        """Return a sentence that recurs across recent ASSISTANT turns (a runaway
-        echo), or None. Used to inject an explicit stop-repeating directive."""
-        from collections import Counter
-        counts: "Counter[str]" = Counter()
-        display: Dict[str, str] = {}
-        seen_msgs = 0
-        for msg in reversed(self.messages):
-            if msg.get("role") != "assistant":
-                continue
-            seen_msgs += 1
-            if seen_msgs > lookback:
-                break
-            text = str(msg.get("content", ""))
-            for raw in text.replace("!", ".").replace("?", ".").split("."):
-                s = raw.strip()
-                if len(s.split()) < 5:  # ignore trivially short fragments
-                    continue
-                key = ''.join(c for c in s.lower() if c.isalnum() or c.isspace()).strip()
-                key = ' '.join(key.split())
-                if key:
-                    counts[key] += 1
-                    display.setdefault(key, s)
-        if not counts:
-            return None
-        top, n = counts.most_common(1)[0]
-        return display[top] if n >= min_repeats else None
+    def detect_runaway_phrase(self, min_repeats: int = 3, lookback: int = 12) -> Optional[Tuple[str, int, int]]:
+        """The sentence that is in the most of her recent replies, how many it is in, and
+        how many were looked at. None when no sentence is in `min_repeats` of them.
+
+        2026-12-25: this cut sentences at every full stop, so "the ball costs $0.10",
+        "$0.50" and "$0.05" counted as one line said three times ("the ball costs $0")."""
+        replies = [str(m.get("content", "")) for m in self.messages if m.get("role") == "assistant"][-lookback:]
+        said_in: Dict[str, List[str]] = {}
+        for reply in reversed(replies):
+            in_this_one = {}
+            for sentence in re.split(r"(?<=[.!?])\s+", " ".join(reply.split())):
+                # Case, emphasis, quotes and punctuation aside. A number or a sign is a difference.
+                key = re.sub(r"[*_`\"'\u2018\u2019\u201c\u201d]", "", sentence.lower())
+                key = " ".join(re.sub(r"[.!?,;:]+(?=\s|$)", "", key).split())
+                if len(key.split()) >= 5:  # ignore trivially short fragments
+                    in_this_one.setdefault(key, sentence)
+            for key, sentence in in_this_one.items():
+                said_in.setdefault(key, []).append(sentence)
+        most = max(said_in.values(), key=len, default=[])
+        return (most[0], len(most), len(replies)) if len(most) >= min_repeats else None
 
     def get_recent_memory_markers(self, max_items: int = 4) -> List[Dict[str, Any]]:
         """Expose a small, UI-safe slice of recent session memory."""

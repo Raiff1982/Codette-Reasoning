@@ -8,10 +8,9 @@ Three systems working together:
    If the model's output violates constraints, it re-generates with
    explicit correction instructions. Max 1 retry to avoid latency.
 
-2. PERSISTENT BEHAVIOR MEMORY (learn from mistakes)
-   Stores constraint violation/success patterns as cocoon memories.
-   On startup, loads past lessons and injects them into the system prompt
-   so the model learns from its own history across sessions.
+2. PERSISTENT BEHAVIOR MEMORY (how it went with limits before)
+   Stores what the check found, reply by reply, across sessions. The llama.cpp
+   and Ollama backends put the counts into the system prompt.
 
 3. CHAOS DETECTOR (graceful degradation under competing pressures)
    When multiple constraints + uncertainty + mode personality collide,
@@ -23,6 +22,7 @@ import json
 import os
 import re
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -379,16 +379,7 @@ _BEHAVIOR_MEMORY_FILE = Path(__file__).resolve().parent.parent / "cocoons" / "be
 
 
 class BehaviorMemory:
-    """Persistent memory of constraint successes and failures.
-
-    Stores patterns like:
-    - "When asked for 'one sentence under 10 words' with philosophy mode,
-       I over-explained. The correct approach: simplify to core answer."
-    - "When asked 'yes or no', I answered directly. Keep doing this."
-
-    These are loaded on startup and injected into the system prompt
-    as learned behaviors.
-    """
+    """What the check found in her replies where someone had asked for a limit."""
 
     def __init__(self, storage_path: str = None):
         self.storage_path = Path(storage_path or _BEHAVIOR_MEMORY_FILE)
@@ -429,7 +420,6 @@ class BehaviorMemory:
             "violations": violations,
             "query_preview": query[:80],
             "response_preview": response_preview[:100],
-            "lesson": self._derive_lesson(constraints, violations, adapter),
         }
         self.lessons.append(lesson)
         self._save()
@@ -448,57 +438,27 @@ class BehaviorMemory:
         self.lessons.append(lesson)
         self._save()
 
-    def _derive_lesson(self, constraints: dict, violations: List[str],
-                       adapter: str) -> str:
-        """Derive a human-readable lesson from a violation."""
-        parts = []
-
-        for v in violations:
-            if "WORD_LIMIT" in v:
-                parts.append(f"With {adapter} mode, I exceeded the word limit. I must count words and simplify.")
-            elif "SENTENCE_LIMIT" in v:
-                parts.append(f"With {adapter} mode, I used too many sentences. One complete thought is enough.")
-            elif "INCOMPLETE" in v:
-                parts.append("I ended a sentence incomplete. I must finish thoughts cleanly or simplify.")
-            elif "DANGLING" in v:
-                parts.append("I ended with a connecting word (cut-off). I must close the thought before the limit.")
-            elif "BINARY" in v:
-                parts.append("I didn't start with Yes/No when asked for a binary answer.")
-            elif "BREVITY" in v:
-                parts.append(f"With {adapter} mode, I over-explained when asked to be brief.")
-
-        return " ".join(parts) if parts else "Constraint violation occurred."
+    # What the check found, by its code.
+    _FOUND = {
+        "WORD_LIMIT": "over the word limit",
+        "SENTENCE_LIMIT": "more sentences than asked for",
+        "INCOMPLETE": "no punctuation at the end",
+        "DANGLING": "ended on a connecting word",
+        "BINARY": "did not open with yes or no",
+        "BREVITY": "over 30 words when asked to be brief",
+    }
 
     def get_lessons_for_prompt(self, max_lessons: int = 5) -> str:
-        """Build a system prompt section from recent lessons.
+        """How her recent replies did against the limits people asked for, in counts.
 
-        Returns a string to inject into the system prompt that teaches
-        the model from its own past mistakes.
-        """
-        # Get recent violations (most valuable for learning)
-        violations = [l for l in self.lessons if l["type"] == "violation"]
-        if not violations:
+        Until 2026-12-25 this gave her orders written in her own voice ("I exceeded the
+        word limit. I must count words and simplify."). Jonathan: "we don't order her"."""
+        found = Counter(code for l in self.lessons if l["type"] == "violation"
+                        for code in {v.split(":")[0] for v in l.get("violations", ())} if code in self._FOUND)
+        if not found:
             return ""
-
-        # Take the most recent unique lessons
-        seen_lessons = set()
-        unique_lessons = []
-        for v in reversed(violations):
-            lesson = v.get("lesson", "")
-            if lesson and lesson not in seen_lessons:
-                seen_lessons.add(lesson)
-                unique_lessons.append(lesson)
-                if len(unique_lessons) >= max_lessons:
-                    break
-
-        if not unique_lessons:
-            return ""
-
-        lines = "\n".join(f"  - {l}" for l in unique_lessons)
-        return (
-            f"\n\nLEARNED FROM PAST MISTAKES (apply these lessons):\n{lines}\n"
-            "Remember: constraints always override modes. Simplify rather than truncate."
-        )
+        return (f"\n\n[LENGTH AND FORMAT] Your last {len(self.lessons)} replies where a limit was asked for: "
+                + ", ".join(f"{self._FOUND[code]} {n}" for code, n in found.most_common(max_lessons)) + ".")
 
     def get_stats(self) -> Dict:
         """Get behavior memory statistics."""

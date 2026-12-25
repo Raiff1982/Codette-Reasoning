@@ -3,6 +3,8 @@
 Most of that prompt is put together inside `try` blocks, so a slip there costs her a whole
 section and fails nothing. Only the model is replaced here.
 """
+import json
+import re
 import sys
 import threading
 from pathlib import Path
@@ -72,7 +74,7 @@ def test_earlier_answers_that_differ_reach_her_unranked(converse):
     prompt = converse((BALL, WRONG), ("No, that is wrong. Let x be the ball.", "Then x + (x + 1) = 1.10, and x is five cents."),
                       TEMPO, (BALL, RIGHT), (BALL, "Five cents."))[-1]
     block, rest = prompt.split("\n\n", 1)
-    assert block.startswith("[COHERENCE ANCHORS") and "maintain consistency" not in prompt
+    assert block.startswith("[COHERENCE ANCHORS")
     assert block.index(WRONG) < block.index("x is five cents") < block.index(RIGHT)
     assert "Where turns 2 and 8 differ: $0.10 / $0.05." in block and rest.startswith(BALL)
     recent = _section(prompt, "# CURRENT SESSION CONTEXT")
@@ -80,9 +82,43 @@ def test_earlier_answers_that_differ_reach_her_unranked(converse):
     assert "Latest assistant commitment: The ball costs $0.05" in prompt
 
 
-def test_one_answer_is_still_one_to_keep_to(converse):
-    prompt = converse((BALL, RIGHT), TEMPO, (BALL, RIGHT))[-1]
-    assert prompt.startswith("[COHERENCE ANCHORS -- your prior answers; maintain consistency with these]\n- Turn 2: ")
+# A sentence, or a clause after a semicolon or a dash, that opens by telling her what to do.
+ORDER = re.compile(r"(?:^|[.;:!?\n(]|\u2014|--)\s*(?:do not|don't|never|always|maintain|stay|keep|say|use|build|write|repeat|avoid)\b", re.I)
+
+
+def test_her_own_earlier_words_come_with_no_orders(converse):
+    """Jonathan, 2026-12-25: "we don't order her". She was told to stay consistent with an
+    earlier answer, not to repeat its wording, and not to use a recurring line again."""
+    prompts = converse((BALL, RIGHT), TEMPO, TEMPO, (BALL, RIGHT), (BALL, RIGHT), (BALL, WRONG), (BALL, RIGHT))
+    for prompt in prompts:
+        assert not ORDER.search(prompt), ORDER.search(prompt)
+    last = prompts[-1]
+    assert last.startswith("[COHERENCE ANCHORS -- your prior answers in this conversation")
+    for heading in ("# CURRENT SESSION CONTEXT", "# YOUR PAST REASONING", "# MEMORIES THAT DIFFER", "[RECURRING LINE]"):
+        assert any(heading in prompt for prompt in prompts), heading
+    assert f'"{RIGHT}" is in 3 of your last 6 replies.' in last and "If it is what you mean, it stands." in last
+    assert last.count("How much they count here is yours to judge.") == 1
+
+
+def test_how_she_did_against_limits_comes_as_counts(tmp_path):
+    """For the llama.cpp and Ollama backends. It was "I must count words", as if she had said so."""
+    from inference.self_correction import BehaviorMemory
+    old = [{"type": "violation", "violations": ["WORD_LIMIT: 14 words exceeds limit of 10"], "lesson": "I must count words."},
+           {"type": "success", "word_count": 8}]
+    (tmp_path / "b.json").write_text(json.dumps({"lessons": old}), encoding="utf-8")
+    kept = BehaviorMemory(str(tmp_path / "b.json"))
+    kept.record_violation("Is it?", {}, ["BINARY: Response should start with Yes/No", "WORD_LIMIT: 12 words exceeds limit of 5"], "newton", "It is.")
+    text = kept.get_lessons_for_prompt()
+    assert text == ("\n\n[LENGTH AND FORMAT] Your last 3 replies where a limit was asked for: "
+                    "over the word limit 2, did not open with yes or no 1.")
+    assert not ORDER.search(text) and BehaviorMemory(str(tmp_path / "none.json")).get_lessons_for_prompt() == ""
+
+
+@pytest.mark.parametrize("order", ["Do NOT use it again.", "fine. Say something genuinely new.", "answers; maintain consistency",
+                                   "reasoning \u2014 use this to stay consistent", "marked. Build on past insights",
+                                   "Remember. Simplify it. Never cram"])
+def test_the_check_for_orders_knows_the_ones_that_were_there(order):
+    assert ORDER.search(order)
 
 
 def test_an_uploaded_file_is_neither_remembered_nor_searched_for_as_the_question(converse, memory):

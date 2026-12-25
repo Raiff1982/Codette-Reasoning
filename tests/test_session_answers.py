@@ -15,7 +15,6 @@ ASK = "How much does the ball cost?"
 RIGHT = "The ball costs $0.05, since the bat is then $1.05 and the two come to $1.10."
 WRONG = "The ball costs $0.10, because taking the $1 bat from the total leaves ten cents."
 TEMPO = ("What tempo suits a slow shuffle?", "Somewhere near 70 beats a minute, a touch behind the beat, tends to work.")
-CONSISTENT = "maintain consistency with these"
 
 
 def _session(*exchanges):
@@ -39,12 +38,13 @@ def test_both_answers_are_shown_oldest_first_and_neither_is_picked():
     block = _block((ASK, RIGHT), TEMPO, (ASK, WRONG))
     assert block.index("The ball costs $0.05") < block.index("The ball costs $0.10")
     assert "- Where turns 2 and 6 differ: $0.05 / $0.10. Nothing has checked which is right." in block
-    assert CONSISTENT not in block and "some of them differ, as marked" in block
+    assert "some of them differ, as marked" in block
 
 
-def test_one_answer_is_still_something_to_be_consistent_with():
+def test_one_answer_is_shown_once():
     for block in (_block((ASK, RIGHT), TEMPO), _block((ASK, RIGHT), (ASK, RIGHT))):
-        assert CONSISTENT in block and block.count("- Turn") == 1 and "$0.05" in block
+        assert block.startswith("[COHERENCE ANCHORS -- your prior answers in this conversation]\n")
+        assert block.count("- Turn") == 1 and "$0.05" in block
 
 
 def test_a_short_answer_counts_against_a_long_one():
@@ -58,29 +58,20 @@ def test_a_short_answer_counts_against_a_long_one():
 def test_a_corrected_answer_comes_with_its_correction(said):
     block = _block((ASK, WRONG), (said, "You are right to push back. With x for the ball, 2x is ten cents and x is five."), TEMPO)
     assert _turns(block) == ["- Turn 2", "- Turn 4, the next after turn 2"]
-    assert "x is five" in block and CONSISTENT not in block
+    assert "x is five" in block
 
 
 @pytest.mark.parametrize("said", ["no worries, thank you", "Tell me about tempo", "How sure are you about tempo?"])
 def test_an_ordinary_next_message_is_not_taken_for_one(said):
     block = _block((ASK, WRONG), (said, "Somewhere near 70 beats a minute tends to work for a slow shuffle."))
-    assert _turns(block) == ["- Turn 2"] and CONSISTENT in block
+    assert _turns(block) == ["- Turn 2"]
 
 
-def test_objecting_is_not_met_with_be_consistent():
-    s = _session(TEMPO, (ASK, WRONG))
-    assert CONSISTENT not in s.get_coherence_block("no, how much does the ball cost?")
-    assert CONSISTENT in s.get_coherence_block(ASK)
-    # An objection to something else says nothing about this answer.
-    s = _session((ASK, WRONG), TEMPO)
-    assert CONSISTENT in s.get_coherence_block("no, how much does the ball cost?")
-
-
-def test_answers_in_other_words_are_both_shown_and_not_called_consistent():
+def test_answers_in_other_words_are_both_shown():
     """The comparison sees no difference here, and it misses real ones worded like this."""
     block = _block((ASK, RIGHT), (ASK, "Five cents. With the bat at a dollar five the pair comes to one ten."))
     assert _turns(block) == ["- Turn 2", "- Turn 4"]
-    assert "differ" not in block and CONSISTENT not in block
+    assert "differ" not in block
 
 
 def test_the_same_words_can_be_another_question():
@@ -127,7 +118,7 @@ def test_a_failed_comparison_is_reported_and_the_answers_still_shown(monkeypatch
     monkeypatch.setattr("reasoning_forge.memory_conflicts.find", broken)
     with caplog.at_level(logging.WARNING):
         block = _block((ASK, RIGHT), (ASK, WRONG))
-    assert "$0.05" in block and "$0.10" in block and CONSISTENT not in block
+    assert "$0.05" in block and "$0.10" in block
     assert "not compared: RuntimeError: no such luck" in caplog.text
 
 

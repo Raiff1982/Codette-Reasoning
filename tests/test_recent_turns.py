@@ -88,3 +88,35 @@ def test_latest_means_the_last_one_said():
     s = _session(*[(f"Question number {n}?", f"Reply number {n}.") for n in ("one", "two", "three", "four", "five")])
     assert "Recent user intent: Question number five?" in s.active_continuity_summary
     assert "Latest assistant commitment: Reply number five." in s.active_continuity_summary
+
+
+# ── A line that keeps coming back ──
+def _said(*replies):
+    return _session(*(("And now?", r) for r in replies)).detect_runaway_phrase()
+
+
+def test_a_line_is_counted_by_the_replies_it_is_in():
+    line = "The ball costs $0.05, and the bat a dollar more."
+    assert _said("Well then. " + line, "Something else entirely this time.", line, line + " As before.") == (line, 3, 4)
+    assert _said(line, line) is None
+    assert _said(" ".join([line] * 5), "Nothing like it here at all.") is None       # one reply is one reply
+
+
+def test_the_same_line_dressed_differently_is_the_same_line():
+    assert _said("So the Drum Bus wants glue!", "**So the drum bus wants glue.**", "Yes. So the drum bus\nwants glue")[1:] == (3, 3)
+
+
+@pytest.mark.parametrize("a, b, c", [("$0.10", "$0.50", "$0.05"), ("1.5", "15", "150"), ("-5", "5", "+5"), ("9:30", "930", "9.30")])
+def test_different_numbers_are_different_lines(a, b, c):
+    """Cut at every full stop, the first three were all "So by now it is at $0"."""
+    assert _said(*(f"So by now it is at {n}" for n in (a, b, c))) is None
+
+
+def test_a_few_words_are_not_a_line():
+    assert _said(*(f"Good question, thanks. The {t} came up before now." for t in TOPICS[:4])) is None
+
+
+def test_only_her_recent_replies_are_looked_at():
+    line = "The mix needs a little more air on top."
+    assert _said(line, line, line, *(f"Reply number {n} is about its own subject." for n in range(12))) is None
+

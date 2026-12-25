@@ -92,6 +92,11 @@ def excerpt(cocoon: Dict, store, limit: int = EXCERPT_CHARS) -> str:
     return f"{text[:limit]} [first {limit} of {total:,} characters{pointer}]"
 
 
+# Under the memories in her prompt, in the server and in the forge. Both used to end with
+# an order to be consistent with them. Being recalled does not make a memory right.
+HERS_TO_WEIGH = "These are records from memory. How much they count here is yours to judge."
+
+
 def _when(ts) -> str:
     try:
         return datetime.fromtimestamp(float(ts)).strftime("%Y-%m-%d %H:%M")

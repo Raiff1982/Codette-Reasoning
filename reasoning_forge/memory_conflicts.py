@@ -222,8 +222,10 @@ class SideBySide:
     failed: str = ""                     # why nothing was compared; never the same as "nothing differs"
 
     def __contains__(self, memory: Dict) -> bool:
-        """Whether a memory is in the block already, so the ordinary list can leave it out."""
-        return key(memory) in {key(s.memory) for g in self.groups for s in g.sides}
+        """Whether a memory is in the block already, so the ordinary list can leave it out.
+        The same exchange said again counts: one side listed twice would look like the likelier."""
+        return (memory.get("query"), memory.get("response")) in [
+            (s.memory["query"], s.memory["response"]) for g in self.groups for s in g.sides]
 
     @property
     def shown(self) -> int:

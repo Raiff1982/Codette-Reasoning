@@ -17,8 +17,8 @@ be consistent with whichever came last. A correction made in other words was not
 all, so she was held to the answer that had been corrected. Now nothing is replaced:
 answers that differ are shown together, oldest first, and marked. When the next message
 went back on an answer ("no, that is wrong", "are you sure?"), what she said then is shown
-with it. She is asked to be consistent only where there is one answer and nobody went back
-on it. Nothing here decides which one is right.
+with it. Nothing here decides which one is right, and she is not told to keep to any of
+them. Jonathan, the same day: "we don't order her".
 """
 
 import logging
@@ -159,10 +159,6 @@ class FactualCoherenceTracker:
 
         lines: List[str] = []
         shown: Dict[str, Dict] = {}
-        # Being consistent is only asked for while there is one answer to be consistent
-        # with. The comparison misses most answers that disagree in different words.
-        settled = True
-
         groups = self._that_differ(relevant, query)
         for group in groups:
             sides = {side.memory["id"]: side for side in group.sides}
@@ -179,14 +175,10 @@ class FactualCoherenceTracker:
             answers = [a.latest]
             if a.first["response"].split() != a.latest["response"].split():
                 answers.insert(0, a.first)
-                settled = False
             lines += self._lines(answers, shown)
 
-        if any("after" in e for e in shown.values()) or (self.said[-1]["id"] in shown and _goes_back(query)):
-            settled = False
-        rule = ("; some of them differ, as marked" if groups else
-                "; maintain consistency with these" if settled else ", for reference")
-        return "\n".join([f"[COHERENCE ANCHORS -- your prior answers{rule}]", *lines, "", ""])
+        note = "; some of them differ, as marked" if groups else ""
+        return "\n".join([f"[COHERENCE ANCHORS -- your prior answers in this conversation{note}]", *lines, "", ""])
 
     def _that_differ(self, relevant: List[AnswerAnchor], query: str) -> list:
         """Where anything said this session disagrees with the answers about to be shown.
