@@ -23,7 +23,7 @@ inside functions and `try` blocks and string imports via `importlib`. It reads P
 | Paste-in template | `reasoning_forge/CONSCIOUSNESS_STACK_forge_with_debate.py`, and `authored_intent.py`, which only it imports | approval 7; **SUPERSEDED header added** |
 | Finished work that would change her if wired (each is his yes) | `verify_revise`, `neural_symbolic`, `grounding_bridge`, `semantic_grounding`, `voice_input`'s companion `twin_frequency_trust`, the three AEGIS Flask views | as 09-29 / 10-01 |
 | Lineage: the recovered original of what Session 14 rebuilt as `Tier2IntegrationBridge` | `consciousness/dreamcore_wakestate_engine.py` | approval 5: would write plaintext to a tracked file if ever wired. (First listed here as "would design her dreaming"; corrected after reading SESSION_14_COMPLETION.md) |
-| Proposed replacements, never adopted | `inference/codette_tool_system.py` ("drop-in replacement for the tool layer") | not a wiring job |
+| Proposed replacements, never adopted | `inference/codette_tool_system.py` ("drop-in replacement for the tool layer") | not a wiring job. *Added 2026-12-25: its `run_python` only reads names, so it must not be switched on without `inference/run_guard.py`* |
 | Needs a package that is not installed | `ethics/core_conscience.py`, `core_guardian_spindle_v2.py` | importable now that `pyyaml`, `networkx`, `colorama` are declared; no role on the chat path (10-01) |
 | A chat transcript holding code | `Movie_engine.py` | approval 6; **extracted to `media/`**, the transcript untouched |
 | Toy examples | `reasoning_forge/multi_perspective_agents.py` | leave |

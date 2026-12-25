@@ -266,9 +266,17 @@ def test_other_splits_are_left_alone():
         "    return re.split(r'(?<=[.!?])\\s+', text) + re.split(r'[,;]+', text)\n")) == []
 
 
-def test_nothing_she_runs_on_runs_text_as_code():
+def test_text_run_in_a_new_process_is_seen():
+    run_python = "import subprocess, sys\ndef f(code):\n    subprocess.run([sys.executable, '-I', '-S', '-c', code])\n"  # before
+    assert len(A.detect_text_run_as_code(_src(run_python))) == 1
+    assert A.detect_text_run_as_code(_src("import subprocess\ndef f(p):\n    subprocess.run(['python', '-c', 'print(1)', p])\n")) == []
+
+
+def test_where_she_runs_text_is_run_as_code_only_inside_the_guard():
+    """codette_tool_system.py was never adopted: nothing imports it. Its run_python only reads names, so it must not be."""
     leads = A.detect_text_run_as_code(list(A.iter_sources(ROOT)))
-    assert [l for l in leads if l.file.startswith(("inference/", "reasoning_forge/", "openvino_backend/"))] == []
+    assert {l.file for l in leads if l.file.startswith(("inference/", "reasoning_forge/", "openvino_backend/"))} == {
+        "inference/run_guard.py", "inference/codette_tool_system.py"}
 
 
 def test_every_antibody_carries_the_instances_that_taught_it():

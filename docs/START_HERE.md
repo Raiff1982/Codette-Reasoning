@@ -20,8 +20,10 @@ container's proxy; same on `main`), 7 skipped, 1 xfailed.
 > pull request yet: the same fix inside one conversation, and an uploaded file is no longer read as the user's
 > words. Also needs the restart. To try it, ask a question, tell her the answer is wrong, then ask again.
 > **Amended a third time the same day: update and restart soon.** Sentences in her replies could run as code on
-> his computer (the arithmetic check in the OpenVINO backend). Fixed on the branch, with a pull request. The same
-> restart gives imported memories their real dates back, once, after copying the store to
+> his computer (the arithmetic check in the OpenVINO backend), and code she was steered into running could reach
+> files and programs (`run_python`, `scratch_run`). The first is fixed in PR #70. The second was not
+> ready when #70 was merged, so it came in a pull request of its own, and **needs its own update and restart.** It was
+> not run on Windows: after that restart, ask her to work something out with `run_python`. The first restart gives imported memories their real dates back, once, after copying the store to
 > `data/codette_memory.before_date_restore.db`. Check the console line for the counts.
 > - **His decisions** (details in the changelog): ~~whether to repair the dates of memories imported
 >   from the old files;~~ (*yes, done*) ~~whether the in-session tracker should stop replacing an earlier answer

@@ -449,8 +449,8 @@ def detect_lifetime_over_window(sources: List[Source]) -> List[Lead]:
     return out
 
 
-# ── class 8: "empty" read as "not there" ──────────────────────────────────────
-# (Numbered 8: class 7 is on another branch, open the same day.)
+# ── class 9: "empty" read as "not there" ──────────────────────────────────────
+# (First numbered 8: classes 7 and 8 were on another branch, open the same day.)
 #
 # 2026-12-25: LivingMemoryKernelV2 defines __len__, so `if self.memory_kernel:` is
 # False while it holds nothing. A fresh copy never stored its first memory, so it
@@ -615,6 +615,10 @@ def detect_text_run_as_code(sources: List[Source]) -> List[Lead]:
     out: List[Lead] = []
     for s in sources:
         for n in ast.walk(s.tree) if s.tree is not None else ():
+            # [python, "-c", text] does it in a new process.
+            if isinstance(n, ast.List) and any(getattr(a, "value", None) == "-c" and not isinstance(b, ast.Constant)
+                                               for a, b in zip(n.elts, n.elts[1:])):
+                out.append(Lead(s.rel, n.lineno, "runs its text in a new process; what stops the text from acting?"))
             if not (isinstance(n, ast.Call) and n.args and not isinstance(n.args[0], ast.Constant)):
                 continue
             # model.eval() and cursor.exec(sql) are other things; sympy.sympify(x) is not.
@@ -708,7 +712,9 @@ ANTIBODIES: List[Antibody] = [
         "text_run_as_code",
         "Text that is not a constant goes to a function that runs it as Python.",
         ["2026-12-25: grounding.verify() gave sentences from her replies to sympify(), so a "
-         "document or a web page that got her to repeat a line could run code"],
+         "document or a web page that got her to repeat a line could run code",
+         "2026-12-25: run_python gave her code to `python -c` after a check of the names in it, and "
+         "the same things under other names (`o = open`) went through"],
         detect_text_run_as_code),
     Antibody(
         "cut_at_a_point",

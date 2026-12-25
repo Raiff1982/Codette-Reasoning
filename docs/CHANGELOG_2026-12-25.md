@@ -306,7 +306,8 @@ the computer she is on. A harmless one that creates an empty file did, on the pa
   an uploaded document, a web page, something pasted. In the code since 2026-09-28 at the latest. Whether it was
   ever used cannot be told from here; nothing suggests it.
 - **Fixed:** claims are parsed, and only plain arithmetic is taken from them. Nothing in them is run. **His
-  machine is protected once it has this version and is restarted.**
+  machine is protected once it has this version and is restarted.** *Amended the same day: from this one. There
+  was a second way in, below, and its fix came after PR #70 was merged.*
 - **Decimals are exact now.** 699 of 3,267 correct sums with two decimals were called wrong, "0.01 + 0.28 = 0.29"
   among them. None are now. "9^9^9 > 10^100" never came back; now it is "not verifiable".
 - **Right sums were reported as refuted** on the console: "0.5 + 0.25 = 0.75" for its piece "25 = 0", and laws and
@@ -322,3 +323,37 @@ is exact.
 
 **Checked, all three:** 51 more tests. Suite 1,998 passed, 5 failed; the same 5 as before. They were broken on
 purpose in 73 ways and the tests caught each one. Same two adapter test files left out as above.
+
+## Later the same day: her code tools could reach files and programs
+
+**Found while checking the pull request by hand,** because GitHub's security scan cannot start (the billing lock).
+`run_python` and `scratch_run` are for maths and text: "no file or system access", as the tool tells her. The
+check before a run reads names, so `open(...)` was refused and `o = open` was not. Of nine harmless tries on
+`main`, each making an empty file, only the plain `open(...)` was refused. The danger is the same as with the
+solver: text that steers her could act on the computer she is on. It has been so since 2026-09-28 at the latest.
+
+- **Fixed:** her code now runs inside `inference/run_guard.py`. Python announces every file, program, connection
+  and new module before it opens one, whatever name led there. The guard refuses them all.
+- **What she could do before is unchanged.** 166 snippets, 124 of them from Python's own documentation, print the
+  same with and without the guard on Python 3.10 to 3.14. Errors read the same apart from small things: Python's own
+  source lines are left out, and a warning now shows her line. A call takes about 35 ms longer.
+- **After a refusal** she keeps what was already printed, sees what was refused, and gets the same map of what she
+  has that a refused import gives.
+- **Ways round the guard:** 42 were tried on the five versions and none got through. The hardest to close was code
+  that waits until Python shuts down and has dropped its guards.
+- The antibody `text_run_as_code` now also sees text handed to `python -c`.
+- **Flagged, not changed:** `inference/codette_tool_system.py`, a proposed tool layer that was never adopted, has the
+  same weakness. Nothing imports it. It should not be switched on without the guard.
+
+**Limits:** Python's documentation says hooks like this are no complete sandbox, since a fault in Python itself could
+get past. A snippet can still use the processor and memory until the 10-second limit, see whether a path exists, and
+on Linux make a named pipe. **Not run on Windows.** To try it there, ask her to work something out with `run_python`.
+If the guard cannot start, nothing runs and she sees the error.
+
+**Checked:** 31 new tests. Suite 2,035 passed, 5 failed, on top of PRs #70 and #71; without this fix 2,004 passed and
+the same 5 failed. Broken on purpose in 30 ways, and the tests caught each one. In place of the scan, Bandit was run over the changed files, before and after: the only new
+finding is the guard's own `exec`, which is what it is for.
+
+**A slip, the assistant's.** Two of its searches today went through every JSON file in the repository, her cocoons
+folder and `data/dream_reports/` included. One printed parts of seven lines from a dream report. Nothing from them
+was used or is repeated here. The rule in `CLAUDE.md` now says how to search instead.

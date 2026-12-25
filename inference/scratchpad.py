@@ -17,7 +17,9 @@ It is also NOT new reach. `run_python` is AST-validated before execution:
 `open`, `eval`, `exec`, `compile`, `getattr` and dunder access are refused, and
 `os`, `sys`, `subprocess`, `pathlib`, `shutil`, `socket`, `importlib` and
 `pickle` cannot be imported. Verified 2026-08-16 against a real attempt of hers,
-which died at `import os`.
+which died at `import os`. *Amended 2026-12-25:* that check reads names, and the
+same things could be reached by other names. The code now also runs inside
+`run_guard.py`, which refuses the act itself.
 
 So `scratch_run` applies THE SAME VALIDATOR. Without that it is a one-line
 bypass: write `import os` into a file, then run the file. What the scratchpad

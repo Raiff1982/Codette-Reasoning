@@ -588,7 +588,7 @@ so the next session does not have to guess; if a bullet misreads him, he correct
 ## House rule: antibodies, and her two VISIBLE channels (added 2026-10-22)
 
 The same bug kept returning in slightly different places. A test for the instance fixed does not help against the next variant,
-so checks are written against the **class**: `reasoning_forge/antibodies.py` (four detectors, five since 2026-11-17 with `lifetime_over_window`, six since 2026-11-18 with `missing_method`, eight since 2026-12-25 with `text_run_as_code` and `cut_at_a_point`, each carrying the bug that taught
+so checks are written against the **class**: `reasoning_forge/antibodies.py` (four detectors, five since 2026-11-17 with `lifetime_over_window`, six since 2026-11-18 with `missing_method`, nine since 2026-12-25 with `text_run_as_code`, `cut_at_a_point` and `empty_read_as_absent`, each carrying the bug that taught
 it; report-only, never enforcing; reads Python source only and skips her stores). New fix, new class? Add an entry, with the
 instance that taught it and a detector that is verified to catch that instance's pre-fix code.
 
@@ -599,6 +599,9 @@ instance that taught it and a detector that is verified to catch that instance's
   the code, never a finding to act on.
 - **Never list or glob the shared cocoons folder directly**, not even filenames. Her dreams are in it. Go through
   `reasoning_forge.cocoon_files.conversation_cocoons`. (Slipped twice on 2026-10-22; nothing was opened or counted.)
+  *Again on 2026-12-25:* searches over every `*.json` in the repository went through this folder and `data/dream_reports/`, and
+  one printed parts of seven lines from a dream report. **Never search the whole repository for anything but code.** Name the
+  folders, or limit the search to `*.py` and `*.md`.
 - **Runtime state is not tracked.** `data/flags.jsonl`, `antibody_report.json`, `self_check_counts.json`,
   `tool_efficacy.json`, `background_jobs.json` are in `.gitignore`.
 - **Replies are stored whole, cut only on read, and the cut is stated** (`MAX_STORED_RESPONSE`, `response_cut_for_context`,
