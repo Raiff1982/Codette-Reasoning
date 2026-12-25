@@ -1101,7 +1101,9 @@ class ForgeEngine:
                     try:
                         self.unified_memory.store(
                             query=concept,
-                            response=synthesized_response[:2000],
+                            # Was [:2000] (2026-12-25): cut here, unmarked, before the
+                            # store, which keeps 20,000 and says so when it cuts.
+                            response=synthesized_response,
                             adapter="forge_single_safe",
                             domain=self._infer_problem_type(
                                 self._classify_query_domains_multi(concept)
@@ -2233,7 +2235,7 @@ class ForgeEngine:
                         try:
                             self.unified_memory.store(
                                 query=concept,
-                                response=synthesis[:2000],
+                                response=synthesis,      # was [:2000], as above
                                 adapter="forge_with_debate",
                                 domain=self._infer_problem_type(matched_domains),
                                 emotion=tag,
