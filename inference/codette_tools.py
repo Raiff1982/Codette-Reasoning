@@ -84,6 +84,8 @@ MAX_LINES = 200
 
 # Python execution timeout
 PYTHON_TIMEOUT = 10  # seconds
+# What her code runs inside (2026-12-25): it refuses files, programs and the network.
+RUN_GUARD = Path(__file__).resolve().with_name("run_guard.py")
 # physics_check (2026-12-16): the fast path takes under a second; this is a ceiling.
 PHYSICS_CHECK_TIMEOUT = 60  # seconds
 
@@ -1446,7 +1448,8 @@ def tool_run_python(code: str) -> str:
 
     try:
         result = subprocess.run(
-            [resolve_python_executable(), "-I", "-S", "-c", code],
+            [resolve_python_executable(), "-I", "-S", str(RUN_GUARD), ",".join(sorted(SAFE_PYTHON_MODULES)), code],
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
             timeout=PYTHON_TIMEOUT,
@@ -1456,6 +1459,8 @@ def tool_run_python(code: str) -> str:
         output = result.stdout
         if result.stderr:
             output += "\nSTDERR: " + result.stderr
+        if "is outside run_python" in result.stderr:
+            output += "\n" + _refusal("Error: that needs a file, a program, the network or another module.")
 
         if not output.strip():
             output = "(no output)"
