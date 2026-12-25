@@ -308,6 +308,14 @@ def detect_unguarded_cocoon_glob(sources: List[Source]) -> List[Lead]:
         if "cocoon" not in low or any(w in s.text for w in _GUARD_WORDS):
             continue
         for node in ast.walk(s.tree):
+            # 2026-12-25: last_session.py walked the folder with os.scandir, which this
+            # could not see because it only knew glob.
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
+                    and node.func.attr in ("scandir", "listdir", "iterdir", "walk") \
+                    and "cocoon" in ast.unparse(node).lower():
+                out.append(Lead(s.rel, node.lineno,
+                                f"walks a cocoons folder with {node.func.attr} without "
+                                "conversation_cocoons / is_private_envelope"))
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
                     and node.func.attr in ("glob", "rglob", "iglob"):
                 args = [a.value for a in node.args
@@ -558,7 +566,8 @@ ANTIBODIES: List[Antibody] = [
         "Code about cocoons globs *.json without the private-envelope guard, so it "
         "would open and count her encrypted dreams.",
         ["4b1bd70: five loaders walked the shared cocoons folder",
-         "95d8971: the cleanup utility did the same and was found only afterwards"],
+         "95d8971: the cleanup utility did the same and was found only afterwards",
+         "2026-12-25: last_session.py did it with os.scandir, which a glob-only check missed"],
         detect_unguarded_cocoon_glob),
     Antibody(
         "constructed_never_invoked",

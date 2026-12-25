@@ -110,6 +110,17 @@ def test_unguarded_cocoon_glob_flags_only_unguarded_code():
     assert A.detect_unguarded_cocoon_glob(_src(elsewhere)) == []     # nothing about cocoons
 
 
+def test_unguarded_walks_other_than_glob_are_seen_too():
+    # last_session.py before 2026-12-25
+    walk = ("import os\ndef _index(cocoon_dir):\n    return [e.path for e in os.scandir(cocoon_dir)\n"
+            "            if e.name.endswith('.json')]\n")
+    assert len(A.detect_unguarded_cocoon_glob(_src(walk))) == 1
+    assert A.detect_unguarded_cocoon_glob(_src(
+        "import os\ndef parts(cocoon_id, root):\n    return os.listdir(root)\n")) == []
+    assert A.detect_unguarded_cocoon_glob(_src(
+        walk + "from reasoning_forge.cocoon_files import is_private_envelope\n")) == []
+
+
 # ── constructed, never invoked ───────────────────────────────────────────────
 
 def test_constructed_never_invoked_flags_the_dead_component_only():
