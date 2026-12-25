@@ -280,7 +280,7 @@ class ForgeEngine:
         )
 
         # Initialize Phase 2: Memory-weighted adapter selection
-        if enable_memory_weighting and living_memory:
+        if enable_memory_weighting and living_memory is not None:
             self.memory_weighting = MemoryWeighting(living_memory)
             # === Phase 4: Wire into conflict engine for experience-aware strength ===
             self.conflict_engine.memory_weighting = self.memory_weighting
@@ -988,7 +988,9 @@ class ForgeEngine:
                 logger.debug(f"[forge_single_safe] Resonance skipped: {e}")
 
         # ── Dynamic memory write (v2.1: build_cocoon when available) ────────
-        if getattr(self, 'memory_kernel', None):
+        # `is not None`, here and below: the kernel has __len__, so an empty one is
+        # falsy and a fresh copy never stored its first memory (2026-12-25).
+        if getattr(self, 'memory_kernel', None) is not None:
             try:
                 tag, imp = self._classify_cocoon_metadata(
                     concept, synthesized_response, intent_vector, aegis_result
@@ -1455,7 +1457,7 @@ class ForgeEngine:
         logger.debug(f"  Domain routing: {matched_domains} → {[a.name for a in selected_agents]}")
 
         # ── Drift-triggered intervention ─────────────────────────────────────
-        if self.drift_detector and getattr(self, 'memory_kernel', None):
+        if self.drift_detector and getattr(self, 'memory_kernel', None) is not None:
             try:
                 _drift_report = self.drift_detector.detect(self.memory_kernel)
                 self._epsilon_trend_history.append(_drift_report.epsilon_trend)
@@ -1512,7 +1514,7 @@ class ForgeEngine:
         intent_vector = {}
         logger.info("[L1] Memory Recall...")
         prior_insights = []
-        if hasattr(self, 'memory_kernel') and self.memory_kernel:
+        if hasattr(self, 'memory_kernel') and self.memory_kernel is not None:
             try:
                 prior_insights = self.memory_kernel.recall_important(min_importance=7)
                 logger.info(f"  Recalled {len(prior_insights)} prior insights")
@@ -2117,7 +2119,7 @@ class ForgeEngine:
                 epistemic_report[_dst] = intent_vector[_src]
         safety_notes = {"guardian_valid": guardian_valid}
         _cocoon_id = None
-        if hasattr(self, 'memory_kernel') and self.memory_kernel:
+        if hasattr(self, 'memory_kernel') and self.memory_kernel is not None:
             try:
                 if _V21_AVAILABLE:
                     tag, imp = self._classify_cocoon_metadata(

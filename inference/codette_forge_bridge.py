@@ -169,7 +169,7 @@ class CodetteForgeBridge:
         self.classifier = QueryClassifier()
 
         # Wire cocoon memories into orchestrator so they enrich LLM prompts
-        if hasattr(self.forge, 'memory_kernel') and self.forge.memory_kernel:
+        if hasattr(self.forge, 'memory_kernel') and self.forge.memory_kernel is not None:
             self.orchestrator.set_memory_kernel(self.forge.memory_kernel)
             if self.verbose:
                 print(f"[PHASE6] Memory kernel wired to orchestrator ({len(self.forge.memory_kernel)} cocoon memories)")
