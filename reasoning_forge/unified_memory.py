@@ -279,6 +279,20 @@ class UnifiedMemory:
             d["response_chars"] = len(resp)
         return d
 
+    def read_full(self, cocoon_id: str) -> Optional[Dict]:
+        """One stored exchange, uncut, by id. None when it is not there.
+
+        For memory_pointer.reread, which pages it. Recall keeps using _read_dict."""
+        row = self._conn.execute(
+            "SELECT id, query, response, timestamp, metadata_json FROM cocoons WHERE id = ?",
+            (cocoon_id,)).fetchone()
+        if row is None:
+            return None
+        d = dict(row)
+        d["metadata"] = json.loads(d.pop("metadata_json") or "{}")
+        d["truncated"] = bool(d["metadata"].get("truncated"))
+        return d
+
     @classmethod
     def cut_status(cls, cocoon: Dict) -> str:
         """'cut' (stored reply was shortened), 'legacy_cap' (exactly the old 2,000

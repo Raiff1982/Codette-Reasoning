@@ -111,6 +111,14 @@ def _cut_for_context(wrapped: dict) -> dict:
     return wrapped
 
 
+def _handed_out(wrapped: dict, file) -> dict:
+    """A recalled exchange with the id of the file it came from (2026-12-25), so an
+    excerpt of it can point back to the whole. A copy; the stored record is untouched."""
+    w = dict(_cut_for_context(wrapped))
+    w.setdefault("id", Path(file).stem)
+    return w
+
+
 class CognitionCocooner:
     """
     Encapsulates active "thoughts" as persistable "cocoons".
@@ -569,6 +577,24 @@ class CognitionCocooner:
             return True
         return False
 
+    def read_full(self, cocoon_id: str) -> Optional[Dict]:
+        """One conversation cocoon's exchange, uncut, by id. None when it is not there.
+
+        Her encrypted cocoons share this folder: the type tag is checked first and
+        such a file is never opened, and the answer is the same None as a missing one."""
+        from reasoning_forge.cocoon_files import is_private_envelope
+        cid = str(cocoon_id or "")
+        if not cid.startswith("cocoon_") or not cid.replace("_", "").replace("-", "").isalnum():
+            return None
+        file = Path(self.storage_path) / f"{cid}.json"
+        if is_private_envelope(file):       # also True for a missing file
+            return None
+        with open(file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not str(data.get("type") or "").startswith("reasoning"):
+            return None
+        return dict(data.get("wrapped") or {})
+
     def get_recent_reasoning(self, limit: int = 5) -> List[Dict]:
         """
         Get recent reasoning cocoons for context enrichment.
@@ -586,7 +612,7 @@ class CognitionCocooner:
                 # 2026-10-22: was == "reasoning", which skipped every v3 cocoon ("reasoning_v3")
                 # since the schema moved; match the family, as unified_memory already does.
                 if str(cocoon.get("type") or "").startswith("reasoning"):
-                    reasoning_cocoons.append(_cut_for_context(cocoon["wrapped"]))
+                    reasoning_cocoons.append(_handed_out(cocoon["wrapped"], file))
                     if len(reasoning_cocoons) >= limit:
                         break
             except Exception:
@@ -655,7 +681,7 @@ class CognitionCocooner:
                 # Count keyword overlap
                 overlap = sum(1 for w in query_words if w in cocoon_text)
                 if overlap >= min_overlap:
-                    scored.append((overlap, wrapped))
+                    scored.append((overlap, _handed_out(wrapped, file)))
             except Exception:
                 continue
 
@@ -666,4 +692,4 @@ class CognitionCocooner:
             # No relevant matches — fall back to recent
             return self.get_recent_reasoning(limit=max_results)
 
-        return [_cut_for_context(item[1]) for item in scored[:max_results]]
+        return [item[1] for item in scored[:max_results]]

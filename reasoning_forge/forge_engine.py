@@ -1661,10 +1661,13 @@ class ForgeEngine:
             try:
                 relevant = self.cocooner.recall_relevant(concept, max_results=memory_budget)
                 if relevant:
+                    from reasoning_forge import memory_pointer
+                    memory_pointer.begin_turn(from_server=False)
                     cocoon_lines = []
                     for cocoon in relevant:
                         q = cocoon.get("query", "")[:100]
-                        r = cocoon.get("response", "")[:200]
+                        # Was response[:200], cut without saying so (2026-12-25).
+                        r = memory_pointer.excerpt(cocoon, self.cocooner)
                         adapter = cocoon.get("adapter", "unknown")
                         if q and r:
                             cocoon_lines.append(

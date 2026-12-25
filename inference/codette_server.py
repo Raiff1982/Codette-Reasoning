@@ -1661,6 +1661,12 @@ def _worker_thread():
                 if governor_decision:
                     memory_budget = governor_decision.memory_budget
                 enriched_query = query
+                # Her re-reads (the `reread` tool) refill once per turn, before recall.
+                try:
+                    from reasoning_forge import memory_pointer
+                    memory_pointer.begin_turn()
+                except Exception as _mp_e:
+                    print(f"  [RECALL] re-read budget not refilled: {_mp_e}", flush=True)
 
                 # ── The ladder: what she came in with, read once on surfacing ──
                 # First turn only, so it costs nothing thereafter. This is
@@ -1930,9 +1936,12 @@ def _worker_thread():
 
                     memory_lines = []
                     if relevant_cocoons:
+                        from reasoning_forge.memory_pointer import excerpt as _excerpt
                         for cocoon in relevant_cocoons:
                             q = cocoon.get("query", "")[:100]
-                            r = cocoon.get("response", "")[:200]
+                            # Was response[:200], cut without saying so (2026-12-25).
+                            # Now the cut is stated, with a handle `reread` can open.
+                            r = _excerpt(cocoon, _unified_memory or cocooner)
                             if q and r:
                                 memory_lines.append(f"- Q: {q}\n  A: {r}")
                             memory_context_summary["recalled_cocoons_used"] += 1
