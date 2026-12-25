@@ -127,6 +127,11 @@ def test_the_full_sandbox_still_applies_through_the_scratchpad(code):
     assert "Nothing ran" in out
 
 
+def test_a_scratch_file_runs_inside_the_guard(tmp_path):
+    sp.write("t.py", f"o = open\no('{(tmp_path / 'made').as_posix()}', 'w')")
+    assert "is outside run_python" in sp.run("t.py") and not (tmp_path / "made").exists()
+
+
 def test_the_validator_is_literally_the_run_python_one():
     """Not a copy. A second implementation would drift, and drift here is a hole."""
     from inference.codette_tools import _validate_python_snippet
