@@ -240,7 +240,7 @@ class CognitionCocooner:
         if not file_path.exists():
             raise FileNotFoundError(f"Cocoon {cocoon_id} not found.")
 
-        with open(file_path, "r") as f:
+        with open(file_path, "r", encoding="utf-8") as f:
             cocoon = json.load(f)
 
         return cocoon["wrapped"]
@@ -283,7 +283,7 @@ class CognitionCocooner:
         if not file_path.exists():
             raise FileNotFoundError(f"Cocoon {cocoon_id} not found.")
 
-        with open(file_path, "r") as f:
+        with open(file_path, "r", encoding="utf-8") as f:
             cocoon = json.load(f)
 
         decrypted = self.fernet.decrypt(cocoon["wrapped"].encode()).decode()
@@ -607,7 +607,7 @@ class CognitionCocooner:
         for file in sorted(conversation_cocoons(self.storage_path),
                           key=lambda f: f.stat().st_mtime, reverse=True):
             try:
-                with open(file, "r") as f:
+                with open(file, "r", encoding="utf-8") as f:
                     cocoon = json.load(f)
                 # 2026-10-22: was == "reasoning", which skipped every v3 cocoon ("reasoning_v3")
                 # since the schema moved; match the family, as unified_memory already does.
@@ -667,7 +667,7 @@ class CognitionCocooner:
         for file in sorted(conversation_cocoons(self.storage_path),
                           key=lambda f: f.stat().st_mtime, reverse=True)[:200]:
             try:
-                with open(file, "r") as f:
+                with open(file, "r", encoding="utf-8") as f:
                     cocoon = json.load(f)
                 if not str(cocoon.get("type") or "").startswith("reasoning"):
                     continue

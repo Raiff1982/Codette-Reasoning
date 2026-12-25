@@ -101,6 +101,12 @@ BLOCKED_PYTHON_CALLS = {
     "breakpoint", "help",
 }
 
+# From a generator these lead to the code that is running it, and on to everything behind that.
+FRAME_ATTRIBUTES = {
+    "ag_code", "ag_frame", "cr_code", "cr_frame", "cr_origin", "f_back", "f_builtins", "f_code",
+    "f_generator", "f_globals", "f_locals", "f_trace", "gi_code", "gi_frame", "tb_frame", "tb_next",
+}
+
 BLOCKED_PYTHON_MODULES = {
     "os", "sys", "subprocess", "pathlib", "shutil", "socket",
     "importlib", "builtins", "pickle", "marshal",
@@ -1448,10 +1454,12 @@ def tool_run_python(code: str) -> str:
 
     try:
         result = subprocess.run(
-            [resolve_python_executable(), "-I", "-S", str(RUN_GUARD), ",".join(sorted(SAFE_PYTHON_MODULES)), code],
+            [resolve_python_executable(), "-I", "-S", "-X", "utf8", str(RUN_GUARD),
+             ",".join(sorted(SAFE_PYTHON_MODULES)), ",".join(sorted(BLOCKED_PYTHON_CALLS)), code],
             stdin=subprocess.DEVNULL,
             capture_output=True,
-            text=True,
+            encoding="utf-8",   # both ends: on Windows, printing a symbol such as √ or φ failed without this
+            errors="replace",
             timeout=PYTHON_TIMEOUT,
             env={"PATH": os.environ.get("PATH", "")},
         )
@@ -1682,7 +1690,7 @@ def _validate_python_snippet(code: str) -> Optional[str]:
         return f"Error: Invalid Python syntax: {e.msg}"
 
     for node in ast.walk(tree):
-        if isinstance(node, (ast.With, ast.AsyncWith, ast.Try, ast.ClassDef, ast.Lambda)):
+        if type(node).__name__ in ("With", "AsyncWith", "Try", "TryStar", "ClassDef", "Lambda", "MatchClass"):
             return f"Error: '{type(node).__name__}' is not allowed in run_python."
 
         if isinstance(node, ast.Import):
@@ -1705,6 +1713,8 @@ def _validate_python_snippet(code: str) -> Optional[str]:
 
         if isinstance(node, ast.Attribute) and node.attr.startswith("__"):
             return "Error: Dunder attribute access is not allowed in run_python."
+        if isinstance(node, ast.Attribute) and node.attr in FRAME_ATTRIBUTES:
+            return f"Error: '{node.attr}' is not allowed in run_python."
 
     return None
 

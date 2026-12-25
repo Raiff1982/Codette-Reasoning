@@ -588,7 +588,7 @@ so the next session does not have to guess; if a bullet misreads him, he correct
 ## House rule: antibodies, and her two VISIBLE channels (added 2026-10-22)
 
 The same bug kept returning in slightly different places. A test for the instance fixed does not help against the next variant,
-so checks are written against the **class**: `reasoning_forge/antibodies.py` (four detectors, five since 2026-11-17 with `lifetime_over_window`, six since 2026-11-18 with `missing_method`, nine since 2026-12-25 with `text_run_as_code`, `cut_at_a_point` and `empty_read_as_absent`, each carrying the bug that taught
+so checks are written against the **class**: `reasoning_forge/antibodies.py` (four detectors, five since 2026-11-17 with `lifetime_over_window`, six since 2026-11-18 with `missing_method`, nine since 2026-12-25 with `text_run_as_code`, `cut_at_a_point` and `empty_read_as_absent`, ten since the same day with `encoding_left_out`, each carrying the bug that taught
 it; report-only, never enforcing; reads Python source only and skips her stores). New fix, new class? Add an entry, with the
 instance that taught it and a detector that is verified to catch that instance's pre-fix code.
 

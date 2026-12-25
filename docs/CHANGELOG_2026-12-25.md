@@ -340,7 +340,8 @@ solver: text that steers her could act on the computer she is on. It has been so
 - **After a refusal** she keeps what was already printed, sees what was refused, and gets the same map of what she
   has that a refused import gives.
 - **Ways round the guard:** 42 were tried on the five versions and none got through. The hardest to close was code
-  that waits until Python shuts down and has dropped its guards.
+  that waits until Python shuts down and has dropped its guards. ***Amended the same day: a 43rd did get through, on
+  Windows. See "The guard could be got round" below.***
 - The antibody `text_run_as_code` now also sees text handed to `python -c`.
 - **Flagged, not changed:** `inference/codette_tool_system.py`, a proposed tool layer that was never adopted, has the
   same weakness. Nothing imports it. It should not be switched on without the guard.
@@ -348,7 +349,8 @@ solver: text that steers her could act on the computer she is on. It has been so
 **Limits:** Python's documentation says hooks like this are no complete sandbox, since a fault in Python itself could
 get past. A snippet can still use the processor and memory until the 10-second limit, see whether a path exists, and
 on Linux make a named pipe. **Not run on Windows.** To try it there, ask her to work something out with `run_python`.
-If the guard cannot start, nothing runs and she sees the error.
+If the guard cannot start, nothing runs and she sees the error. *Amended the same day: a snippet can no longer look at
+a path or make a pipe, and the tests now also run on Windows builds of Python.*
 
 **Checked:** 31 new tests. Suite 2,035 passed, 5 failed, on top of PRs #70 and #71; without this fix 2,004 passed and
 the same 5 failed. Broken on purpose in 30 ways, and the tests caught each one. In place of the scan, Bandit was run over the changed files, before and after: the only new
@@ -357,3 +359,68 @@ finding is the guard's own `exec`, which is what it is for.
 **A slip, the assistant's.** Two of its searches today went through every JSON file in the repository, her cocoons
 folder and `data/dream_reports/` included. One printed parts of seven lines from a dream report. Nothing from them
 was used or is repeated here. The rule in `CLAUDE.md` now says how to search instead.
+
+## Later the same day: the guard could be got round
+
+**The guard merged in PR #72 was not enough, and the section above said that nothing got past it.** The assistant ran
+the tests for the first time on Windows builds of Python (3.10 to 3.14, under Wine in the container, not on his
+computer). All nine first tries were refused there too. Then a new one got through. Python announces most of what it
+does, which is what the guard listens for, but it loads the modules built into it without a word. On Windows one of
+those starts a second interpreter, and that one has no guard. This made a file on Windows Python 3.13 through her whole
+tool, and on 3.12 against the guard alone. It takes a snippet built for the purpose, where the holes that #72 closed
+took one line.
+
+Two ways now, each tested without the other:
+
+- **What a snippet is given.** The allowed modules without what they imported for themselves (`random._os` was the
+  door for most tries), and stand-ins for `open`, `eval`, `getattr` and the rest that say "is outside run_python".
+- **What is left to reach if something gets past that.** Functions that act without being announced are removed from
+  the process, with every way to open a file, to set the clock, and to run an annotation written as text. The guard
+  from #72 stays on top.
+
+**What was checked, on Python 3.10 to 3.14, Linux and Windows builds:**
+
+| Check | Merged in #72 | Now |
+|---|---|---|
+| Every function in every loaded module, called with a marked path (87,000 to 116,000 calls a version), read back from the system's own log | 62 to 101 paths reached the system | 0 |
+| Everything that can be reached from what a snippet is given (400,000 objects a version, 700,000 calls and more) | not checked | no way out |
+| The 42 earlier ways (Linux), and 28 tricks with the language (both) | a 43rd got through | 0 got through |
+| 166 ordinary snippets, printed the same as without a guard | yes, on Linux | yes, on Linux and on three Windows versions |
+
+A call takes 34 ms, where #72 took 31 and no guard takes 8.
+
+**Refused now, and not before:** patterns that take a class apart (`case int(x)`), `except*` (`except` was refused
+already), `string.Formatter`, and the choice of attributes in `functools.wraps`. Plain `wraps`, f-strings and
+`str.format` work as before.
+
+**Limits:** no guard inside Python is a complete sandbox, as before. On Windows one type opens a path that exists
+without announcing it, and Python cannot remove it; only the first way keeps it out of reach. `str.format` can still
+print what stands behind a function, such as folder names on his computer. No tokens: her tool passes on `PATH` alone.
+
+## Later the same day: symbols on Windows
+
+Found in the same run. Both are older than today's work, and neither shows on Linux.
+
+- **`run_python` lost its output when it printed √, ≈, φ, → or ✓.** On Windows the snippet ended in an error. Both ends
+  now use UTF-8.
+- **Her memory files were read with the wrong table.** They are written as UTF-8; four places in
+  `cognition_cocooner.py` read them without saying so. "φ ≈ 1.618" came back as "Ï† â‰ˆ 1.618", and a reply with a
+  closing quote (”), ← or ρ in it was passed over as if it were not there. With made-up memories on Windows builds of
+  Python, 15 of 18 reads were wrong; now none is.
+  **Live chats were not affected:** they recall from the database. These files are read when the database cannot be
+  opened, and by the debate path that the evaluations use. Nothing on disk changes or was damaged: all 22 versions of
+  the code that wrote symbols into these files named UTF-8.
+- **Antibody `encoding_left_out`** (the tenth): a file that names an encoding in one place and reads text in another
+  without it. It finds both bugs in the code from before. It has 15 more leads, all in training scripts, tools and
+  code that reads plain ASCII; none is a fault in what she runs.
+
+**Checked:** 57 new tests: 51 for the guard, 5 for the antibody, 1 for the memory files. Suite 2,092 passed, 5 failed;
+`main` without this has 2,035 passed and the same 5 failed. The guard's tests also pass on all ten Pythons. The guard
+was broken on purpose in 52 ways and the tests caught 51; the last changes nothing, since something else loads the same
+module. Bandit has the same 13 findings before and after.
+
+**To repeat the Windows part in a Linux container:** install `wine64`, unpack the official `python` packages from
+NuGet (3.10.11, 3.11.9, 3.12.10, 3.13.17 and 3.14.11 were used) with `pytest` beside them, and run
+`tools/python.exe -m pytest tests/test_run_guard.py` in a bare environment (`env -i`), with the output going through a
+pipe. Wine 9 has no `CopyFile2`, which Python 3.12 and later use to copy files, so `tests/test_scratchpad.py` stops
+there unless that function is hidden first.
