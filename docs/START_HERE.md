@@ -25,6 +25,10 @@ container's proxy; same on `main`), 7 skipped, 1 xfailed.
 > ready when #70 was merged, so it came in a pull request of its own, and **needs its own update and restart.** It was
 > not run on Windows: after that restart, ask her to work something out with `run_python`. The first restart gives imported memories their real dates back, once, after copying the store to
 > `data/codette_memory.before_date_restore.db`. Check the console line for the counts.
+> **Amended a fourth time the same day: one more update and restart after the next pull request.** #72 is merged, but on
+> Windows a snippet built for the purpose could still get round its guard, and `run_python` lost its output when it
+> printed a symbol such as √ or φ. Both are fixed on the branch. The tests now also run on Windows builds of Python,
+> though not on his computer: the live try with `run_python` is still open.
 > - **His decisions** (details in the changelog): ~~whether to repair the dates of memories imported
 >   from the old files;~~ (*yes, done*) ~~whether the in-session tracker should stop replacing an earlier answer
 >   with the newest;~~ (*yes, done*) what to do about Colleen's repetition rule on long replies; ~~whether "Do NOT
