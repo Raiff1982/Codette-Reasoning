@@ -92,6 +92,11 @@ def excerpt(cocoon: Dict, store, limit: int = EXCERPT_CHARS) -> str:
     return f"{text[:limit]} [first {limit} of {total:,} characters{pointer}]"
 
 
+# Under the memories in her prompt, in the server and in the forge. Both used to end with
+# an order to be consistent with them. Being recalled does not make a memory right.
+HERS_TO_WEIGH = "These are records from memory. How much they count here is yours to judge."
+
+
 def _when(ts) -> str:
     try:
         return datetime.fromtimestamp(float(ts)).strftime("%Y-%m-%d %H:%M")
@@ -99,15 +104,13 @@ def _when(ts) -> str:
         return "date not recorded"
 
 
-def said_when(memory: Dict, store=None) -> str:
+def said_when(memory: Dict) -> str:
     """When a memory was said, or that this is not known.
 
-    Exchanges imported before 2026-12-25 carry the date of the import; a store that
-    can tell (UnifiedMemory.import_date) is asked, so that is not shown as the date
-    she said it."""
-    imported = memory.get("imported_at")
-    if not imported and hasattr(store, "import_date"):
-        imported = store.import_date(memory)
+    An imported one whose file has no date is marked with the moment of the import
+    (UnifiedMemory), and that is not shown as the date it was said."""
+    meta = memory.get("metadata")
+    imported = meta.get("imported_at") if isinstance(meta, dict) else None
     if imported:
         return f"date not recorded (imported {_when(imported)[:10]})"
     return _when(memory.get("timestamp"))

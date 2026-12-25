@@ -1238,31 +1238,22 @@ class OpenVINOBackend:
         except Exception:
             pass
         try:
-            from reasoning_forge.grounding import verify, Verdict
+            from reasoning_forge.grounding import refuted_sentences
             self.last_synth_conflicts["grounding_available"] = True
             # Only sentences a solver can actually formalize come back as
             # anything other than UNVERIFIABLE, and ~100% of her qualitative
             # sentences are unformalizable. So this is expected to be silent
             # almost always, and its silence is not evidence of correctness.
+            #
+            # 2026-12-25: this cut at every full stop, so the correct sum
+            # "0.5 + 0.25 = 0.75" was reported as refuted, for its piece "25 = 0".
             for _name, _text in perspectives.items():
-                if not _text:
-                    continue
-                for _sent in str(_text).split("."):
-                    _s = _sent.strip()
-                    if not _s or len(_s) > 200:
-                        continue
-                    try:
-                        _r = verify(_s)
-                    except Exception:
-                        continue
-                    if _r.verdict == Verdict.REFUTED:
-                        self.last_synth_conflicts["refuted_claims"].append(
-                            {"lens": _name, "claim": _s[:160]})
-        except ImportError:
+                self.last_synth_conflicts["refuted_claims"] += [
+                    {"lens": _name, "claim": _s[:160]} for _s in refuted_sentences(_text)]
+        except Exception as e:
             # Absence says so rather than reading as "nothing was refuted".
             self.last_synth_conflicts["grounding_available"] = False
-        except Exception:
-            pass
+            print(f"  [SYNTH] arithmetic not checked: {type(e).__name__}: {e}", flush=True)
 
         if self.last_synth_conflicts["contested_facts"]:
             print(f"  [SYNTH] {len(self.last_synth_conflicts['contested_facts'])} "

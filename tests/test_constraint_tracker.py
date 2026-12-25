@@ -81,6 +81,7 @@ def test_constraint_enforcer():
     response = "First sentence. Second sentence. Third sentence."
     count = enforcer.sentence_count(response)
     assert count >= 3
+    assert count == 3 and enforcer.sentence_count("It costs $0.05.") == 1 and enforcer.sentence_count("") == 0
     print(f"[PASS] Sentence count: {count} sentences")
 
 

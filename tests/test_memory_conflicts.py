@@ -157,9 +157,7 @@ def test_a_difference_past_the_excerpt_is_quoted_and_can_be_opened(mem):
 
 
 def test_an_import_date_is_not_shown_as_the_date_it_was_said(mem):
-    _said(mem, BALL, "The ball costs $0.50.")
-    for i in range(12):
-        mem.store(f"filler {i}", "x", timestamp=MARCH + i / 100)
+    mem.store(BALL, "The ball costs $0.50.", timestamp=MARCH, metadata={"imported_at": MARCH})
     _said(mem, BALL, "The ball costs $0.05.", day=60)
     assert "- date not recorded (imported 2026-03-02)" in _show(mem).text
 
@@ -199,15 +197,29 @@ def _file_store(folder, *exchanges):
     return c
 
 
+def test_an_answer_said_twice_is_not_listed_twice(mem):
+    """Its copy would stand in the ordinary list below the comparison, and tilt it."""
+    _said(mem, BALL, "The ball costs $0.05.")
+    _said(mem, BALL, "The ball costs $0.05.", day=1)
+    _said(mem, BALL, "The ball costs $0.50.", day=2)
+    other = _said(mem, "What does a ball weigh?", "About 160 grams.")
+    out = mc.side_by_side(mem.recall_relevant(ASK, 5), mem, ASK)
+    everything = mem.recall_recent(10)
+    assert out.shown == 2 and [m["query"] for m in everything if m not in out] == ["What does a ball weigh?"]
+
+
 def test_the_file_store_works_too(tmp_path):
     c = _file_store(tmp_path, (BALL, "The ball costs $0.50."), (BALL, "The ball costs $0.05."))
     out = mc.side_by_side(c.recall_relevant(ASK, 1), c, ASK)
     assert out.shown == 2 and not out.failed
 
 
-def test_the_forge_puts_both_in_its_prompt_once(tmp_path, monkeypatch):
+@pytest.fixture
+def forge(tmp_path, monkeypatch):
+    """Asks the forge, with these exchanges on file, and gives the prompt it built."""
     import reasoning_forge.unified_memory as um
     from reasoning_forge.forge_engine import ForgeEngine
+    from reasoning_forge.memory_kernel import LivingMemoryKernel, MemoryCocoon
     monkeypatch.setattr(um, "DB_PATH", tmp_path / "memory.db")    # her memory is not a test fixture
     prompts = []
 
@@ -216,17 +228,31 @@ def test_the_forge_puts_both_in_its_prompt_once(tmp_path, monkeypatch):
             prompts.append(q)
             return {"response": "Five cents.", "adapter": "mock", "tokens": 3}
 
-    eng = ForgeEngine(orchestrator=Orch())
-    eng.cocooner = _file_store(tmp_path / "c", (BALL, "The ball costs $0.50."), (BALL, "The ball costs $0.05."),
-                               ("What does a ball weigh?", "A cricket ball weighs 160 grams, whatever its cost."))
-    if getattr(eng, "code7e", None) is not None:
-        eng.code7e.memory_path = str(tmp_path / "code7e.json")
-    eng.forge_with_debate("How much does the ball cost?")
-    prompt = next(p for p in prompts if "# MEMORY CONTEXT" in p)
+    def ask(*exchanges, insight=None):
+        kernel = LivingMemoryKernel()
+        if insight:
+            kernel.store(MemoryCocoon(title="Prices", content=insight, emotional_tag="neutral", importance=8))
+        eng = ForgeEngine(orchestrator=Orch(), living_memory=kernel)
+        eng.cocooner = _file_store(tmp_path / "c", *exchanges)
+        if getattr(eng, "code7e", None) is not None:
+            eng.code7e.memory_path = str(tmp_path / "code7e.json")
+        eng.forge_with_debate("How much does the ball cost?")
+        return next(p for p in prompts if "# MEMORY CONTEXT" in p)
+    return ask
+
+
+def test_the_forge_puts_both_in_its_prompt_once(forge):
+    prompt = forge((BALL, "The ball costs $0.50."), (BALL, "The ball costs $0.05."),
+                   ("What does a ball weigh?", "A cricket ball weighs 160 grams, whatever its cost."))
     assert prompt.count(mc.HEADING) == 1
     assert prompt.count("The ball costs $0.50.") == prompt.count("The ball costs $0.05.") == 1
     assert "160 grams" in prompt                                  # the ordinary list is still there
-    assert "stay consistent" not in prompt.lower() and "Some of your past replies differ" in prompt
+    assert "consistent" not in prompt.lower() and prompt.rstrip().endswith(mp.HERS_TO_WEIGH)
+
+
+def test_the_forge_with_an_insight_and_no_exchange(forge):
+    prompt = forge(insight="Let x be the ball.")
+    assert "Let x be the ball." in prompt and prompt.rstrip().endswith(mp.HERS_TO_WEIGH)
 
 
 def test_the_server_uses_it():
@@ -236,6 +262,5 @@ def test_the_server_uses_it():
     for part in ("side_by_side(relevant_cocoons, _unified_memory or cocooner, query)",
                  # `cocooner` is undefined on a turn that recalled nothing
                  "if relevant_cocoons else SideBySide())",
-                 "if cocoon in differing:", "sections.append(differing.text)",
-                 "Some of them differ, as marked."):
+                 "if cocoon in differing:", "sections.append(differing.text)"):
         assert src.count(part) == 1, part

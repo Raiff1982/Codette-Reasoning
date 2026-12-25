@@ -29,6 +29,18 @@ class TestNegativeEvidence(unittest.TestCase):
         self.assertIs(r.value, False)
         self.assertIn("corrects", r.reason)
 
+    def test_plain_ways_of_saying_wrong_are_heard_and_polite_noes_are_not(self):
+        """2026-12-25: each of these was read the other way round."""
+        prev = ("How much does the ball cost?", "The ball costs ten cents.")
+        for said in ("you're wrong", "That is incorrect.", "that can't be right",
+                     "That\u2019s not what I asked", "your wrong about the bat"):
+            with self.subTest(said):
+                self.assertIs(classify_engagement(*prev, said).value, False)
+        for said in ("no worries, I will look it up", "No, thank you.", "No one plays it like Hendrix.",
+                     "That's not bad at all!"):
+            with self.subTest(said):
+                self.assertIsNot(classify_engagement(*prev, said).value, False)
+
     def test_not_what_i_asked_is_negative(self):
         r = classify_engagement(
             "How do I reset the optimizer state?",

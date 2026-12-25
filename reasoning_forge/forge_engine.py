@@ -37,6 +37,7 @@ from reasoning_forge.problem_generator import ProblemGenerator
 from reasoning_forge.epistemic_metrics import EpistemicMetrics
 from reasoning_forge.token_confidence import TokenConfidenceEngine
 from reasoning_forge.conflict_engine import ConflictEngine, ConflictTracker
+from reasoning_forge import memory_pointer
 from reasoning_forge.memory_weighting import MemoryWeighting
 from reasoning_forge.coherence_field import CoherenceFieldGamma
 from reasoning_forge.quantum_spiderweb import QuantumSpiderweb
@@ -1659,12 +1660,10 @@ class ForgeEngine:
                 logger.info(f"  Injected {len(insight_lines)} prior insights into prompt")
 
         # Inject relevant reasoning cocoons (past Q&A exchanges)
-        some_differ = False
         if hasattr(self, 'cocooner') and self.cocooner:
             try:
                 relevant = self.cocooner.recall_relevant(concept, max_results=memory_budget)
                 if relevant:
-                    from reasoning_forge import memory_pointer
                     from reasoning_forge.memory_conflicts import side_by_side
                     memory_pointer.begin_turn(from_server=False)
                     # Memories that disagree come as one dated block (2026-12-25).
@@ -1691,7 +1690,6 @@ class ForgeEngine:
                         )
                         logger.info(f"  Injected {len(cocoon_lines)} relevant cocoons into prompt")
                     if differing.text:
-                        some_differ = True
                         memory_context_parts.append(differing.text)
                         logger.info(f"  {differing.shown} memories that differ shown side by side")
             except Exception as e:
@@ -1700,16 +1698,9 @@ class ForgeEngine:
         # Build the enriched query
         if memory_context_parts:
             enriched_concept = (
-                concept + "\n\n---\n" +
-                # Nobody can be consistent with two memories that disagree (2026-12-25).
-                ("# MEMORY CONTEXT (your own past reasoning)\n" if some_differ else
-                 "# MEMORY CONTEXT (your own past reasoning — use this to stay consistent)\n") +
+                concept + "\n\n---\n# MEMORY CONTEXT (your own past reasoning)\n" +
                 "\n\n".join(memory_context_parts) +
-                "\n---\n\n"
-                "Use your memory context above to inform your response. " +
-                ("Some of your past replies differ, as marked. " if some_differ else
-                 "Stay consistent with your past insights. ") +
-                "If relevant, build on what you've already reasoned about."
+                "\n---\n\n" + memory_pointer.HERS_TO_WEIGH
             )
         else:
             enriched_concept = concept

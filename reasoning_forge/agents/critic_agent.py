@@ -180,7 +180,7 @@ Provide a JSON assessment with:
         score += min(0.2, connective_count * 0.025)
 
         # Sentence variety (std dev of sentence lengths)
-        sentences = [s.strip() for s in re.split(r'[.!?]+', text) if s.strip()]
+        sentences = [s for s in re.split(r'(?<=[.!?])\s+', text.strip()) if s]
         if len(sentences) >= 3:
             lengths = [len(s.split()) for s in sentences]
             mean_len = sum(lengths) / len(lengths)

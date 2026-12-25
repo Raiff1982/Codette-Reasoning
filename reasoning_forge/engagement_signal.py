@@ -47,7 +47,7 @@ from typing import Optional, Tuple
 
 __all__ = [
     "classify_engagement", "EngagementResult", "push_off",
-    "classify_from_history",
+    "classify_from_history", "rejects_previous",
 ]
 
 # Explicit rejection of the previous answer. Anchored at the start of the
@@ -55,7 +55,12 @@ __all__ = [
 # reason to think that") does not trip it.
 _CORRECTION = re.compile(
     r"(?:^|[.;!?]\s+)\s*(?:"
-    r"no[,.\s]|nope\b|nah\b|wrong\b|that'?s not\b|thats not\b|not what i\b|"
+    # 2026-12-25: "no worries", "no, thank you" and "that's not bad" reject nothing, and
+    # "you're wrong" and "that is incorrect" do. All five were read the other way.
+    r"no(?![\s,]+(?:worries|problem|doubt|matter|one|rush|need|idea|pressure|thanks?|thank)\b)[,.\s]|"
+    r"(?:that|this|it|you)(?:'?s|'?re|r| is| are| was| were) (?:wrong|incorrect|mistaken|not (?:right|correct|true))\b|"
+    r"that can'?t be (?:right|correct|true)\b|"
+    r"nope\b|nah\b|wrong\b|that'?s not\b(?! bad\b)|not what i\b|"
     r"you (?:misunderstood|missed|didn'?t|did not|got it wrong)\b|"
     r"i didn'?t ask\b|that'?s wrong\b|incorrect\b|actually,?\s+(?:no|it)\b|"
     r"re-?read\b|try again\b|not quite\b|doesn'?t answer\b"
@@ -127,6 +132,11 @@ UPTAKE_THRESHOLD = 0.10      # of the follow-up's NEW content, how much came
                              # from the response rather than the old question
 
 
+def rejects_previous(message: str) -> bool:
+    """Whether a message opens by correcting or rejecting what was just said."""
+    return bool(_CORRECTION.search((message or "").replace("\u2019", "'")))     # phones type a curly '
+
+
 def classify_engagement(
     prev_query: str,
     prev_response: str,
@@ -143,7 +153,7 @@ def classify_engagement(
         return EngagementResult(None, "session ended — silence is not a verdict")
 
     # 1. Explicit correction or rejection. Strongest negative evidence there is.
-    if _CORRECTION.search(next_query):
+    if rejects_previous(next_query):
         return EngagementResult(False, "follow-up corrects or rejects the answer")
 
     q_prev = _content_tokens(prev_query)

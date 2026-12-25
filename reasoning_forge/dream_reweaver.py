@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 import hashlib
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
@@ -197,8 +198,8 @@ class DreamReweaver:
         """Extract a key insight sentence from each perspective."""
         insights = {}
         for name, text in perspectives.items():
-            sentences = [s.strip() for s in text.replace("\n", " ").split(".")
-                         if len(s.strip()) > 20]
+            sentences = [s.rstrip(".") for s in re.split(r"(?<=[.!?])\s+", " ".join(text.split()))
+                         if len(s) > 20]
             if not sentences:
                 insights[name] = text[:100]
                 continue

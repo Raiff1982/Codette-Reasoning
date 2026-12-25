@@ -254,7 +254,7 @@ class CoreGuardianSpindle:
         because_count = text.lower().count('because')
         if because_count > 5:  # Too many "because" suggests circular reasoning
             # Simple heuristic: count sentences and because occurrences
-            sentence_count = len([s for s in text.split('.') if s.strip()])
+            sentence_count = len([s for s in re.split(r'(?<=[.!?])\s+', text.strip()) if s])
             if sentence_count > 0 and (because_count / sentence_count) > 1.5:
                 return True
 

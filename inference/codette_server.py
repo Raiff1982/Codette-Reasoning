@@ -140,6 +140,7 @@ try:
 except Exception:
     pass
 
+from codette_shared import strip_attached_files
 from codette_session import (
     CodetteSession, SessionStore, ADAPTER_COLORS, AGENT_NAMES, is_ephemeral_response_constraint_text,
     is_self_description_text
@@ -1651,7 +1652,8 @@ def _worker_thread():
                     try:
                         coherence_block = session.get_coherence_block(query)
                         if coherence_block:
-                            print(f"  [WORKER] Coherence anchors injected: {coherence_block.count(chr(10))} lines", flush=True)
+                            print(f"  [WORKER] Coherence anchors injected: {coherence_block.count(chr(10) + '- ')} lines"
+                                  + (", with answers that differ" if " differ: " in coherence_block else ""), flush=True)
                     except Exception as e:
                         print(f"  [WORKER] Coherence block failed (non-critical): {e}", flush=True)
 
@@ -1771,30 +1773,34 @@ def _worker_thread():
                             memory_context_summary["session_markers_used"] = marker_count
                             enriched_query = (
                                 enriched_query + "\n\n---\n"
-                                "# CURRENT SESSION CONTEXT (for reference only)\n"
-                                "These are recent turns, for factual continuity ONLY. "
-                                "Do NOT repeat their wording — write a fresh response in "
-                                "your own words that moves the conversation forward:\n"
+                                "# CURRENT SESSION CONTEXT\n"
+                                "The most recent turns, so you can see what has been said. "
+                                "They are a record, not a draft for this reply:\n"
                                 f"{session_context}\n"
                                 "---"
                             )
                             print(f"  [WORKER] Injected {marker_count} session memory markers", flush=True)
 
-                        # Runaway-phrase breaker: if one sentence keeps recurring
-                        # across recent assistant turns, tell the model explicitly
-                        # to stop repeating it (belt-and-suspenders with the dedup
-                        # in build_prompt_context).
+                        # A line that keeps coming back: she is told how often, and why
+                        # that can happen. What to do about it is hers. Until 2026-12-25
+                        # this said "Do NOT use it again. Say something genuinely new.",
+                        # even when the line was the right answer to a repeated question.
+                        # Jonathan: "we don't order her". What keeps a line from feeding
+                        # itself is the dedup in build_prompt_context.
                         try:
-                            _echo = session.detect_runaway_phrase(min_repeats=3)
-                            if _echo:
+                            recurring = session.detect_runaway_phrase(min_repeats=3)
+                            if recurring:
+                                line, times, looked_at = recurring
                                 enriched_query += (
-                                    "\n\n[ANTI-ECHO] You have repeated this phrase too "
-                                    f"many times: \"{_echo}\". Do NOT use it again. "
-                                    "Say something genuinely new."
+                                    f"\n\n[RECURRING LINE] \"{line}\" is in {times} of your last "
+                                    f"{looked_at} replies. A line can come back just because it is in "
+                                    "the text you are shown each turn, and then it takes the room the "
+                                    "answer needed. If it is what you mean, it stands."
                                 )
-                                print(f"  [WORKER] Anti-echo: suppressing runaway phrase", flush=True)
-                        except Exception:
-                            pass
+                                print(f"  [WORKER] A line is in {times} of her last {looked_at} replies; "
+                                      "she is told so", flush=True)
+                        except Exception as e:
+                            print(f"  [WORKER] Recurring lines not looked for: {type(e).__name__}: {e}", flush=True)
                         landmarks = session.get_recent_decision_landmarks(max_items=3)
                         landmarks = [
                             item for item in landmarks
@@ -1842,20 +1848,23 @@ def _worker_thread():
                     value_analysis_cocoons = []
                     decision_landmark_cocoons = []
                     web_research_cocoons = []
+                    # With a file in front of the message, recall searched for the file's
+                    # first words and not for what was asked (2026-12-25).
+                    asked = strip_attached_files(query) or query
                     if _is_benchmark_query:
                         recall_source = "skipped_benchmark"
                     elif _unified_memory:
-                        relevant_cocoons = _unified_memory.recall_relevant(query, max_results=memory_budget)
-                        value_analysis_cocoons = _unified_memory.recall_value_analyses(query, max_results=max(1, min(2, memory_budget)))
+                        relevant_cocoons = _unified_memory.recall_relevant(asked, max_results=memory_budget)
+                        value_analysis_cocoons = _unified_memory.recall_value_analyses(asked, max_results=max(1, min(2, memory_budget)))
                         decision_landmark_cocoons = _unified_memory.recall_by_domain("decision_landmark", limit=max(1, min(2, memory_budget)))
                         if allow_web_search:
                             web_research_cocoons = _unified_memory.recall_web_research(
-                                request.get("web_research_query") or query, max_results=2)
+                                request.get("web_research_query") or asked, max_results=2)
                         recall_source = "unified_memory"
                     else:
                         from reasoning_forge.cognition_cocooner import CognitionCocooner
                         cocooner = CognitionCocooner(storage_path="cocoons")
-                        relevant_cocoons = cocooner.recall_relevant(query, max_results=memory_budget)
+                        relevant_cocoons = cocooner.recall_relevant(asked, max_results=memory_budget)
                         recall_source = "cocooner"
 
                     # ── Provenance check on the recall set (SHADOW) ──────────
@@ -2088,12 +2097,7 @@ def _worker_thread():
                         enriched_query = (
                             enriched_query + "\n\n---\n" +
                             "\n\n".join(sections) +
-                            "\n---\n" +
-                            # Nobody can be consistent with two memories that disagree.
-                            ("Use these memories for continuity. Some of them differ, as marked. "
-                             if differing.text else
-                             "Use these memories for continuity and consistency. ") +
-                            "Build on past insights when relevant."
+                            "\n---\n" + memory_pointer.HERS_TO_WEIGH
                         )
                         print(
                             f"  [WORKER] Injected {memory_context_summary['recalled_cocoons_used']} memories and "
@@ -2371,14 +2375,15 @@ def _worker_thread():
                             })
 
                         # Record Q→A anchor for cross-turn coherence.
-                        # Gate on response length — greetings and one-liners
-                        # ("Hello!", "Sure, go ahead") are not useful anchors.
+                        # Greetings and one-liners ("Hello!", "Sure, go ahead") are
+                        # not useful anchors; record_coherence_turn keeps them only
+                        # to compare with (2026-12-25).
                         # Benchmark queries are never recorded: each exam
                         # question is independent and anchoring them
                         # cross-contaminates later questions.
                         try:
                             _resp_text = result.get("response", "")
-                            if len(_resp_text) > 60 and not _is_benchmark_query:
+                            if _resp_text and not _is_benchmark_query:
                                 session.record_coherence_turn(query, _resp_text)
                         except Exception:
                             pass

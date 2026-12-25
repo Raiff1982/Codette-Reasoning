@@ -468,6 +468,8 @@ _CONSTRAINT_PATTERNS = [
 
 
 _FILE_END_MARKER = "--- End of File ---"
+# What stands for a file once the message is kept or shown: see name_attached_files.
+_FILE_NOTE = _re.compile(r"^\[file attached: [^\]\n]*\] ?")
 
 
 def strip_attached_files(query: str) -> str:
@@ -480,19 +482,43 @@ def strip_attached_files(query: str) -> str:
     a file block, the user's words are whatever follows the final end marker."""
     if query.lstrip().startswith("--- Attached File:") and _FILE_END_MARKER in query:
         return query[query.rindex(_FILE_END_MARKER) + len(_FILE_END_MARKER):].strip()
-    return query
+    return _FILE_NOTE.sub("", query)
+
+
+def name_attached_files(query: str) -> str:
+    """The user's message with an uploaded file named in front of it, not quoted.
+
+    2026-12-25: her memory keeps the first 500 characters of a question. With the file in
+    front, that was the start of the file, and what she had been asked was lost."""
+    block = _re.match(r"\s*--- Attached File: (.*?) ---\n", query)
+    if not block or _FILE_END_MARKER not in query:
+        return query
+    name = block.group(1).replace("[", "(").replace("]", ")")
+    others = " and others" if query.count(_FILE_END_MARKER) > 1 else ""
+    return f"[file attached: {name}{others}] {strip_attached_files(query)}".strip()
+
+
+# The two blocks the server can put in front of the message, in this order.
+_SESSION_RULES = _re.compile(r"^\[SESSION CONSTRAINTS\][^\n]*\n(?:- [^\n]*\n)*\n*")
+_ANCHORS = _re.compile(r"^\[COHERENCE ANCHORS[^\]\n]*\][^\n]*\n(?:- [^\n]*\n)*\n*")
 
 
 def extract_primary_user_query(query: str) -> str:
     """Strip server-injected file blocks + memory sections before constraint
-    extraction. Memory sections are appended after a "\\n\\n---\\n" sentinel."""
+    extraction. Memory sections are appended after a "\\n\\n---\\n" sentinel.
+
+    2026-12-25: the anchors block quotes earlier questions, so "in 5 words or less" in one
+    of them was read as a limit on this reply, which was then cut to five words. It also
+    hid an uploaded file behind it. The session's own rules stay: those do apply."""
     if not query:
         return ""
-    query = strip_attached_files(query)
+    rules = _SESSION_RULES.match(query)
+    rules = rules.group(0) if rules else ""
+    query = strip_attached_files(_ANCHORS.sub("", query[len(rules):]))
     sentinel = "\n\n---\n"
     if sentinel in query:
-        return query.split(sentinel, 1)[0].strip()
-    return query.strip()
+        query = query.split(sentinel, 1)[0]
+    return (rules + query).strip()
 
 
 def extract_constraints(query: str) -> dict:

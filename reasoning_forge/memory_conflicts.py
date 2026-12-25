@@ -88,6 +88,17 @@ def _meta(memory: Dict) -> Dict:
     return meta if isinstance(meta, dict) else {}
 
 
+def _as_said(memory: Dict) -> Dict:
+    """The memory with only what was typed. The text of an uploaded file was stored in
+    front of the question, and it is not something she was told."""
+    from inference.codette_shared import strip_attached_files
+    asked = memory.get("query") or ""
+    said = strip_attached_files(asked)
+    if said.lstrip().startswith("--- Attached File:"):
+        said = ""                       # stored before 2026-12-25 and cut before the question
+    return memory if said == asked else {**memory, "query": said}
+
+
 def _from_conversation(memory: Dict) -> bool:
     if not memory.get("query") or not memory.get("response"):
         return False
@@ -135,8 +146,8 @@ def find(recalled: Iterable[Dict], candidates: Callable[[Dict], Iterable[Dict]],
     """The disagreements between recalled memories and any others the store has.
 
     `candidates(memory)` gives the stored memories worth comparing it with."""
-    recalled = list(recalled)
-    asked = set(topic_words(question)) - _PARTICLES
+    recalled = [_as_said(m) for m in recalled]
+    asked = set(topic_words(_as_said({"query": question})["query"])) - _PARTICLES
     groups: List[Group] = []
     taken: Set[str] = set()
     for memory in recalled if asked else ():
@@ -144,7 +155,7 @@ def find(recalled: Iterable[Dict], candidates: Callable[[Dict], Iterable[Dict]],
             break
         if key(memory) in taken or not _from_conversation(memory):
             continue
-        others = {key(c): c for c in [*recalled, *candidates(memory)]}
+        others = {key(c): c for c in [*recalled, *map(_as_said, candidates(memory))]}
         found = []
         for other in others.values():
             if (key(other) in taken or not _from_conversation(other)
@@ -182,7 +193,7 @@ def _short(text: str, limit: int) -> str:
 def _lines(side: Side, store) -> List[str]:
     memory = side.memory
     asked = _short(memory["query"], QUESTION_CHARS)
-    out = [f"- {memory_pointer.said_when(memory, store)}",
+    out = [f"- {memory_pointer.said_when(memory)}",
            f"  Q: {asked}",
            f"  A: {memory_pointer.excerpt(memory, store)}"]
     visible = asked if side.said_by == "told" else memory["response"][:memory_pointer.EXCERPT_CHARS]
@@ -211,8 +222,10 @@ class SideBySide:
     failed: str = ""                     # why nothing was compared; never the same as "nothing differs"
 
     def __contains__(self, memory: Dict) -> bool:
-        """Whether a memory is in the block already, so the ordinary list can leave it out."""
-        return key(memory) in {key(s.memory) for g in self.groups for s in g.sides}
+        """Whether a memory is in the block already, so the ordinary list can leave it out.
+        The same exchange said again counts: one side listed twice would look like the likelier."""
+        return (memory.get("query"), memory.get("response")) in [
+            (s.memory["query"], s.memory["response"]) for g in self.groups for s in g.sides]
 
     @property
     def shown(self) -> int:

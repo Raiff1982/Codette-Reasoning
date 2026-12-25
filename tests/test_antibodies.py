@@ -8,6 +8,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "inference"))
@@ -237,6 +239,36 @@ def test_summary_says_never_run_without_a_report_and_counts_only_with_one(tmp_pa
     assert s["status"] == "REPORTED" and s["report_only"] is True
     assert set(s["classes"]) == {a.name for a in A.ANTIBODIES}
     assert all(set(v) == {"status", "leads"} for v in s["classes"].values())   # counts, no paths
+
+
+# ── text run as code, and a sentence cut at a decimal point ──────────────────
+
+def test_text_run_as_code_sees_the_solver_and_not_other_evals():
+    solver = "from sympy import sympify\ndef verify(claim):\n    return sympify(claim)\n"      # grounding.py before
+    assert len(A.detect_text_run_as_code(_src(solver))) == 1
+    assert len(A.detect_text_run_as_code(_src("import sympy\ndef f(t):\n    exec(t)\n    return sympy.parse_expr(t), eval(t)\n"))) == 3
+    assert A.detect_text_run_as_code(_src(
+        "import ast\ndef f(model, db, t):\n    model.eval()\n    db.exec(t)\n    eval('1 + 1')\n    return ast.literal_eval(t)\n")) == []
+
+
+@pytest.mark.parametrize("before", [
+    "def f(text):\n    for raw in text.replace('!', '.').split('.'):\n        print(raw)\n",               # codette_session.py
+    "def f(text):\n    for part in str(text).split('.'):\n        print(part)\n",                       # backend.py
+    "def f(text):\n    return [s.strip() for s in text.split('.') if s.strip()]\n",                      # authored_intent.py
+    "import re\ndef f(text):\n    return len(re.split(r'[.!?]+', text.strip()))\n"])                     # constraint_tracker.py
+def test_a_sentence_cut_at_a_point_is_seen(before):
+    assert len(A.detect_cut_at_a_point(_src(before))) == 1
+
+
+def test_other_splits_are_left_alone():
+    assert A.detect_cut_at_a_point(_src(
+        "import re\ndef f(text, name):\n    root = name.split('.')[0]\n    for line in text.split('\\n'):\n        print(line, root)\n"
+        "    return re.split(r'(?<=[.!?])\\s+', text) + re.split(r'[,;]+', text)\n")) == []
+
+
+def test_nothing_she_runs_on_runs_text_as_code():
+    leads = A.detect_text_run_as_code(list(A.iter_sources(ROOT)))
+    assert [l for l in leads if l.file.startswith(("inference/", "reasoning_forge/", "openvino_backend/"))] == []
 
 
 def test_every_antibody_carries_the_instances_that_taught_it():

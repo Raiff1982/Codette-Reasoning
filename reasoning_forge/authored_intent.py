@@ -13,6 +13,7 @@ to the existing ForgeEngine — it's a drop-in wrapper at L7.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field, asdict
 from typing import Optional
 
@@ -67,7 +68,7 @@ def intent_from_synthesis(
     Splits synthesis into claim + supporting sentences heuristically.
     Used as a zero-disruption drop-in at L7 of the consciousness stack.
     """
-    sentences = [s.strip() for s in synthesis.replace("\n", " ").split(".") if s.strip()]
+    sentences = [s.rstrip(".") for s in re.split(r"(?<=[.!?])\s+", synthesis.strip()) if s.rstrip(".")]
 
     core = sentences[0] if sentences else synthesis[:200]
     supporting = [s for s in sentences[1:5] if len(s) > 20]
