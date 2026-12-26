@@ -1,0 +1,40 @@
+average cost, lower is better       plain      paced  signalled     random      fixed   adaptive      phase        pac    coupled
+overlap                             3.323      3.484      3.453      3.761      3.569      3.396      3.423      3.429      3.460
+interrupts                          0.757      0.550      0.639      0.693      0.806      0.697      0.715      0.716      0.734
+goes_stale                          2.608      2.623      2.392      3.380      4.028      2.944      3.104      3.068      3.213
+go_back                             3.718      3.537      2.924      3.797      4.405      3.499      3.597      3.821      3.864
+both                                0.566      0.598      0.599      0.619      0.603      0.569      0.569      0.578      0.580
+
+Each rhythm against the best simple way (difference in cost, 99.8% interval; below 0 means rhythm is better)
+  overlap     fixed     vs plain     +0.246 [+0.191, +0.302]    +7%  not shown
+  overlap     adaptive  vs plain     +0.073 [+0.021, +0.121]    +2%  not shown
+  overlap     phase     vs plain     +0.100 [+0.051, +0.148]    +3%  not shown
+  overlap     pac       vs plain     +0.106 [+0.058, +0.154]    +3%  not shown
+  overlap     coupled   vs plain     +0.137 [+0.089, +0.188]    +4%  not shown
+  interrupts  fixed     vs paced     +0.256 [+0.229, +0.285]   +47%  not shown
+  interrupts  adaptive  vs paced     +0.147 [+0.133, +0.161]   +27%  not shown
+  interrupts  phase     vs paced     +0.165 [+0.150, +0.180]   +30%  not shown
+  interrupts  pac       vs paced     +0.166 [+0.151, +0.180]   +30%  not shown
+  interrupts  coupled   vs paced     +0.184 [+0.168, +0.201]   +34%  not shown
+  goes_stale  fixed     vs signalled +1.636 [+1.322, +1.984]   +68%  not shown
+  goes_stale  adaptive  vs signalled +0.552 [+0.413, +0.696]   +23%  not shown
+  goes_stale  phase     vs signalled +0.712 [+0.554, +0.891]   +30%  not shown
+  goes_stale  pac       vs signalled +0.676 [+0.529, +0.833]   +28%  not shown
+  goes_stale  coupled   vs signalled +0.821 [+0.654, +1.005]   +34%  not shown
+  go_back     fixed     vs signalled +1.481 [+1.143, +1.837]   +51%  not shown
+  go_back     adaptive  vs signalled +0.575 [+0.434, +0.736]   +20%  not shown
+  go_back     phase     vs signalled +0.673 [+0.517, +0.844]   +23%  not shown
+  go_back     pac       vs signalled +0.897 [+0.721, +1.112]   +31%  not shown
+  go_back     coupled   vs signalled +0.940 [+0.742, +1.146]   +32%  not shown
+  both        fixed     vs plain     +0.037 [+0.029, +0.046]    +7%  not shown
+  both        adaptive  vs plain     +0.003 [-0.004, +0.011]    +1%  not shown
+  both        phase     vs plain     +0.003 [-0.004, +0.010]    +1%  not shown
+  both        pac       vs plain     +0.012 [+0.004, +0.019]    +2%  not shown
+  both        coupled   vs plain     +0.014 [+0.006, +0.021]    +2%  not shown
+
+Is it the rhythm or just the speed? Coupled against random moments at the same rates:
+  overlap     -0.301 [-0.408, -0.209]
+  interrupts  +0.041 [+0.024, +0.057]
+  goes_stale  -0.166 [-0.445, +0.132]
+  go_back     +0.067 [-0.208, +0.326]
+  both        -0.039 [-0.046, -0.031]

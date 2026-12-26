@@ -61,3 +61,24 @@ Jonathan's idea after the tie: not one way of taking turns for good, but learnin
 - **Rhythm beat plain turn-taking on late information, but a simple pause beat both.** Any chooser should have the pause as an option.
 - The late case was built by the assistant to make plain turn-taking run out of turns. The chooser was told the kind of task, which she
   would have to work out for herself. So this shows room for a chooser, not that she can learn one.
+
+### Step 1: is there a task where rhythm is uniquely good?
+**Not shown, on any of five kinds of task built to give it a chance** (`what_rhythm_is_good_at.py`). The rule was committed in `43100be` before
+the test runs, with the controls the specification asks for. 400 runs each; cost, lower is better:
+
+| Kind of task | Best simple way | Its cost | Best rhythm | Its cost |
+|---|---|---|---|---|
+| Voices overlap | plain | 3.32 s | adaptive | 3.40 s |
+| New information interrupts | paced | 55% out of date | adaptive | 70% |
+| Readings go stale | signalled | 2.39 s | adaptive | 2.94 s |
+| She has to go back | signalled | 2.92 s | adaptive | 3.50 s |
+| Interrupts and overlap | plain | 57% out of date | adaptive and phase | 57% |
+
+- 23 of the 25 comparisons came out worse than the best simple way, and 2 level with it.
+- **The part of his design that did help is the state-driven speed.** "signalled" is an even pace sped up by his own formula for beta when her
+  state calls for it. It won where readings go stale and where she has to go back, and was the best single way overall.
+- Pulling the phases together (phase, PAC, coupled) never clearly improved on adaptive. Against random moments at the same rates, coupling
+  helped where voices overlap and hurt slightly under interruptions.
+- **A chooser still has something to choose:** three different simple ways won. Always using "signalled" costs about 5% more than the best way
+  for each kind, so that is roughly the most a perfect chooser could save here.
+- Limits: a simulation, tasks invented by the assistant, five kinds only, and his band speeds as sent. Other tasks or speeds could differ.
