@@ -212,8 +212,65 @@ judged on new runs by the same rules (`results/calibration_forms_corrected.txt`,
   even after trying all nine other values, because a thing can be harmless now and matter once something else changes. A check that also varies the other things is next.
 
 ### Keeps learning (not finished, not judged)
+*(Finished and judged since. See below.)*
+
 `KeepsLearning` in `crce/calibration.py` and `keeps_learning.py`: starts from the learned weights and moves with every random spot check. On practice runs no setting came near honest,
 probably for the reason above. The rule in the file has not been used.
 
 **Jonathan's principles for this, 2026-12-26:** the weights and the bias are learned from experimental data, never assigned. How serious an error would be sets how much doubt is accepted
 before checking; it never raises the estimated probability itself. Both hold in the code: `accept` and `always` decide when to check, and no feature describes consequences.
+
+### Keeps learning, finished and judged
+Rule committed in `ca6c031` before the judging runs (`keeps_learning.py`, 12 new runs a world, 2,000 messages, one random spot check every tenth message). **It did not pass:** honest in three of
+five worlds, where the rule asks for all. Of the things given under 10% doubt, and the work it took:
+
+| World | Keeps learning: says / really | | Worked out | Never set aside: worked out |
+|---|---|---|---|---|
+| Like the one it learned in | 2.4% / 1.6% | too cautious | 7,978 | 8,230 |
+| More left unnamed | 3.0% / 2.4% | just outside, cautious | 8,384 | 8,230 |
+| Answers that rarely move | 3.3% / 3.2% | honest | 6,781 | 5,564 |
+| False reports | 2.6% / 2.3% | honest | 8,928 | 9,846 |
+| False reports, not told which | 2.6% / 2.5% | honest | 8,872 | 9,846 |
+
+- **What worked: spot checks that vary the other things too.** They showed 73 of 79 things that matter, against 49 when only the one thing was changed. The doubt was never understated in any world.
+  Before this, every version understated it.
+- **What did not: the learning itself.** It was not shown better than weights learned once in any world, and was worse in one.
+- **It is not worth its cost here.** Never setting anything aside took less work in two worlds and slightly more in three, and was 99.5 to 100% up to date, against 97.4 to 99.6%.
+- `evidence_reliability` got its first test. Telling it which sources were unreliable made almost no difference. It started from weights learned where every source was reliable, so this is a weak test.
+- For now the better choice is the plain one: recheck when anything that might matter changes, and set nothing aside. Setting aside could pay where a recheck is dear and spot checks are rare; not tested.
+
+### Is it worth verifying? Jonathan's rule
+`verification_value = (risk_before - expected_risk_after) * error_cost - verification_cost`, with safety checked first and never weighed (`crce/verification.py`). Each step uses one
+conclusion and asks whether to work it out again first. Total cost = rechecks + the cost of wrong uses. Rule for judging committed in `af65d14` before the judging runs
+(`worth_verifying.py`, 24 new runs a world). Average total, lower is better:
+
+| What errors cost | Recheck if anything that might matter changed | Rule as written | Rule with changes | Perfect knowledge |
+|---|---|---|---|---|
+| A lot (10 to 100 rechecks) | 1,260 | 1,722 | **1,230** | 576 |
+| Little (0.3 to 3) | 1,260 | 1,086 | **899** | 722 |
+| Mixed (0.1 to 100) | 1,260 | 1,333 | **1,009** | 592 |
+| Mixed, and misjudged up to 4 times | 1,260 | 1,379 | **1,055** | 592 |
+
+- **With changes, it passed:** cheaper in all four worlds, by 20% in "mixed" (97.5% interval 229 to 271 lower). The first thing here to beat plain rechecking.
+- **As written, it did not:** no difference shown in "mixed", and dearer where errors cost a lot and where costs were misjudged. The formula is the same in both. What fails is trusting our risk estimate, which understates.
+- The changes are the assistant's: use the high end of the risk, and carry deferred risks forward. The first did most of the work; the second helped most where errors are cheap or costs misjudged.
+- One fixed threshold for everything (5%) was worse than plain rechecking in three worlds of four. How much an error matters has to come in, and only here, not in the probability.
+- No safety conclusion was used wrong, in any way of deciding. That was built in (they are always rechecked) and holds only because everything that matters had been shown.
+- It saves by accepting errors that cost little: about 206 wrong uses in 2,000 in "mixed", against none.
+- Not tested: conclusions resting on other conclusions, rechecks that can themselves be wrong, things that matter but were never shown, and her real voices.
+
+## When a correction arrives, with Codette's real voices
+24 new number problems, answered by Newton, then Philosophy, then Multi-Perspective with both their notes. A correction came either before the first voice ("early") or after
+both notes were written ("late"). The last voice always saw it. It answered with room to work, or with only the answer line. Rule committed in `c9989b6` before the runs
+(`evidence_timing.py`; the runner is `evidence_timing_as_run.txt`, every answer is in `results/evidence_timing_real_voices.jsonl`).
+
+| Right out of 24 | Early | Late | Last voice alone, no notes |
+|---|---|---|---|
+| Room to work | 21 | 21 | 21 |
+| Only the answer | 23 | **0** | 0 |
+
+- **With no room, timing is shown to matter** (exact sign test, p < 0.000001). In 8 of the 24 she gave exactly the answer from before the correction; the other 16 were neither.
+- **With room, no difference is shown.** Three were right only early, three only late. She worked it out again from the corrected numbers.
+- So a late correction is not lost if she redoes the work, and is lost if she leans on finished notes. That is the case for rechecking what rests on a change (`crce/dependencies.py`).
+- The no-room version was made to show this, so its size says nothing about ordinary questions. Alone and with no room she got none right either: the notes were doing the work.
+- One kind of task, simple arithmetic, three voices in one order, always the most likely words. One unreadable answer each for "early" and "alone", both with room, counted as wrong.

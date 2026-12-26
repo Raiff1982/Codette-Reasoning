@@ -86,7 +86,7 @@ class Calibrator:
 
 
 class KeepsLearning(Calibrator):
-    """The adaptive one. Starts from what was learned before and moves as new spot checks come in, the recent ones counting most.
+    """DID NOT PASS ITS TEST, and never setting anything aside did as well or better (trials/README.md). The adaptive one. Starts from what was learned before and moves as new spot checks come in, the recent ones counting most.
 
     It is pulled back toward its starting weights, so a handful of checks cannot throw it off. `hold` is how strongly, `memory` how many checks it takes for an
     old one to count about a third. Both are plain choices, set on practice runs."""
