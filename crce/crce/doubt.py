@@ -38,6 +38,7 @@ class CalibratedDoubt:
         self._always: set[str] = set()
         self._unclear: dict[str, int] = {}       # conclusion -> times its answer moved and the cause stayed unclear
         self.calibrator = calibrator             # from calibration.py, already fitted; None uses the stated doubt as it is
+        self.reliability: dict[str, float] = {}  # source -> how often what it reports is right, if known; anything else counts as 1
         self._cache = None
 
     def conclude(self, name: str, value, shown: Seen, named, always: bool = False) -> bool:
@@ -105,9 +106,20 @@ class CalibratedDoubt:
         if (name, thing) in self._found:
             return 1.0
         if self.calibrator:
-            from .calibration import features
-            return self.calibrator(features(self, name, thing))
+            return self.calibrator(self.calibrator.features(self, name, thing))
         return self.stated(name, thing)
+
+    def untested(self) -> list:
+        """Every (conclusion, thing) still in doubt, for picking spot checks at random."""
+        return [i for i in self._silent if i not in self._found]
+
+    def checked(self, name: str, thing: str, moved: bool):
+        """The outcome of a spot check: the thing was changed on purpose. Teaches the calibrator if it is one that keeps learning."""
+        if hasattr(self.calibrator, "learn"):
+            self.calibrator.learn(self.calibrator.features(self, name, thing), moved)
+        if moved:
+            self._found.add((name, thing))
+            self._cache = None
 
     def stated(self, name: str, thing: str) -> float:
         """The same before calibration."""

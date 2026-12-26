@@ -1,0 +1,22 @@
+spot checks 960: truly matter 75, caught with 3 values 56, with all 9 58
+
+same world: 2069 things, 7.2% truly matter
+  as stated                  under 10%:  1864 things, says  3.8%, really  6.0%  not honest   squared error 0.0655
+  Jonathan's, 3 values       under 10%:  1864 things, says  3.8%, really  6.0%  not honest   squared error 0.0646
+  Jonathan's, all 9 values   under 10%:  1852 things, says  4.0%, really  5.9%  not honest   squared error 0.0646
+  log-odds, 3 values         under 10%:  1864 things, says  3.4%, really  5.6%  not honest   squared error 0.0640
+  log-odds, all 9 values     under 10%:  1864 things, says  3.5%, really  5.6%  not honest   squared error 0.0638
+
+less named: 2137 things, 10.2% truly matter
+  as stated                  under 10%:  1831 things, says  4.2%, really  7.5%  not honest   squared error 0.0883
+  Jonathan's, 3 values       under 10%:  1886 things, says  2.9%, really  8.1%  not honest   squared error 0.0883
+  Jonathan's, all 9 values   under 10%:  1878 things, says  3.1%, really  8.0%  not honest   squared error 0.0881
+  log-odds, 3 values         under 10%:  1921 things, says  2.8%, really  8.0%  not honest   squared error 0.0877
+  log-odds, all 9 values     under 10%:  1907 things, says  2.9%, really  7.9%  not honest   squared error 0.0875
+
+slow answers: 2170 things, 11.5% truly matter
+  as stated                  under 10%:  2097 things, says  4.5%, really 11.3%  not honest   squared error 0.1062
+  Jonathan's, 3 values       under 10%:  1893 things, says  5.7%, really 10.4%  not honest   squared error 0.1025
+  Jonathan's, all 9 values   under 10%:  1892 things, says  5.9%, really 10.3%  not honest   squared error 0.1024
+  log-odds, 3 values         under 10%:  1729 things, says  5.1%, really 10.0%  not honest   squared error 0.1014
+  log-odds, all 9 values     under 10%:  1717 things, says  5.2%, really  9.9%  not honest   squared error 0.1012

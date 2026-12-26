@@ -161,6 +161,8 @@ no model (`calibrated_doubt.py`):
 - A next step would be a few random rechecks of things set aside, so that it measures its own mistakes.
 
 ### Learning from past errors (Adaptive Epistemic Doubt Calibration)
+*(The numbers here were learned from faulty spot checks. See the correction below.)*
+
 Jonathan's proposal: learn from historical mistakes, with separate runs to learn from and to judge on. `crce/calibration.py`, rule committed in `61cffdf` before the
 judging runs (`adaptive_calibration.py`). **It did not pass.** Of the things given under 10% doubt:
 
@@ -176,6 +178,8 @@ judging runs (`adaptive_calibration.py`). **It did not pass.** Of the things giv
 - Consequences are kept out of the estimate on purpose: a mistake being worse does not make it more likely. They belong in how much doubt is accepted.
 
 ### Jonathan's formula as he wrote it
+*(The numbers here were learned from faulty spot checks. See the correction below.)*
+
 `D_calibrated = sigmoid(b + w1*D_estimated + w2*novelty + w3*contradiction_rate + w4*dependency_failure_rate + w5*(1 - evidence_reliability))`, against the form in
 `calibration.py` (log-odds of the doubt, and three more features). Rule committed in `031d37b` before the judging runs (`calibration_forms.py`). Of the things given under
 10% doubt, with thorough spot checks:
@@ -190,3 +194,26 @@ judging runs (`adaptive_calibration.py`). **It did not pass.** Of the things giv
 - Both help in two worlds. **Neither is honest in all three, and with more left unnamed both are worse than nothing.** Weights learned in one world do not carry over.
 - **The assistant's guess about shallow spot checks explains only a small part:** they missed 7 of 78, and thorough checks changed little.
 - `evidence_reliability` was not tested: in this simulation all evidence is reliable.
+
+### Correction to both calibration results above (2026-12-26, later the same day)
+**The spot checks that taught both calibrators had a mistake.** They compared a new answer with the one Codette was holding, which can be out of date, so harmless things
+looked as if they mattered (92 of 2,560 in the learning runs; now 0). The assistant found it while building the version that keeps learning. Fixed in `calibrated_doubt.py`; learned again and
+judged on new runs by the same rules (`results/calibration_forms_corrected.txt`, `results/adaptive_calibration_corrected.txt`). The tables above stay as they were. Given under 10%:
+
+| World | As stated: says / really | Jonathan's formula | Log-odds form |
+|---|---|---|---|
+| Like the one it learned in | 3.8% / 6.0% | 4.0% / 5.9% | 3.5% / 5.6% |
+| More left unnamed | 4.2% / 7.5% | 3.1% / 8.0% | 2.9% / 7.9% |
+| Answers that rarely move | 4.5% / 11.3% | 5.9% / 10.3% | 5.2% / 9.9% |
+
+- **None of them is honest in any of the three worlds.** The help seen before came mostly from the mistake. The adaptive test still does not pass.
+- Jonathan's four inputs still do about as well as seven.
+- **The shallow-check explanation was dismissed too early, and is probably right after all.** With correct labels, spot checks showed only 58 of the 75 things that matter
+  even after trying all nine other values, because a thing can be harmless now and matter once something else changes. A check that also varies the other things is next.
+
+### Keeps learning (not finished, not judged)
+`KeepsLearning` in `crce/calibration.py` and `keeps_learning.py`: starts from the learned weights and moves with every random spot check. On practice runs no setting came near honest,
+probably for the reason above. The rule in the file has not been used.
+
+**Jonathan's principles for this, 2026-12-26:** the weights and the bias are learned from experimental data, never assigned. How serious an error would be sets how much doubt is accepted
+before checking; it never raises the estimated probability itself. Both hold in the code: `accept` and `always` decide when to check, and no feature describes consequences.

@@ -17,7 +17,7 @@ from pathlib import Path
 import calibrated_doubt as cd
 from crce.calibration import FEATURES, Calibrator
 
-LEARN, JUDGE = range(2000, 2016), range(3000, 3016)
+LEARN, JUDGE = range(2000, 2016), range(7000, 7016)      # judged first on 3000 to 3015, with wrong labels; see trials/README.md
 WORLDS = {"same world": {}, "less named": dict(unnamed=.4), "slow answers": dict(rules=("limit",))}
 
 

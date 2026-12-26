@@ -43,3 +43,13 @@ def test_the_training_file_is_exactly_what_was_approved():
     waiting = [(q, a) for i, (s, q, a) in enumerate(d.EXAMPLES, 1) if s == "hard on yourself"]
     assert len(waiting) == 4 and not any(q == r["question"] or a == r["reply"] for q, a in waiting for r in data["rows"])
     assert not {plain(q) for g in data["test"].values() for q in g} & {plain(r["question"]) for r in data["rows"]}
+
+
+def test_every_cell_of_the_notebook_can_be_read_and_it_is_locked_to_this_data():
+    import ast
+    import hashlib
+    cells = json.loads((ROOT / "training/kaggle_consciousness_v4d.ipynb").read_text(encoding="utf-8"))["cells"]
+    code = ["".join(c["source"]) for c in cells if c["cell_type"] == "code"]
+    for c in code:
+        ast.parse(c)
+    assert hashlib.sha256((ROOT / "dataset_engine/v4d/consciousness_v4d.json").read_bytes()).hexdigest() in "".join(code)

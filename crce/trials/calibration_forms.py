@@ -18,7 +18,7 @@ import calibrated_doubt as cd
 from adaptive_calibration import LEARN, WORLDS
 from crce.calibration import Calibrator
 
-JUDGE = range(4000, 4012)
+JUDGE = range(8000, 8012)                                # judged first on 4000 to 4011, with wrong labels; see trials/README.md
 HIS = lambda row, d: [d, row[3], row[4], row[6]]        # estimated doubt, novelty, contradiction, dependency failures
 OURS = lambda row, d: row
 

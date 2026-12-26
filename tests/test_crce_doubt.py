@@ -122,3 +122,29 @@ def test_safety_ignores_the_calibrator_too():
     x.conclude("safe", 1, c.look("a", "b"), ["a"], always=True)
     c.learn("b", 1)
     assert x.recheck("safe")
+
+
+def test_the_one_that_keeps_learning_moves_when_the_world_changes_and_holds_on_a_few_checks():
+    import random
+    sys.path.insert(0, str(ROOT))
+    try:
+        from crce.calibration import Calibrator, KeepsLearning
+    finally:
+        sys.path.remove(str(ROOT))
+    r = random.Random(2)
+    rows = [[r.random(), r.random()] for _ in range(2000)]
+    start = Calibrator().fit(rows, [int(r.random() < .05) for _ in rows])
+    k = KeepsLearning(start)
+    before = k([.5, .5])
+    for _ in range(10):
+        k.learn([r.random(), r.random()], False)
+    assert abs(k([.5, .5]) - before) < .05
+    for _ in range(600):                               # now three in ten matter
+        k.learn([r.random(), r.random()], r.random() < .3)
+    assert .2 < k([.5, .5]) < .4 and start.weights != k.weights
+
+
+def test_a_spot_check_that_moves_the_answer_settles_it():
+    c, x, think = world(rule=lambda c: c.get("a") + c.get("b"))
+    x.checked("x", "b", True)
+    assert x.doubt("x", "b") == 1 and ("x", "b") not in x.untested()

@@ -29,9 +29,16 @@ def features(doubt, name: str, thing: str) -> list:
             math.log1p(here), len(doubt._found) / max(1, len(doubt._silent))]
 
 
+def short_features(doubt, name: str, thing: str) -> list:
+    """Jonathan's formula: the estimated doubt, novelty, contradiction rate, dependency failure rate, 1 - evidence reliability."""
+    seen = sum(n for (c, _), (_, n) in doubt._named.items() if c == name)
+    return [doubt.stated(name, thing), 1 / (1 + seen), math.log1p(doubt._unclear.get(name, 0)), len(doubt._found) / max(1, len(doubt._silent)),
+            1 - doubt.reliability.get(thing, 1.0)]
+
+
 class Calibrator:
-    def __init__(self):
-        self.weights = None
+    def __init__(self, features=features):
+        self.weights, self.features = None, features
 
     def fit(self, rows, matters, keep_small: float = 1.0) -> "Calibrator":
         """rows: features() of things that were spot-checked. matters: whether the check moved the answer. Newton's method with a small ridge."""
@@ -76,3 +83,32 @@ class Calibrator:
                     f = A[r][i] / A[i][i]
                     A[r] = [a - f * b for a, b in zip(A[r], A[i])]
         return [A[i][n] / A[i][i] for i in range(n)]
+
+
+class KeepsLearning(Calibrator):
+    """The adaptive one. Starts from what was learned before and moves as new spot checks come in, the recent ones counting most.
+
+    It is pulled back toward its starting weights, so a handful of checks cannot throw it off. `hold` is how strongly, `memory` how many checks it takes for an
+    old one to count about a third. Both are plain choices, set on practice runs."""
+
+    def __init__(self, start: Calibrator, hold: float = 2.0, memory: float = 200.0, every: int = 10):
+        super().__init__(start.features)
+        self.start, self.weights, self.mean, self.spread = start.weights, list(start.weights), start.mean, start.spread
+        self.hold, self.memory, self.every, self.seen = hold, memory, every, []
+
+    def learn(self, row, moved):
+        self.seen.append(([1.0] + self._scale(row), int(moved)))
+        if len(self.seen) % self.every:
+            return
+        k, old, w = len(self.start), len(self.seen), list(self.weights)
+        age = [math.exp((i + 1 - old) / self.memory) for i in range(old)]
+        keep = [.1] + [self.hold] * (k - 1)                  # the overall level is free to move; the rest is held more firmly
+        for _ in range(20):
+            P = [self._share(sum(a * b for a, b in zip(w, x))) for x, _ in self.seen]
+            g = [sum(a * (p - y) * x[i] for a, p, (x, y) in zip(age, P, self.seen)) + keep[i] * (w[i] - self.start[i]) for i in range(k)]
+            H = [[sum(a * p * (1 - p) * x[i] * x[j] for a, p, (x, _) in zip(age, P, self.seen)) + (keep[i] if i == j else 0) for j in range(k)] for i in range(k)]
+            step = self._solve(H, g)
+            w = [a - max(-2, min(2, b)) for a, b in zip(w, step)]
+            if max(map(abs, step)) < 1e-6:
+                break
+        self.weights = w

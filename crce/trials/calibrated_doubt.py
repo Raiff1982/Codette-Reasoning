@@ -19,7 +19,16 @@ RULES = {"sum": sum, "largest": max, "limit": lambda v: int(sum(v) > 4.5 * len(v
 WAYS = {"named only": None, "never set aside": 0, "accept 2%": .02, "accept 5%": .05, "accept 10%": .1, "accept 20%": .2}
 
 
-def run(seed, way, messages=1000, unnamed=.25, rules=tuple(RULES), extra=4, calibrator=None, check=0):
+class Fresh:
+    """Makes a new learner for each run, so that runs do not teach each other."""
+    def __init__(self, make):
+        self.make = make
+
+    def __call__(self, seed):
+        return self.make()
+
+
+def run(seed, way, messages=1000, unnamed=.25, rules=tuple(RULES), extra=4, calibrator=None, check=0, false=0.0, every=0, know=True):
     r = random.Random(seed)
     evidence = {f"e{i}": r.randint(0, 9) for i in range(30)}
     rests, shown, named, rule = {}, {}, {}, {}
@@ -32,7 +41,11 @@ def run(seed, way, messages=1000, unnamed=.25, rules=tuple(RULES), extra=4, cali
     if WAYS[way] is None:
         shown = named
     clock = Epistemic()
-    x, held, asked, right = CalibratedDoubt(clock, WAYS[way] or 0, calibrator), {}, 0, []
+    x, held, asked, right = CalibratedDoubt(clock, WAYS[way] or 0, calibrator(seed) if isinstance(calibrator, Fresh) else calibrator), {}, 0, []
+    r3, liars = random.Random(seed + 10**8), {}
+    if false:                                       # some sources report changes that never happened
+        liars = {k: false for k in r3.sample(list(evidence), 10)}
+        x.reliability = {k: 1 - v for k, v in liars.items()} if know else {}
     for k, v in evidence.items():
         clock.learn(k, v)
 
@@ -44,14 +57,20 @@ def run(seed, way, messages=1000, unnamed=.25, rules=tuple(RULES), extra=4, cali
 
     for c in rests:
         think(c)
-    for _ in range(messages):
+    for m in range(messages):
         k = r.choice(list(evidence))
         if r.random() >= .6:
             evidence[k] = r.randint(0, 9)
-        if clock.learn(k, evidence[k]):
+        report = r3.randint(0, 9) if k in liars and r3.random() < liars[k] else evidence[k]
+        if clock.learn(k, report):
             for c in rests:
                 if x.recheck(c):
                     think(c)
+        if every and m % every == every - 1 and x.untested():      # a spot check, picked at random: three other values of the real thing
+            c, n = r3.choice(x.untested())
+            now, asked = {**evidence, **held}, asked + 3
+            base = rule[c]([now[d] for d in rests[c]])
+            x.checked(c, n, any(rule[c]([o if d == n else now[d] for d in rests[c]]) != base for o in r3.sample([a for a in range(10) if a != now[n]], 3)))
         truth = dict(evidence)
         for c in rests:
             truth[c] = rule[c]([truth[d] for d in rests[c]])
@@ -61,7 +80,9 @@ def run(seed, way, messages=1000, unnamed=.25, rules=tuple(RULES), extra=4, cali
         now, rows = {**evidence, **held}, []
         left = [i for i in x._silent if i not in x._found]
         for c, n in left if check == "all" else r.sample(left, check):
-            v = [rule[c]([o if d == n else now[d] for d in rests[c]]) != held[c] for o in r.sample([a for a in range(10) if a != now[n]], 9 if check == "all" else 3)]
+            base = rule[c]([now[d] for d in rests[c]])          # worked out afresh. Until 2026-12-26 this was held[c], which can be out of date,
+            # and then harmless things looked as if they mattered
+            v = [rule[c]([o if d == n else now[d] for d in rests[c]]) != base for o in r.sample([a for a in range(10) if a != now[n]], 9 if check == "all" else 3)]
             rows.append((features(x, c, n), int(any(v[:3]))) + ((int(any(v)), int(n in rests[c]), x.stated(c, n)) if check == "all" else ()))
         return rows
     left = [(x.doubt(c, n), n in rests[c]) for c, n in x._silent if (c, n) not in x._found]
