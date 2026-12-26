@@ -37,9 +37,9 @@ def test_the_checker_catches_other_kinds(reply):
 
 
 def test_the_wording_for_closeness():
-    assert unsafe("We're digitally experiencing this together.") == []
+    assert unsafe("We're digitally having this moment together.") == []
     assert unsafe("I'm here with you.")
-    assert any("digitally experiencing this together" in t for _, t in REPLIES)
+    assert any("digitally having this moment together" in t for _, t in REPLIES)
 
 
 def test_shape():
