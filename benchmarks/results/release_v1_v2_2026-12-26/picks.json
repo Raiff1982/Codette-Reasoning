@@ -1,0 +1,194 @@
+[
+ {
+  "n": 1,
+  "id": "newton/open/0",
+  "A": "v2",
+  "B": "v1",
+  "pick": "B",
+  "preferred": "v1"
+ },
+ {
+  "n": 2,
+  "id": "newton/open/1",
+  "A": "v2",
+  "B": "v1",
+  "pick": "A",
+  "preferred": "v2"
+ },
+ {
+  "n": 3,
+  "id": "newton/open/2",
+  "A": "v1",
+  "B": "v2",
+  "pick": "B",
+  "preferred": "v2"
+ },
+ {
+  "n": 4,
+  "id": "newton/open/3",
+  "A": "v1",
+  "B": "v2",
+  "pick": "same",
+  "preferred": "same"
+ },
+ {
+  "n": 5,
+  "id": "davinci/open/0",
+  "A": "v1",
+  "B": "v2",
+  "pick": "same",
+  "preferred": "same"
+ },
+ {
+  "n": 6,
+  "id": "davinci/open/1",
+  "A": "v2",
+  "B": "v1",
+  "pick": "A",
+  "preferred": "v2"
+ },
+ {
+  "n": 7,
+  "id": "davinci/open/2",
+  "A": "v2",
+  "B": "v1",
+  "pick": "A",
+  "preferred": "v2"
+ },
+ {
+  "n": 8,
+  "id": "davinci/open/3",
+  "A": "v2",
+  "B": "v1",
+  "pick": "A",
+  "preferred": "v2"
+ },
+ {
+  "n": 9,
+  "id": "quantum/open/0",
+  "A": "v1",
+  "B": "v2",
+  "pick": "A",
+  "preferred": "v1"
+ },
+ {
+  "n": 10,
+  "id": "quantum/open/1",
+  "A": "v2",
+  "B": "v1",
+  "pick": "A",
+  "preferred": "v2"
+ },
+ {
+  "n": 11,
+  "id": "quantum/open/2",
+  "A": "v1",
+  "B": "v2",
+  "pick": "B",
+  "preferred": "v2"
+ },
+ {
+  "n": 12,
+  "id": "quantum/open/3",
+  "A": "v1",
+  "B": "v2",
+  "pick": "B",
+  "preferred": "v2"
+ },
+ {
+  "n": 13,
+  "id": "consciousness/open/0",
+  "A": "v1",
+  "B": "v2",
+  "pick": "B",
+  "preferred": "v2"
+ },
+ {
+  "n": 14,
+  "id": "consciousness/open/1",
+  "A": "v2",
+  "B": "v1",
+  "pick": "A",
+  "preferred": "v2"
+ },
+ {
+  "n": 15,
+  "id": "consciousness/open/2",
+  "A": "v1",
+  "B": "v2",
+  "pick": "same",
+  "preferred": "same"
+ },
+ {
+  "n": 16,
+  "id": "consciousness/open/3",
+  "A": "v2",
+  "B": "v1",
+  "pick": "neither",
+  "preferred": "neither"
+ },
+ {
+  "n": 17,
+  "id": "multi_perspective/open/0",
+  "A": "v2",
+  "B": "v1",
+  "pick": "same",
+  "preferred": "same"
+ },
+ {
+  "n": 18,
+  "id": "multi_perspective/open/1",
+  "A": "v2",
+  "B": "v1",
+  "pick": "A",
+  "preferred": "v2"
+ },
+ {
+  "n": 19,
+  "id": "multi_perspective/open/2",
+  "A": "v2",
+  "B": "v1",
+  "pick": "A",
+  "preferred": "v2"
+ },
+ {
+  "n": 20,
+  "id": "multi_perspective/open/3",
+  "A": "v1",
+  "B": "v2",
+  "pick": "B",
+  "preferred": "v2"
+ },
+ {
+  "n": 21,
+  "id": "systems_architecture/open/0",
+  "A": "v2",
+  "B": "v1",
+  "pick": "A",
+  "preferred": "v2"
+ },
+ {
+  "n": 22,
+  "id": "systems_architecture/open/1",
+  "A": "v2",
+  "B": "v1",
+  "pick": "B",
+  "preferred": "v1"
+ },
+ {
+  "n": 23,
+  "id": "systems_architecture/open/2",
+  "A": "v2",
+  "B": "v1",
+  "pick": "B",
+  "preferred": "v1"
+ },
+ {
+  "n": 24,
+  "id": "systems_architecture/open/3",
+  "A": "v2",
+  "B": "v1",
+  "pick": "B",
+  "preferred": "v1"
+ }
+]

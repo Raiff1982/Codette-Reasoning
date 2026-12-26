@@ -896,9 +896,10 @@ class CodetteOrchestrator:
         if not important:
             return ""
 
+        from reasoning_forge.base_voice import with_context
         lines = []
         for mem in important[:10]:  # Cap at 10 to avoid prompt bloat
-            lines.append(f"- {mem.content}")
+            lines.append(f"- {with_context(mem.content)}")
 
         return "\n\nCore knowledge from your memory:\n" + "\n".join(lines)
 

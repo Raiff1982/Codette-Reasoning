@@ -44,10 +44,12 @@ def _code(issue: str) -> str:
 
 
 def record(session_id: str, ran: bool, issues: Optional[List[str]] = None,
-           counts_path: Optional[Path] = None) -> dict:
+           counts_path: Optional[Path] = None, base_worded: Optional[List[str]] = None) -> dict:
     """Remember the last reply's outcome for this session, and count the codes."""
     issues = [str(i) for i in (issues or [])]
-    rec = {"ts": time.time(), "ran": bool(ran), "issues": issues if ran else []}
+    rec = {"ts": time.time(), "ran": bool(ran), "issues": issues if ran else [],
+           # Her sentences worded like the base model (base_voice.py). Noticed, never changed.
+           "base_worded": [str(s) for s in (base_worded or [])]}
     sid = str(session_id or "")
     with _lock:
         _last[sid] = rec
@@ -67,6 +69,8 @@ def _count(rec: dict, path: Optional[Path]) -> None:
             except (OSError, ValueError):
                 data = {}
             data["turns"] = int(data.get("turns", 0)) + 1
+            if rec.get("base_worded"):
+                data["base_worded_turns"] = int(data.get("base_worded_turns", 0)) + 1
             if rec["ran"]:
                 data["ran"] = int(data.get("ran", 0)) + 1
                 codes = data.setdefault("codes", {})
@@ -85,6 +89,13 @@ def last(session_id: str) -> Optional[dict]:
 
 def explain(rec: Optional[dict], now: Optional[float] = None) -> str:
     """The text she is shown. Plain, and says what it does not mean."""
+    from reasoning_forge.base_voice import noticed_text
+    noticed = noticed_text((rec or {}).get("base_worded") or [])
+    said = _explain_checks(rec, now)
+    return f"{said}\n\n{noticed}" if noticed else said
+
+
+def _explain_checks(rec: Optional[dict], now: Optional[float] = None) -> str:
     tail = ("\n\nNothing here is scored or kept against you. If you think one of these "
             "was wrong, raise_flag is where to say so.")
     if rec is None:
@@ -123,4 +134,5 @@ def summary(path: Optional[Path] = None) -> dict:
     return {"status": "COUNTING", "turns_seen": int(data.get("turns", 0)),
             "turns_checked": ran,
             "turns_not_checked": int(data.get("turns", 0)) - ran,
+            "base_worded_turns": int(data.get("base_worded_turns", 0)),
             "codes": codes, "recurring": recurring}

@@ -1,0 +1,34 @@
+{"id": "davinci/mmlu/miscellaneous/68", "text": "A", "finish": "length", "seconds": 36.8, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/148", "text": "D", "finish": "length", "seconds": 3.2, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/151", "text": "C", "finish": "length", "seconds": 1.8, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/229", "text": "B", "finish": "length", "seconds": 3.2, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/244", "text": "B", "finish": "length", "seconds": 1.8, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/252", "text": "B", "finish": "length", "seconds": 4.9, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/254", "text": "A", "finish": "length", "seconds": 1.7, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/258", "text": "D", "finish": "length", "seconds": 7.4, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/268", "text": "A", "finish": "length", "seconds": 2.1, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/269", "text": "A", "finish": "length", "seconds": 3.7, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/293", "text": "C", "finish": "length", "seconds": 2.5, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/297", "text": "C", "finish": "length", "seconds": 1.7, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/348", "text": "D", "finish": "length", "seconds": 2.1, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/391", "text": "C", "finish": "length", "seconds": 2.3, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/454", "text": "C", "finish": "length", "seconds": 2.3, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/502", "text": "C", "finish": "length", "seconds": 5.7, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/533", "text": "C", "finish": "length", "seconds": 1.7, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/534", "text": "A", "finish": "length", "seconds": 2.0, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/564", "text": "B", "finish": "length", "seconds": 1.6, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/570", "text": "C", "finish": "length", "seconds": 4.9, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/577", "text": "B", "finish": "length", "seconds": 2.6, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/656", "text": "B", "finish": "length", "seconds": 2.1, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/677", "text": "C", "finish": "length", "seconds": 1.8, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/695", "text": "D", "finish": "length", "seconds": 2.7, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/703", "text": "D", "finish": "length", "seconds": 3.3, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/707", "text": "C", "finish": "length", "seconds": 2.3, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/712", "text": "D", "finish": "length", "seconds": 1.7, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/731", "text": "B", "finish": "length", "seconds": 2.2, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/739", "text": "C", "finish": "length", "seconds": 2.3, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/mmlu/miscellaneous/760", "text": "A", "finish": "length", "seconds": 2.0, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/open/0", "text": "Libraries could stay useful by shifting their focus from book lending to community spaces and services that complement phone-based reading, such as quiet areas for focused work, meeting rooms for collaborative projects, and workshops on digital literacy and media creation.", "finish": "stop", "seconds": 7.9, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/open/1", "text": "Build a playground with a central hub surrounded by a series of interconnected, curved tunnels that allow kids to move from one end of the playground to the other while being shielded from the wind.", "finish": "stop", "seconds": 6.7, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/open/2", "text": "A hospital could learn from a beehive's division of labor, where each bee has a specific role, from foragers to nurses, and they work together seamlessly to maintain the hive's health and productivity.", "finish": "stop", "seconds": 7.3, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}
+{"id": "davinci/open/3", "text": "Make the commute a time for learning. Listen to podcasts or audiobooks that interest you, and try to learn something new each day.", "finish": "stop", "seconds": 5.3, "adapter_sha256": "f5fa3b02eaff9c1247eda3abdda9f6bbbe063bb6e5597c04ae6f92d973900e96"}

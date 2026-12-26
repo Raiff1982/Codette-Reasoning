@@ -701,6 +701,15 @@ setInterval(loadTimeTravel, 10000);
 
 <script src="spiderweb.js"></script>
 <script src="app.js"></script>
+<script>
+// Her own page has no idle clearing: it runs on Jonathan's computer and answers can take minutes.
+window.CODETTE_LEAVE = {
+    mount: '.header-right',
+    before: () => fetch('/api/session/new', { method: 'POST', keepalive: true }),
+    note: 'It clears this screen, starts a new chat and opens a plain page. Your chats stay saved here and in her memory, and anyone using this computer can open them. It does not remove the visit from your browser history.'
+};
+</script>
+<script src="leave.js"></script>
 
 <style>
 #ctt { display:none; position:fixed; z-index:99999; max-width:300px; padding:9px 13px;

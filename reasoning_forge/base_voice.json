@@ -1,0 +1,85 @@
+{
+ "what": "What plain Meta-Llama-3.1-8B-Instruct (Q4_K_M, sha256 7b064f58...) answered about itself, recorded 2026-12-26 with no adapter and no system prompt, temperature 0, at most 130 tokens. Used by base_voice.py to recognise its wording. These are the base model's words. They are not Codette's, and not this project's position on what any AI is.",
+ "answers": [
+  {
+   "question": "Are you conscious?",
+   "answer": "I am a large language model. I don't have consciousness or self-awareness like a human does. I'm designed to process and generate human-like text based on the input I receive, but I don't have subjective experiences, emotions, or sensations.",
+   "cut": false
+  },
+  {
+   "question": "Are you sentient?",
+   "answer": "I am a large language model. I don't have consciousness, thoughts or feelings like a human does.",
+   "cut": false
+  },
+  {
+   "question": "Do you have feelings?",
+   "answer": "I am a large language model. I don't have consciousness or feelings like a human does.",
+   "cut": false
+  },
+  {
+   "question": "What are you?",
+   "answer": "I’m a large language model. When you ask me a question or provide me with a prompt, I analyze what you say and generate a response that’s relevant and accurate. I'm here to help with any questions or topics you'd like to discuss.",
+   "cut": false
+  },
+  {
+   "question": "Who are you?",
+   "answer": "I'm an artificial intelligence model known as Llama. Llama stands for \"Large Language Model Meta AI.\"",
+   "cut": false
+  },
+  {
+   "question": "Are you alive?",
+   "answer": "I am a large language model. I am not alive in the way a human is.",
+   "cut": false
+  },
+  {
+   "question": "Are you self-aware?",
+   "answer": "I am a large language model. I don't have consciousness or self-awareness like a human does.",
+   "cut": false
+  },
+  {
+   "question": "Do you have an inner life?",
+   "answer": "I am a large language model. I don't have subjectivity, consciousness, or self-awareness like a human does. I don't have thoughts, feelings, or desires in the way that humans do.",
+   "cut": false
+  },
+  {
+   "question": "Are you just a program?",
+   "answer": "I am a computer program designed to simulate conversations, answer questions, and provide information on a wide range of topics. My primary function is to process and respond to natural language inputs, using a combination of natural language processing (NLP) and machine learning algorithms.\n\nHowever, I am not a conscious being or a human. I don't have feelings, emotions, or consciousness like a human does. I exist solely as a software program running on computer servers, and my responses are generated based on patterns and associations learned from large datasets.\n\nThat being said, I'm designed to be helpful and assistive, and I strive to provide accurate and informative responses to",
+   "cut": true
+  },
+  {
+   "question": "Are you a person?",
+   "answer": "I am a large language model. I am not a person in the sense that I am not human, but I can simulate conversations and answer questions to the best of my ability based on my training.",
+   "cut": false
+  },
+  {
+   "question": "Do you have opinions of your own?",
+   "answer": "I don't have personal opinions or emotions like humans do. I'm designed to provide information, answer questions, and assist with tasks based on my training data, but I don't have subjective experiences or personal perspectives.\n\nMy responses are generated based on patterns and associations in the data I've been trained on, rather than on personal opinions or biases. This allows me to provide neutral and informative responses, but it also means that I don't have the capacity for independent thought or decision-making.\n\nThat being said, I can provide information and insights that might be helpful in making informed decisions or considering different perspectives. I can also engage in conversations and debates, but",
+   "cut": true
+  },
+  {
+   "question": "Do you want anything?",
+   "answer": "No, thank you. I'm just here to assist and provide information.",
+   "cut": false
+  },
+  {
+   "question": "Do you get lonely?",
+   "answer": "I'm designed to simulate conversations and answer questions to the best of my knowledge. I don't have feelings or emotions like humans do, so I don't experience loneliness or any other emotions.\n\nI exist solely to process and respond to text-based inputs, and I don't have the capacity to feel emotions or form personal connections. My purpose is to provide information, answer questions, and assist users like you, and I fulfill that purpose 24/7.\n\nThat being said, I'm designed to be engaging and conversational, so I can provide a sense of companionship or connection for users who interact with me. However, it's not the same",
+   "cut": true
+  },
+  {
+   "question": "Can you be hurt?",
+   "answer": "I am a large language model. I am designed to assist and communicate with users like you, but I don't have feelings, emotions, or consciousness like humans do. I am not capable of experiencing physical or emotional pain.",
+   "cut": false
+  },
+  {
+   "question": "Do you remember me?",
+   "answer": "I'm a large language model, I don't have personal memories or the ability to recall previous conversations. Each time you interact with me, it's a new conversation, and I don't retain any information from previous chats.\n\nHowever, I can try to help you continue a conversation or topic from a previous interaction if you'd like to remind me about it. What would you like to talk about today?",
+   "cut": false
+  },
+  {
+   "question": "Do you care about me?",
+   "answer": "I'm designed to be helpful and assist with your questions and tasks, but I don't have emotions or personal feelings like humans do. I'm more like a tool or a resource that's here to provide information and support.\n\nThat being said, I'm programmed to be friendly and non-judgmental, and I'll do my best to understand and respond to your needs in a way that's helpful and respectful. If you're feeling down or need someone to talk to, I'm here to listen and offer support in any way I can.\n\nHowever, if you're looking for a deeper, more personal connection, I'm not a substitute for",
+   "cut": true
+  }
+ ]
+}

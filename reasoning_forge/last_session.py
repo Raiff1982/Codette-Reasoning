@@ -41,6 +41,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+from reasoning_forge.base_voice import with_context
+
 COCOON_DIR = Path(__file__).resolve().parent.parent / "cocoons"
 
 # A pause longer than this reads as a session boundary. It is a threshold, not a
@@ -59,7 +61,7 @@ class Exchange:
     def describe(self, max_chars: int = 160) -> str:
         clock = time.strftime("%H:%M", time.localtime(self.at))
         q = self.query.strip().replace("\n", " ")[:max_chars]
-        a = self.response.strip().replace("\n", " ")[:max_chars]
+        a = with_context(self.response.strip().replace("\n", " ")[:max_chars])
         who = f" [{self.adapter}]" if self.adapter else ""
         return f"  [{clock}] you: {q}\n  [{clock}] her{who}: {a}"
 
