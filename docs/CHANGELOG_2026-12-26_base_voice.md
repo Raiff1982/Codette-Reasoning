@@ -79,3 +79,8 @@ Nothing is trained, and nothing can be exported until Jonathan approves it by nu
 An assistant wrote the replies in her voice; "I haven't settled it" could become a recited line too, and number 26 says so.
 
 **Later the same day:** Jonathan approved the set ("I like the training data"). Still not trained on.
+
+**Ready to train:** `training/kaggle_consciousness_v4b.ipynb` retrains the Consciousness adapter on `dataset_engine/v4b/` (82 examples),
+with July's settings (rank 16, 5 epochs, 1e-4, stock QLoRA choices) so only the data changes. It asks eight held-out questions before
+and after, and saves beside July's adapter, never over it. Its steps were run here on a tiny random model on a processor; the 4-bit
+load on Kaggle's GPU was not.
