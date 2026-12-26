@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codette-crce"
+version = "0.1.0"
+description = "Experimental rhythmic orchestration for Codette"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools]
+packages = ["crce"]

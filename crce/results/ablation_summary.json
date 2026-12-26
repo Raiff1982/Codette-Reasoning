@@ -1,0 +1,83 @@
+{
+  "scope": "synthetic virtual-time scheduler; not LLM quality",
+  "seeds": 100,
+  "dt_s": 0.005,
+  "horizon_s": 8,
+  "job_cap": 40,
+  "service_s": 0.08,
+  "workers": 1,
+  "summary": {
+    "sequential": {
+      "success": 0.85,
+      "penalized_latency_s": 3.0913,
+      "jobs": 30.14,
+      "skips": 148.76,
+      "gamma_events": 35.61,
+      "paired_latency_delta_vs_adaptive_s": -0.3351,
+      "bootstrap_95pct": [
+        -0.7457,
+        0.0499
+      ]
+    },
+    "fixed": {
+      "success": 0,
+      "penalized_latency_s": 8,
+      "jobs": 32,
+      "skips": 89,
+      "gamma_events": 64,
+      "paired_latency_delta_vs_adaptive_s": 4.5737,
+      "bootstrap_95pct": [
+        4.1977,
+        4.9232
+      ]
+    },
+    "adaptive": {
+      "success": 0.88,
+      "penalized_latency_s": 3.4263,
+      "jobs": 23.75,
+      "skips": 80.14,
+      "gamma_events": 58.86,
+      "paired_latency_delta_vs_adaptive_s": 0.0,
+      "bootstrap_95pct": [
+        0.0,
+        0.0
+      ]
+    },
+    "phase": {
+      "success": 0.85,
+      "penalized_latency_s": 3.7147,
+      "jobs": 24.28,
+      "skips": 84.1,
+      "gamma_events": 61.32,
+      "paired_latency_delta_vs_adaptive_s": 0.2883,
+      "bootstrap_95pct": [
+        -0.1763,
+        0.7649
+      ]
+    },
+    "pac": {
+      "success": 0.87,
+      "penalized_latency_s": 3.5717,
+      "jobs": 24.52,
+      "skips": 59.28,
+      "gamma_events": 36.46,
+      "paired_latency_delta_vs_adaptive_s": 0.1454,
+      "bootstrap_95pct": [
+        0.075,
+        0.2758
+      ]
+    },
+    "coupled": {
+      "success": 0.84,
+      "penalized_latency_s": 3.8491,
+      "jobs": 24.98,
+      "skips": 62.12,
+      "gamma_events": 37.9,
+      "paired_latency_delta_vs_adaptive_s": 0.4227,
+      "bootstrap_95pct": [
+        -0.0261,
+        0.9102
+      ]
+    }
+  }
+}

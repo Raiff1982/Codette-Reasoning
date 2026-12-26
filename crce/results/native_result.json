@@ -1,0 +1,62 @@
+{
+  "native_template_path": true,
+  "model_inference_invoked": false,
+  "runtime": {
+    "status": "complete",
+    "started": 28,
+    "accepted": 28,
+    "skipped": 37,
+    "elapsed_s": 1.7083218200004922,
+    "peak_concurrency": 1,
+    "dependencies": [
+      [
+        "theta",
+        12
+      ],
+      [
+        "beta",
+        26
+      ],
+      [
+        "gamma",
+        25
+      ]
+    ]
+  },
+  "perspectives": [
+    "Empathy",
+    "Newton",
+    "Philosophy"
+  ],
+  "epsilon": 0.7253,
+  "gamma": 0.7186,
+  "pairwise_tensions": {
+    "Empathy_vs_Newton": 0.7394,
+    "Empathy_vs_Philosophy": 0.736,
+    "Newton_vs_Philosophy": 0.7004
+  },
+  "native_memory_readback_matches": true,
+  "scope_guard_passed": true,
+  "cocoon_integrity": "partial",
+  "cocoon_integrity_score": 0.4,
+  "advisory_veto": false,
+  "advisory_enforced": false,
+  "validator": {
+    "integrity_score": 0.4,
+    "integrity_status": "partial",
+    "missing_fields": [],
+    "warnings": [
+      "Execution path is fallback_template \u2014 no real inference occurred. cocoon_integrity will be capped at 'partial'."
+    ],
+    "errors": [],
+    "field_scores": {
+      "required_fields": 1.0,
+      "execution_path": 0.0,
+      "perspectives": 1.0,
+      "metrics": 0.8,
+      "echo_collapse": 0.7
+    },
+    "needs_review": false,
+    "review_reason": ""
+  }
+}

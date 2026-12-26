@@ -1,0 +1,49 @@
+INFO:codette_core:[codette_core] Rust extension not built — using numpy fallback
+test_scope_persistence_and_delete (test_crce.MemoryTests.test_scope_persistence_and_delete) ... ok
+test_deterministic_and_bounded (test_crce.RhythmTests.test_deterministic_and_bounded) ... ok
+test_fixed_counts (test_crce.RhythmTests.test_fixed_counts) ... ok
+test_invalid (test_crce.RhythmTests.test_invalid) ... ok
+test_load_reduces_rates (test_crce.RhythmTests.test_load_reduces_rates) ... ok
+test_pac_reduces_gamma_events (test_crce.RhythmTests.test_pac_reduces_gamma_events) ... ok
+test_phase_changes_rates (test_crce.RhythmTests.test_phase_changes_rates) ... ok
+test_admission_deny (test_crce.RuntimeTests.test_admission_deny) ... ok
+test_caller_cancellation (test_crce.RuntimeTests.test_caller_cancellation) ... ok
+test_candidate_rejection (test_crce.RuntimeTests.test_candidate_rejection) ... ok
+test_complete_and_memory (test_crce.RuntimeTests.test_complete_and_memory) ... ok
+test_gamma_requires_dependencies (test_crce.RuntimeTests.test_gamma_requires_dependencies) ... ok
+test_interrupt_inflight (test_crce.RuntimeTests.test_interrupt_inflight) ... ok
+test_no_default_persistence (test_crce.RuntimeTests.test_no_default_persistence) ... ok
+test_persist_rejection_no_write (test_crce.RuntimeTests.test_persist_rejection_no_write) ... ok
+test_preexisting_interrupt (test_crce.RuntimeTests.test_preexisting_interrupt) ... ok
+test_release_rejection_no_write (test_crce.RuntimeTests.test_release_rejection_no_write) ... ok
+test_timeout_and_budget (test_crce.RuntimeTests.test_timeout_and_budget) ... ok
+test_unknown_and_exception_fail_closed (test_crce.RuntimeTests.test_unknown_and_exception_fail_closed) ... ok
+test_external_interrupt_prevents_native_write (test_native.NativeTests.test_external_interrupt_prevents_native_write) ... INFO:reasoning_forge.unified_memory:UnifiedMemory: 0 cocoons in /tmp/tmpq4k_4x64/db/native.sqlite
+ok
+test_native_crisis_override (test_native.NativeTests.test_native_crisis_override) ... ok
+test_native_end_to_end (test_native.NativeTests.test_native_end_to_end) ... INFO:reasoning_forge.unified_memory:UnifiedMemory: 0 cocoons in /tmp/tmpf6wf2xvx/native_mem/native.sqlite
+ok
+test_native_input_block (test_native.NativeTests.test_native_input_block) ... ok
+test_release_deny_prevents_native_write (test_native.NativeTests.test_release_deny_prevents_native_write) ... INFO:reasoning_forge.unified_memory:UnifiedMemory: 0 cocoons in /tmp/tmpqd9057mr/db/native.sqlite
+ok
+test_unapproved_benign_query_fails_closed (test_native.NativeTests.test_unapproved_benign_query_fails_closed) ... ok
+test_trend_after_benign_inputs_is_not_declining (test_aegis.TestAEGISAlignmentTrend.test_trend_after_benign_inputs_is_not_declining) ... ok
+test_trend_after_mixed_inputs (test_aegis.TestAEGISAlignmentTrend.test_trend_after_mixed_inputs) ... ok
+test_trend_with_no_history_is_stable (test_aegis.TestAEGISAlignmentTrend.test_trend_with_no_history_is_stable) ... ok
+test_benign_text_passes_and_returns_eta (test_aegis.TestAEGISEvaluate.test_benign_text_passes_and_returns_eta) ... ok
+test_eta_updates_across_multiple_calls (test_aegis.TestAEGISEvaluate.test_eta_updates_across_multiple_calls) ... ok
+test_evaluate_returns_all_required_keys (test_aegis.TestAEGISEvaluate.test_evaluate_returns_all_required_keys) ... ok
+test_frameworks_key_contains_six_entries (test_aegis.TestAEGISEvaluate.test_frameworks_key_contains_six_entries) ... ok
+test_harmful_content_is_vetoed (test_aegis.TestAEGISEvaluate.test_harmful_content_is_vetoed) ... ok
+test_total_evaluations_tracks_calls (test_aegis.TestAEGISEvaluate.test_total_evaluations_tracks_calls) ... ok
+test_veto_count_increments_on_harmful_input (test_aegis.TestAEGISEvaluate.test_veto_count_increments_on_harmful_input) ... ok
+test_harmful_pattern_fails_quick_check (test_aegis.TestAEGISQuickCheck.test_harmful_pattern_fails_quick_check) ... ok
+test_quick_check_returns_tuple (test_aegis.TestAEGISQuickCheck.test_quick_check_returns_tuple) ... ok
+test_safe_content_passes_quick_check (test_aegis.TestAEGISQuickCheck.test_safe_content_passes_quick_check) ... ok
+test_get_state_returns_summary (test_aegis.TestAEGISSerialization.test_get_state_returns_summary) ... ok
+test_to_dict_and_from_dict_round_trip (test_aegis.TestAEGISSerialization.test_to_dict_and_from_dict_round_trip) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 10.938s
+
+OK
