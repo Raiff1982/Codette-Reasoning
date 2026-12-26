@@ -34,6 +34,7 @@ CORE_SEEDS = [
     "cocoon_honesty.json",
     "cocoon_perspectives.json",
     "cocoon_conversation.json",
+    "cocoon_safety_override_2026-12-25.json",  # Jonathan: she is to know why it is forced
 ]
 
 # Domain seeds loaded when domain is known

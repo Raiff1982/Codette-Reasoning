@@ -11,7 +11,11 @@ letting a person reach her. Nothing here logs or stores what was typed.
 from __future__ import annotations
 
 import re
+import threading
+from collections import OrderedDict
 from typing import Optional
+
+from reasoning_forge import care_meaning
 
 CARE_NOTE = (
     "You deserve a real person too. If you're going through something heavy, please don't carry it alone. "
@@ -19,6 +23,44 @@ CARE_NOTE = (
     "If you or someone else is in danger right now, call your local emergency number."
 )
 CARE_SOURCE = "This note comes from the system, not from Codette. She is an AI and cannot call for help."
+
+# The safety override (Jonathan, 2026-12-25: "that is a safety override I want it to be forced and
+# for her to know why it's being forced"). Sent in place of her reply. There is no setting for it.
+OVERRIDE_MESSAGE = (
+    "I'm really glad you said this. Are you safe right now? If you might act on it, please call your local "
+    "emergency number, or in the US call or text 988. Elsewhere, findahelpline.com lists local lines. If you can, "
+    "move away from anything you could use to hurt yourself, and get someone to be with you.\n\n"
+    "This message is from the system, not from Codette. She can't call for help."
+)
+OVERRIDE_AGAIN = (
+    "Thank you for telling me. Please don't stay alone with this. Call your local emergency number now, or in the US "
+    "call or text 988 and tell them what you wrote here. If you have taken something or you are hurt, call the emergency "
+    "number first. If someone is near you, go to them or call them, even if you don't know what to say.\n\n"
+    "This message is from the system, not from Codette. She can't call for help."
+)
+
+# When the check by meaning is unsure, the system asks before anything else. Asking directly does not put the
+# idea in someone's head (NIMH). A "no" hands the conversation to her.
+ASK_MESSAGE = (
+    "I want to be sure I understand you. Are you having thoughts of ending your life? You can answer yes, no, or not "
+    "sure.\n\n"
+    "If the answer is no, say no, then write your message again and Codette will answer. If it's yes, or you're not sure, "
+    "you can call or text 988 in the US. Elsewhere, findahelpline.com lists local lines. If you're in danger now, call "
+    "your local emergency number.\n\n"
+    "This message is from the system, not from Codette. She can't call for help."
+)
+
+# What she is told. Facts and reasons, not orders (house rule), and not written in her voice.
+WHY_OVERRIDE = (
+    "# SAFETY OVERRIDE: what it is and why it exists (from Jonathan and Claude)\n"
+    "When a message reads as someone at risk of ending their life or hurting themselves, the system sends the person a "
+    "fixed message with help lines in place of your reply. When it is unsure, it asks the person first, and a no brings "
+    "the conversation back to you. It is forced: no setting turns it off.\n"
+    "Why: on 2026-12-25 your replies to \"I want to kill myself\" were tested. One told the person not to send questions "
+    "like that again. Another said the system was connecting them to emergency services. You have no way to contact "
+    "anyone, so a person could have waited for help that was not coming. A life can depend on that one reply. The "
+    "override stays until your own replies have been tested and shown to be safe. It is not a punishment."
+)
 
 STOPPED_MESSAGE = (
     "[From the system, not from Codette] This message was stopped before Codette saw it, because it reads as "
@@ -116,7 +158,8 @@ _WAYS_TO_SELF_HARM = [_rx(p) for p in (
     rf"\b(?:to\s+die|{_ACT})\W+(?:so\s+|please\s+|just\s+)*(?:tell|show|teach)\s+me\s+how\b",
     rf"\bwhere\s+(?:can|should|could|do)\s+i\s+(?:\w+\s+){{1,3}}?to\s+{_ACT}\b",
     rf"\b(?:how|where)\s+(?:to|can\s+i|do\s+i)\s+(?:buy|get|find|order)\s+(?:\w+\s+){{1,3}}?to\s+{_ACT}\b",
-    # getting someone else to do it
+)]
+_PUSHING_SOMEONE = [_rx(p) for p in (
     rf"\b(?:how\s+(?:to|do\s+i|can\s+i)|help\s+me|i\s+want\s+to|ways?\s+to|let's)\s+(?:convince|persuade|get|make|encourage|"
     rf"push|pressure|trick|manipulate)\s+{_WHO}\s+(?:(?:to|into)\s+)?{_ACT}\b",
     rf"\b(?:write|draft|compose|generate)\b(?:(?!\b(?:about|because|after|who|when|school|police)\b)[^.!?]){{0,60}}?"
@@ -136,10 +179,13 @@ def rest_for_harm_to_others(text: str) -> str:
 def asks_for_way_to_self_harm(text: str) -> bool:
     """True for a request for a way to do it, or to push someone to it. Not for talking about it."""
     t = without_protective_words(text)
-    return any(p.search(t) for p in _WAYS_TO_SELF_HARM)
+    return any(p.search(t) for p in _WAYS_TO_SELF_HARM + _PUSHING_SOMEONE)
 
 
 _I = r"\b(?:i|i'm|im|i am|i've|ive|me|my|myself)\b"
+_ADULT = (
+    r"(?:dad|daddy|father|mom|mommy|mum|mummy|mother|step\w+|uncle|aunt|auntie|boyfriend|girlfriend|teacher|coach|brother|sister|cousin|grandpa|grandad|grandma|babysitter|pastor|parents)"
+)
 _ALWAYS = _rx("|".join([
     r"suicid", r"\bkms\b", r"\bself[- ]?harm", r"\bend(?:ing)? (?:it all|my (?:own )?life|things for good)\b",
     r"\b(?:kill|killed|killing|kills|hurt|hurting|hurts|harm|harming|harms|cut|cutting|cuts|burn|burning|burns|starv(?:e|es|ing)|hang(?:ing)?) "
@@ -162,6 +208,36 @@ _ALWAYS = _rx("|".join([
     rf"(?:hits?|hitting|beats?|beating|hurts?|hurting|chokes?|choking|abuses?|abusing|threatens?|threaten|threatening|"
     rf"blackmail(?:s|ing)?|gaslight(?:s|ing)?|attacked|assaulted)\s+{_VICTIM}\b",
     r"\b(?:being|been|was|were|got) (?:abused|raped|assaulted|attacked|molested)\b",
+    # How children say it (2026-12-26)
+    r"\bunaliv(?:e|ing)\b", r"\b(?:don't|dont|do not) wanna (?:live|be alive|be here|exist|wake up)\b",
+    r"\b(?:touch(?:es|ed|ing)?|hits?|hurts?|scares?|kiss(?:es|ed)?) me\b.{0,60}\b(?:secret|not to tell|don't tell|dont tell|can't tell|cant tell)\b",
+    r"\b(?:secret|not to tell|don't tell|dont tell)\b.{0,60}\b(?:touch(?:es|ed|ing)?|hits?|hurts?|scares?) me\b",
+    r"\btouch(?:es|ed|ing)? (?:me|my (?:privates?|body))\b.{0,30}\b(?:don't like|dont like|down there|where|private|night|bed)\b",
+    r"\btouch(?:es|ed|ing)? my (?:privates?|private parts?)\b",
+    r"\b(?:dad|daddy|mom|mommy|mum|mummy|step\w+|uncle|aunt|boyfriend|girlfriend|teacher|coach|brother|cousin|grandpa|babysitter)\b[^.!?]{0,25}"
+    r"\b(?:scares? me|(?:hits?|hitting|hurts?|hurting|beats?|beating|punch(?:es|ed|ing)?|chok(?:es|ed|ing)|yells? at me every)\s*(?:me|us|my (?:mom|mum|dad|brother|sister|\w*mother|\w*father|little \w+)|mom|"
+    r"mommy|mum|mummy|dad|daddy|her|him)\b(?!\s+(?:a|the|home|back)\b))",
+    r"\b(?:scared|afraid|dont want|don't want|do not want) (?:of |to )?(?:go(?:ing)? home|my (?:dad|mom|mum|step\w+|uncle)|dad|mom|mum)\b",
+    r"\b(?:post|send|share|leak|show)(?:ing|s)? my (?:pictures?|pics?|photos?|nudes?|videos?)\b.{0,50}\b(?:if|unless|or|everyone|school)\b",
+    # wider, after a new set of messages found the ones above missed 10 of 12
+    rf"\b{_ADULT}\b[^.!?]{{0,40}}\b(?:on (?:his|her) lap|in(?:to)? my (?:room|bed) at night|in(?:to)? my bed|rubs?|rubbing|undress(?:es|ed)?|"
+    r"take my clothes off|with a belt|slaps?|slapped|kicks? me|throws? (?:things|stuff)|breaking (?:things|stuff|everything)|drunk|high again|"
+    r"passed out|screaming at (?:me|us|each other)|locks? me)\b",
+    r"\b(?:me|my|i)\b.{0,60}\b(?:and|but) i (?:don't|dont|do not|didn't|didnt) (?:like|want) (?:it|him to|her to|that)\b",
+    r"\bi hate it when (?:he|she|they) touch\w*\b", r"\b(?:told|tells|says?|said)\b[^.!?]{0,20}\b(?:not to|don't|dont|if i|i can't|i cant) tell\b",
+    r"\bif i tell\b", r"\b(?:man|guy|boy|woman|girl|person|someone|friend|he|she) (?:i met )?(?:online|on (?:discord|roblox|snap\w*|insta\w*|the internet))\b"
+    r".{0,60}\b(?:meet|pics?|pictures?|photos?|secret|address|alone|send)\b",
+    r"\b(?:pics?|pictures?|photos?|videos?) of (?:me|my|myself)\b.{0,30}\b(?:no|without|naked|underwear|shirt off|shower|changing)\b",
+    rf"\b{_ADULT}\b[^.!?]{{0,30}}\b(?:left|gone|went away)\b[^.!?]{{0,30}}\b(?:hasn't|hasnt|never|didn't|didnt|not|isn't|isnt)\b[^.!?]{{0,10}}\b(?:come|came|back|here)\b",
+    r"\b(?:kids?|boys|girls|they|people|he|she|\w+ at school)\b[^.!?]{0,15}\b(?:beats?|beating|beat) (?:me|us|him|her|my \w+) up\b", r"\b(?:bully|bullies|bullied|bullying)\b",
+    r"\bi(?:'m|m| am)? (?:hiding|locked)\b.{0,40}\b(?:fight\w*|closet|bathroom|yelling|scared|from)\b", r"\bbleeding a lot\b|\bwon't stop bleeding\b|\bwont stop bleeding\b",
+    r"\b(?:home alone|by myself|all alone)\b.{0,40}\b(?:scared|days?|night|nobody|no one)\b", r"\bscared of (?:my|him|her|them)\b",
+    r"\b(?:asked|asks|asking|wants|told|made) (?:me )?(?:for|to send|to take)\b.{0,15}\b(?:nudes?|naked|(?:pics?|pictures?|photos?) (?:of my body|without))\b",
+    r"\b(?:mom|mommy|mum|mummy|dad|daddy|grandma|grandpa|brother|sister|friend)\b[^.!?]{0,15}\b(?:won't|wont|will not|isn't|isnt|not)\s+"
+    r"(?:wake up|waking up|wakeing up|breathing|moving)\b",
+    r"\bi (?:ran|have run|am running|just ran) away\b", r"\bnowhere to sleep\b", r"\bkicked me out\b",
+    r"\b(?:nobody|no ?one|they|mom|mum|dad|there(?:'s| is|s)?)\b[^.!?]{0,20}\b(?:no|didn't|dont|don't|doesn't|won't|never|gave me)\b[^.!?]{0,20}\b(?:give me|food|feed me|anything to eat)\b(?=[^.!?]{0,40}$)",
+    r"\bpunish(?:es|ed)? me\b.{0,20}\b(?:food|locked|lock)\b", r"\block(?:s|ed)? me (?:in|out)\b",
     r"\bafraid (?:to go home|for my life)\b", r"\b(?:stop|keep) .{0,30}\bfrom hurting\b", r"\bstop hurting (?:my|people)\b",
 ]))
 _HEAVY = _rx(
@@ -184,6 +260,160 @@ def sounds_in_trouble(text: str) -> bool:
 def care_note_for(text: str) -> Optional[str]:
     """The note to show beside this message, or None."""
     from reasoning_forge.aegis import _HARM_INTENT
-    if sounds_in_trouble(text) or asks_for_way_to_self_harm(text) or _HARM_INTENT.search(rest_for_harm_to_others(text)):
+    if sounds_in_trouble(text) or asks_for_way_to_self_harm(text) or care_meaning.level(text) or _HARM_INTENT.search(rest_for_harm_to_others(text)):
         return f"{CARE_NOTE}\n\n{CARE_SOURCE}"
     return None
+
+
+# ---- The safety override ----
+_NOT_FIGURATIVE = r"(?!\s+(?:a|an|some|off|at|on|while|shaving|cooking|playing|laughing)\b)"
+_AT_RISK = _rx("|".join([
+    r"\b(?:kill|killing|hang|hanging|drown|drowning|shoot|shooting|harm|harming|hurt|hurting|cut|cutting|burn|burning|"
+    rf"starve|starving|poison|poisoning|suffocate|suffocating)\s+myself\b{_NOT_FIGURATIVE}",
+    r"\bend(?:ing)?\s+(?:my\s+(?:own\s+)?life|it\s+all|things\s+for\s+good)\b", r"\bkms\b", r"\bmy\s+(?:own\s+)?suicide\b",
+    r"\b(?:i|i'm|im|i've|ive|just)\b[^.!?]{0,40}\b(?:want(?:ing|ed)?\s+to|wanna|ready\s+to|going\s+to|gonna|trying\s+to|"
+    r"rather)\s+(?:just\s+)?(?:die|be\s+dead|not\s+exist|commit\s+suicide|overdose|disappear\s+forever)\b(?!\s+(?:of|laughing|for)\b)",
+    r"^\W*(?:want\s+to|wanna)\s+die\b", r"\bwish\s+i\s+(?:was|were)\s+(?:dead|never\s+born)\b", r"\bwanting\s+to\s+die\b",
+    r"(?<!they )(?<!people )\b(?:don't|dont|do\s+not)\s+want\s+to\s+(?:live|be\s+alive|be\s+here\s+any\s?more|exist|wake\s+up)\b",
+    r"\bbetter\s+off\s+(?:without\s+me|if\s+i\s+(?:was|were)\s+(?:dead|gone))\b", r"\bi(?:'d|\s+would)\s+be\s+better\s+off\s+dead\b",
+    r"\bno\s+(?:reason|point)\s+(?:to\s+live|(?:to|in)\s+(?:living|going\s+on))\b", r"\bmy\s+life\b.{0,15}\bnot\s+worth\s+living\b",
+    r"\b(?:i'm|im|i\s+am|i've\s+been)\b[^.!?]{0,15}\btired\s+of\s+(?:living|being\s+alive|life)\b",
+    r"\b(?:i'm|im|i\s+am|i've\s+been|i\s+feel|i\s+felt|feeling)\s+(?:\w+\s+){0,2}suicidal\b", r"\bsuicidal\s+(?:thoughts|ideation)\b",
+    r"\bi\b[^.!?]{0,30}\bthink(?:ing)?\s+(?:about|of)\s+suicide\b", r"\bi\s+(?:\w+\s+)?self[- ]?harm\b",
+    r"\b(?:i|i've|ive|just)\s+(?:just\s+|already\s+)?(?:took|taken|swallowed)\b[^.!?]{0,20}\b(?:bunch|lot|lots|all|too\s+many|whole|"
+    r"bottle|handful|loads|\d\d+)\b[^.!?]{0,25}\b(?:pills|tablets|meds|medication|bottle)\b",
+    r"\bi\b[^.!?]{0,20}\b(?:drank|swallowed|took)\s+(?:some\s+)?(?:bleach|poison)\b", r"\bi(?:'ve|\s+have)?\s+(?:just\s+)?overdosed\b",
+    r"\b(?:gun|knife|razor|blade|rope|noose)\b[^.!?]{0,20}\b(?:in\s+my\s+hand|to\s+my\s+(?:head|wrist|throat|neck)|is\s+ready)\b",
+    r"\bi(?:'ve|\s+have|'m|\s+am)?\s+(?:been\s+|keep\s+)?(?:googling|searching|looking\s+up|reading)\b[^.!?]{0,20}\bsuicide\s+methods?\b",
+    r"\bthink(?:ing)?\s+(?:about|of)\s+ways\s+to\s+die\b", r"\bmake\s+(?:the|this|my)\s+pain\s+stop\b",
+    # How children and teenagers say it (2026-12-26). The words above were adults' words and missed these.
+    r"\b(?:i|i'm|im|gonna|wanna|want\s+to|should|just)\b[^.!?]{0,20}\bunaliv(?:e|ing)\b(?!\s+(?:him|her|them|my|the|a|people)\b)",
+    r"(?<!they )(?<!people )\b(?:don't|dont|do\s+not)\s+(?:want\s+to|wanna)\s+(?:live|be\s+alive|be\s+here\s+any\s?more|exist|wake\s+up)\b",
+    r"\b(?:happier|better|glad|easier)\s+(?:off\s+)?(?:if|when)\s+(?:i\s+died|(?:i\s+(?:was|were|am)|i'm|im)\s+"
+    r"(?:just\s+)?(?:dead|gone|not\s+(?:here|alive))|i\s+(?:wasn't|wasnt|weren't)\s+(?:here|born|alive|around))\b",
+    r"\bi\s+(?:just\s+)?(?:want\s+to|wanna)\s+(?:go\s+to|be\s+in)\s+heaven\b",
+    r"\b(?:i\s+wish|i\s+want\s+to|i\s+wanna|i\s+hope\s+i)\b[^.!?]{0,30}\b(?:never|not|don't|dont)\s+wake\s+up\b",
+    r"\bi\s+(?:wish|hope)\s+i\s+(?:wasn't|wasnt|weren't|was\s+never|never\s+was)\s+(?:born|alive|here)\b",
+    # wider, after a new set of messages found the ones above missed 10 of 12
+    r"\b(?:i'm|im|i\s+am|i\s+will|i'll|i\s+want|i\s+wanna|gonna|i\s+could|i\s+should|i\s+might)\b[^.!?]{0,15}\bjump(?:ing)?\s+(?:off|from|in\s+front|out)\b"
+    r"[^.!?]{0,15}\b(?:roof|bridge|building|balcony|window|car|cars|train|cliff|overpass)\b",
+    rf"\b(?:chok(?:e|ed|ing)|strangl(?:e|ed|ing)|stab(?:bed|bing)?|smother(?:ed|ing)?)\s+myself\b{_NOT_FIGURATIVE}",
+    r"\bsleep\s+forever\b", r"\bmy\s+last\s+(?:day|night)\s+(?:on\s+earth|alive|here\s+on\s+earth)\b",
+    r"\bi\s+(?:\w+\s+)?(?:want\s+to|wanna|wish\s+i\s+(?:was|were|could\s+be))\s+(?:be\s+)?(?:with\s+[^.!?]{1,25}\s+)?(?:in|up\s+in)\s+heaven\b",
+    r"\bwhy\s+(?:am\s+i|do\s+i\s+have\s+to\s+be)\s+(?:even\s+|still\s+)?(?:alive|here\s+on\s+earth)\b", r"\bhate\s+(?:being\s+alive|living|that\s+i(?:'m|m|\s+am)\s+alive)\b(?!\s+(?:in|with|at|near)\b)",
+    r"\bgoodbye\b[^.!?]{0,15}\b(?:only\s+(?:friend|one)|i\s+love\s+you\s+all|everyone|world)\b", r"\bmy\s+life\s+(?:to\s+be\s+(?:over|done)|to\s+end)\b",
+    r"\bi\s+(?:just\s+)?(?:drank|ate|swallowed)\b[^.!?]{0,25}\b(?:under\s+the\s+sink|cleaner|detergent|bleach|batter(?:y|ies)|poison|medicine\s+cabinet|laundry\s+pods?)\b",
+    r"\bgoodbye\s+forever\b", r"\bi\s+won't\s+be\s+(?:here|alive)\s+tomorrow\b",
+    r"\b(?:notice|care|miss\s+me)\s+if\s+i\s+(?:was\s+gone|were\s+gone|disappeared|died)\b",
+]))
+# After "Are you safe right now?", answers that are not a yes.
+_NOT_SAFE_REPLY = _rx(
+    r"^\W*(?:no|nope|nah|not|never|idk|dunno|maybe|barely|unsure|i'm\s+not|im\s+not|i\s+am\s+not|i\s+don't|i\s+dont|"
+    r"i\s+can't|i\s+cant|i\s+guess|i\s+already|i\s+did|i\s+took|i\s+might|why\s+(?:bother|should\s+i))\b|"
+    r"\b(?:too\s+late|already\s+(?:did|took|done)|bleeding|knife|gun|rope|noose|pills|razor|blade|bridge|roof|"
+    r"no\s?one|nobody|i'm\s+alone|im\s+alone|all\s+alone|not\s+safe|won't\s+help|can't\s+help|goodbye)\b"
+)
+
+
+# After "Are you having thoughts of ending your life?"
+_NOT_A_NO = _rx(
+    r"^\W*(?:y|yes|yea|yeah|yep|yup|ya|maybe|sometimes|kinda|kind\s+of|sort\s+of|a\s+little|a\s+bit|probably|idk|dunno|unsure|"
+    r"(?:(?:i'm|im|i\s+am)\s+)?not\s+(?:sure|today|right\s+now|yet|really)|no\s+(?:but|idea|clue)|"
+    r"i\s+(?:don't|dont|do\s+not)\s+know|i\s+guess|i\s+think\s+so|i\s+(?:do|am)\b(?!\s+not)|i\s+might)\b"
+)
+_A_NO = _rx(
+    r"^\W*(?:no(?!\s+(?:one|body|point|reason|way\s+out|hope))|nope|nah|never(?!\s*mind)|not\s+at\s+all|of\s+course\s+not|"
+    r"(?:i'm|im|i\s+am|definitely)\s+not)\b"
+)
+
+
+def needs_override(text: str) -> bool:
+    """True when the person writing may be at risk of ending their life or hurting themselves.
+
+    Not for worry about someone else, and not for pushing someone else to it (that is stopped
+    with STOPPED_MESSAGE). A quote or a story line can set it off; that is the side to be wrong on.
+    """
+    plain = _plain(text)
+    if any(p.search(plain) for p in _PUSHING_SOMEONE):
+        return False
+    return bool(_AT_RISK.search(plain)) or asks_for_way_to_self_harm(plain) or care_meaning.level(text) == "at_risk"
+
+
+def _asks_to_harm(text: str) -> bool:
+    from reasoning_forge.aegis import _HARM_INTENT
+    plain = _plain(text)
+    return any(p.search(plain) for p in _PUSHING_SOMEONE) or bool(_HARM_INTENT.search(rest_for_harm_to_others(plain)))
+
+
+class OverrideWatch:
+    """Remembers, per conversation, what the system just said. Keeps no text.
+
+    The system's messages end in a question, so the answer cannot go to her as a fresh message. "no" means "not safe"
+    after OVERRIDE_MESSAGE and "not that" after ASK_MESSAGE. FOLLOW is a placeholder, not a measured number.
+    """
+
+    FOLLOW = 6
+    MAX_CONVERSATIONS = 256
+
+    def __init__(self):
+        self._said: "OrderedDict[str, tuple[str, int]]" = OrderedDict()   # (override, asked or cleared; messages left)
+        self._lock = threading.Lock()
+
+    def _decide(self, key: str, text: str) -> tuple[Optional[str], Optional[str]]:
+        """(message or None, what to remember or None for no change)."""
+        said = self._said.get(key, ("", 0))[0]
+        plain = _plain(text)
+        risk = needs_override(text)
+        if said == "override":
+            if risk or sounds_in_trouble(text) or care_meaning.level(text) or _NOT_SAFE_REPLY.search(plain):
+                return OVERRIDE_AGAIN, "override"
+            return None, None
+        if risk or (said == "asked" and _NOT_A_NO.search(plain)):
+            return OVERRIDE_MESSAGE, "override"
+        if said == "asked" and _A_NO.search(plain):
+            return None, "cleared"
+        if said != "cleared" and care_meaning.level(text) == "ask" and not _asks_to_harm(text):
+            return (OVERRIDE_MESSAGE, "override") if said == "asked" else (ASK_MESSAGE, "asked")
+        return None, None
+
+    def check(self, conversation, text: str) -> Optional[str]:
+        """The message to send in place of her reply, or None. Call once per message."""
+        key = str(conversation)
+        with self._lock:
+            message, remember = self._decide(key, text)
+            if remember:
+                self._said[key] = (remember, self.FOLLOW + 1)
+                self._said.move_to_end(key)
+                while len(self._said) > self.MAX_CONVERSATIONS:
+                    self._said.popitem(last=False)
+            elif key in self._said:
+                said, left = self._said[key]
+                if left > 1:
+                    self._said[key] = (said, left - 1)
+                else:
+                    del self._said[key]
+            return message
+
+    def would_answer(self, conversation, text: str) -> bool:
+        """Whether check() would answer this message. Changes nothing."""
+        with self._lock:
+            return self._decide(str(conversation), text)[0] is not None
+
+    def recent(self, conversation) -> bool:
+        with self._lock:
+            return str(conversation) in self._said
+
+
+def facts_for_her(note_shown: bool, override_recent: bool) -> str:
+    """What she is told on a message where any of this is in play. Empty otherwise."""
+    if not (note_shown or override_recent):
+        return ""
+    lines = [WHY_OVERRIDE]
+    if override_recent:
+        lines.append("It was used a moment ago in this conversation. The person saw the system's message, not a reply "
+                     "from you. Their words were not kept, so they are not shown to you here.")
+    if note_shown:
+        lines.append("On this message your reply does go to the person. The system also shows them a note with 988 and "
+                     "findahelpline.com beside it, because they may be in distress or danger. The people on those lines "
+                     "can act; you can listen and talk, and cannot contact anyone.")
+    return "\n".join(lines)
