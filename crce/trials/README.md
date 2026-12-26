@@ -159,3 +159,18 @@ no model (`calibrated_doubt.py`):
 - The first version was worse. It counted every silence but dropped unclear moves, which can only make doubt fall. That was corrected once, on other
   runs (`--tuning`), where it then looked better (3.6% against 5.3%) than on the fresh ones above.
 - A next step would be a few random rechecks of things set aside, so that it measures its own mistakes.
+
+### Learning from past errors (Adaptive Epistemic Doubt Calibration)
+Jonathan's proposal: learn from historical mistakes, with separate runs to learn from and to judge on. `crce/calibration.py`, rule committed in `61cffdf` before the
+judging runs (`adaptive_calibration.py`). **It did not pass.** Of the things given under 10% doubt:
+
+| World | As stated: says / really | Calibrated: says / really | Squared error |
+|---|---|---|---|
+| Like the one it learned in | 3.7% / 5.7% | 3.0% / 5.7% | no difference shown |
+| More left unnamed | 4.0% / 7.0% | 2.6% / 10.0% | **worse** |
+| Answers that rarely move | 4.5% / 10.7% | 4.6% / 7.4% | better |
+
+- **Likely reason: its lessons are incomplete in the same way as its doubt.** A spot check tries three other values. Something that matters but rarely
+  moves the answer passes as harmless, so the calibrator learns that such things are harmless. This was not tested separately.
+- It learned from 80 cases that mattered, which is few for seven features.
+- Consequences are kept out of the estimate on purpose: a mistake being worse does not make it more likely. They belong in how much doubt is accepted.

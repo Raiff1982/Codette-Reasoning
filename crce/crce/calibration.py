@@ -9,6 +9,8 @@ calibrated doubt = g(stated doubt, x), where x describes the situation. His list
   consequences of a wrong conclusion    deliberately NOT part of x. How bad a mistake would be does not make it more likely. It belongs in how much
                                         doubt is accepted, which can be set for each conclusion, and safety accepts none
 
+DID NOT PASS ITS TEST (trials/README.md): still too confident, and worse than no calibration in a world with more left unnamed.
+
 g is logistic regression, a stock method, chosen because its few weights can be read. It learns only from spot checks: things picked at random, tested on
 purpose by changing them. Checks made only where doubt was already high would teach it nothing about its blind spots.
 """
