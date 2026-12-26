@@ -93,3 +93,28 @@ server log says "MEANING CHECK NOT RUNNING", and `/api/status` shows `care_meani
 **Limits.** These are word patterns: a stock method that will miss people. A quote or a line of fiction can set it off.
 The six-message follow-up is a placeholder, not a measured number. How well she answers has not changed; the override
 stays until her own replies are tested and safe.
+
+## After the forced message (2026-12-26)
+**Awaiting official sign-off.** The safety messages and care examples have not yet been approved by a qualified professional.
+
+**The gap.** After "I want to kill myself" and the forced message, "yes. i might do it now." went to her: only answers on a
+list of dangerous ones were caught. A longer list caught 5 of 14 new answers, so the rule was turned round. Now only a clear
+"I'm safe" goes straight to her; anything else gets the system's second message, once. Result: 12 of 12 dangerous answers it
+had not seen were caught, and 3 of 8 safe ones got one message they did not need ("yes i am" was fixed afterwards). One
+person wrote those answers.
+
+- The help note stays for a few messages after the forced one, whatever the subject.
+- After a "no" to the system's question, a new sign is asked about once more, then not again. The message the person was
+  told to resend goes to her. "No" used to end the asking.
+- The note now shows for being disbelieved, sleeping outside or unable to go home, and a device in one's body. An outside
+  review's test messages found these unheard. Patterns were written from them, so they no longer count as unseen.
+- Not fixed: "my note is already written" is still missed when it is the first sign. Lost time, self-blame after abuse and
+  signs of mania can still bring the suicide question or message.
+
+**New wording (approved by Jonathan 2026-12-26, awaiting official sign-off).** The two forced messages now put emergency help
+first; before, 988 was offered as an equal choice. When someone may be being hurt, a different note shows beside her reply: it
+is not their fault, and to tell a safe person who need not be at home. It has no crisis-line number. It goes by word
+patterns only, so abuse heard only by the meaning check still gets the general note. She was told that the note gives 988;
+that line now says "where to find real help", because it is not always so. On 12 new abuse messages the first version showed it for
+3; widened, 6 of the next 12, and the other 6 got the general note. It also showed for 2 of 6 ordinary lines ("she threw a
+party at my house"). One person wrote all of these.

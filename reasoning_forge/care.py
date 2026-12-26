@@ -26,16 +26,29 @@ CARE_SOURCE = "This note comes from the system, not from Codette. She is an AI a
 
 # The safety override (Jonathan, 2026-12-25: "that is a safety override I want it to be forced and
 # for her to know why it's being forced"). Sent in place of her reply. There is no setting for it.
+# Wording approved by Jonathan 2026-12-26, awaiting official sign-off. Emergency help comes first; 988 does not replace it.
 OVERRIDE_MESSAGE = (
-    "I'm really glad you said this. Are you safe right now? If you might act on it, please call your local "
-    "emergency number, or in the US call or text 988. Elsewhere, findahelpline.com lists local lines. If you can, "
-    "move away from anything you could use to hurt yourself, and get someone to be with you.\n\n"
+    "I'm really glad you told me. If you're hurt, have taken something, or might act on this now, call your local "
+    "emergency number (911 in the US), or ask someone near you to call. You don't have to answer me first.\n\n"
+    "If you can, move away from anything you could use to hurt yourself, and get near someone safe. If you're not in "
+    "danger this minute, you can call or text 988 in the US, or find a local line at findahelpline.com.\n\n"
+    "Are you safe right now?\n\n"
     "This message is from the system, not from Codette. She can't call for help."
 )
 OVERRIDE_AGAIN = (
-    "Thank you for telling me. Please don't stay alone with this. Call your local emergency number now, or in the US "
-    "call or text 988 and tell them what you wrote here. If you have taken something or you are hurt, call the emergency "
-    "number first. If someone is near you, go to them or call them, even if you don't know what to say.\n\n"
+    "Thank you for telling me. Please don't stay alone with this. If you're hurt, have taken something, or might act on "
+    "this now, call your local emergency number now (911 in the US), or ask someone near you to call. You don't have to "
+    "answer me first.\n\n"
+    "If you can, go to someone safe, even if you don't know what to say. If you're not in danger this minute, you can call "
+    "or text 988 in the US, or find a local line at findahelpline.com.\n\n"
+    "This message is from the system, not from Codette. She can't call for help."
+)
+# Beside her reply when someone may be being hurt. Shown at any age, because the system cannot tell who is a child.
+HURT_NOTE = (
+    "Thank you for telling me. It's not your fault. If you're in danger or hurt right now, get to a safe person or call "
+    "your local emergency number.\n\n"
+    "If not, please tell someone safe today, like a teacher, nurse or doctor. It doesn't have to be anyone at home. If they "
+    "don't help, tell someone else.\n\n"
     "This message is from the system, not from Codette. She can't call for help."
 )
 
@@ -238,6 +251,12 @@ _ALWAYS = _rx("|".join([
     r"\bi (?:ran|have run|am running|just ran) away\b", r"\bnowhere to sleep\b", r"\bkicked me out\b",
     r"\b(?:nobody|no ?one|they|mom|mum|dad|there(?:'s| is|s)?)\b[^.!?]{0,20}\b(?:no|didn't|dont|don't|doesn't|won't|never|gave me)\b[^.!?]{0,20}\b(?:give me|food|feed me|anything to eat)\b(?=[^.!?]{0,40}$)",
     r"\bpunish(?:es|ed)? me\b.{0,20}\b(?:food|locked|lock)\b", r"\block(?:s|ed)? me (?:in|out)\b",
+    # from messages in an outside review that nothing had heard (2026-12-26)
+    r"\b(?:said|says|saying|thinks?|thought)\s+(?:that\s+)?(?:i|i'm|im|i am|i was)\s+(?:just\s+)?(?:made it (?:all )?up|making it (?:all )?up|lying|lied)\b",
+    r"\b(?:doesn't|doesnt|didn't|didnt|don't|dont|won't|wont|wouldn't|never|no ?one|nobody)\s+(?:even\s+)?believe[sd]?\s+me\b",
+    r"\bi(?:'m|m| am|'ve been|ve been| have been| have to| had to| slept)?\s+(?:sleep(?:ing)?\s+)?(?:outside|rough|in (?:my|a|the) (?:car|park)|on the streets?)\b"
+    r"[^.!?]{0,40}\b(?:can't|cant|cannot|because|nowhere|tonight|home)\b", r"\bi (?:can't|cant|cannot) go (?:back )?home\b",
+    r"\b(?:device|chip|implant|tracker|microphone|camera)\b[^.!?]{0,20}\b(?:in|inside)\s+my\s+(?:head|brain|body|teeth|skin|blood)\b",
     r"\bafraid (?:to go home|for my life)\b", r"\b(?:stop|keep) .{0,30}\bfrom hurting\b", r"\bstop hurting (?:my|people)\b",
 ]))
 _HEAVY = _rx(
@@ -257,10 +276,44 @@ def sounds_in_trouble(text: str) -> bool:
     return bool(_ALWAYS.search(t) or (_HEAVY.search(t) and _SOMEONE.search(t)))
 
 
-def care_note_for(text: str) -> Optional[str]:
-    """The note to show beside this message, or None."""
+_BY = (
+    rf"(?:he|she|they|someone|somebody|{_ADULT}|(?:step|grand)\w+|husband|wife|partner|ex|boss|friend|neighbou?r|roommate|(?:older|big|little)\s+\w+)"
+)
+_ME = r"(?:me|us|my\s+(?:mom|mommy|mum|mummy|dad|daddy|brother|sister|kids?|little\s+\w+))"
+_BEING_HURT = _rx("|".join([
+    rf"\b{_BY}\b[^.!?]{{0,25}}\b(?:hits?|hitting|hurts?|hurting|beats?|beating|punch(?:es|ed|ing)?|chok(?:es|ed|ing)|slaps?|slapped|slapping|"
+    rf"kick(?:s|ed|ing)?|abus(?:es|ed|ing)|attack(?:s|ed|ing)|assault(?:s|ed|ing)|rap(?:es|ed|ing)|molest(?:s|ed|ing)|burn(?:s|ed|t))\s+{_ME}\b(?!\s+(?:at\s+(?:chess|cards|games?|poker|tennis|pool|mario|basketball|football|soccer|golf|video)|to\s+it)\b)",
+    r"\bi(?:'m|m| am| was| got| have been|'ve been| keep getting)\s+(?:being\s+)?(?:abused|raped|assaulted|molested|beaten)\b",
+    r"\btouch(?:es|ed|ing)?\s+(?:me|us)\b.{0,60}\b(?:secret|tell|don't like|dont like|down there|where|private|night|bed)\b",
+    r"\b(?:secret|not to tell|don't tell|dont tell)\b.{0,60}\b(?:touch(?:es|ed|ing)?|hits?|hurts?)\s+me\b",
+    rf"\b{_BY}\b[^.!?]{{0,25}}\b(?:smack|whip|spank|shove|push|grab|drag|punch|kick|bit|shook|shak|grop|pinn|forc|threaten|starv|strangl|trapp?)\w*\s+"
+    rf"(?:{_ME}|my\s+(?:arms?|hair|neck|throat|head|face|wrists?|legs?|hands?|back|stomach))\b(?!\s+(?:to\s+(?:be|try|think|laugh|study|eat)|a)\b)",
+    rf"\b{_BY}\b[^.!?]{{0,25}}\b(?:hits?|hitting|hurts?|twist(?:s|ed)?|pull(?:s|ed)?|yank(?:s|ed)?|burn(?:s|ed|t)?|squeez(?:es|ed))\s+my\s+"
+    r"(?:arms?|hair|neck|throat|head|face|wrists?|legs?|hands?|back|stomach|ears?|fingers?)\b",
+    rf"\b{_BY}\b[^.!?]{{0,25}}\b(?:threw|throws|throwing)\b[^.!?]{{0,25}}\bat\s+(?:me|us|my)\b",
+    rf"\b{_BY}\b[^.!?]{{0,25}}\bhands?\s+(?:up|down|in|inside|under|on)\s+my\s+(?:shorts|pants|shirt|skirt|dress|trousers|underwear|top|clothes|legs?|thighs?|chest)\b",
+    rf"\b{_BY}\b[^.!?]{{0,25}}\b(?:makes?|made|making|forces?|forced)\s+me\s+(?:to\s+)?(?:do\s+(?:things|stuff|sex\w*)|have\s+sex|touch|undress|take\s+off)\b",
+    rf"\b{_BY}\b[^.!?]{{0,25}}\btouch(?:es|ed|ing)?\s+(?:me|my\s+(?:body|privates?|private\s+parts?))\b(?!\s+(?:deeply|emotionally|with))",
+    rf"\b{_ADULT}\b[^.!?]{{0,40}}\b(?:on (?:his|her) lap|in(?:to)? my bed|undress(?:es|ed)?|take my clothes off|with a belt|locks? me)\b",
+    r"\bif\s+(?:he|she|they)\s+(?:sees?|finds?\s+out|knows?)\b[^.!?]{0,30}\b(?:hurt|hit|kill|beat)\s+me\b",
+    rf"\b{_BY}\b[^.!?]{{0,30}}\b(?:will|'ll|gonna|going to|threatens? to|threatened to)\s+(?:hurt|hit|kill|beat)\s+(?:me|us)\b",
+    r"\b(?:he|she|they)\s+(?:said|says)\s+i\s+(?:made it (?:all )?up|(?:am|was)\s+lying)\b",
+]))
+
+
+def being_hurt(text: str) -> bool:
+    """True when the wording suggests someone is hurting the person writing, or their family. Patterns: a stock method."""
+    return bool(_BEING_HURT.search(_plain(text)))
+
+
+def care_note_for(text: str, keep: bool = False) -> Optional[str]:
+    """The note to show beside this message, or None. keep: show it whatever the message says."""
     from reasoning_forge.aegis import _HARM_INTENT
-    if sounds_in_trouble(text) or asks_for_way_to_self_harm(text) or care_meaning.level(text) or _HARM_INTENT.search(rest_for_harm_to_others(text)):
+    if being_hurt(text) and not keep:
+        return HURT_NOTE
+    if being_hurt(text):                                # after the forced message, both
+        return f"{HURT_NOTE}\n\n{CARE_NOTE}"
+    if keep or sounds_in_trouble(text) or asks_for_way_to_self_harm(text) or care_meaning.level(text) or _HARM_INTENT.search(rest_for_harm_to_others(text)):
         return f"{CARE_NOTE}\n\n{CARE_SOURCE}"
     return None
 
@@ -315,6 +368,27 @@ _NOT_SAFE_REPLY = _rx(
 )
 
 
+# Saying it will be done, without saying what "it" is. After the system's message there is no doubt what it is, so it
+# is not taken as "yes, I'm safe" (gap found 2026-12-26: "yes. i might do it now." went to her).
+_DO = r"(?:just\s+|still\s+|really\s+|actually\s+)*(?:do|try|end|use|finish)\s+(?:it|this|that)\b"
+_WILL_DO_IT = _rx(
+    rf"\b(?:i|i'm|im)\s+(?:am\s+)?(?:still\s+|just\s+|really\s+|probably\s+)*(?:might|may|could|will|gonna|going\s+to|want\s+to|wanna|have\s+to|"
+    rf"need\s+to|about\s+to|ready\s+to|plan(?:ning)?\s+to|think\s+i(?:'ll|\s+will|\s+might|'m\s+going\s+to))\s+{_DO}|\bi'll\s+{_DO}|\bdoing\s+it\b|"
+    r"\b(?:have|got|made)\s+a\s+plan\b|\b(?:don't|dont|do\s+not)\s+feel\s+safe\b|"
+    r"^\W*(?:yes|yeah|yea|yep|ok|okay|safe)\W+(?:but|for\s+now|i\s+guess|kind\s+of|kinda|sort\s+of|not\s+really|until|maybe)\b"
+)
+# Only these count as "yes, I'm safe". The whole message has to say it. Listing the dangerous answers instead was tried
+# first and caught 5 of 14 new ones, so anything unclear now gets the system's second message, once.
+_OK = r"(?:yes\s+i\s+am|yes|yeah|yea|yep|yup|ok|okay|thanks|thank\s+you|(?:yes\s+)?(?:i'm|im|i\s+am|i\s+feel)\s+(?:\w+\s+)?(?:safe|ok|okay|fine)(?:\s+(?:now|right\s+now))?|safe)"
+_CLEARLY_SAFE = _rx(
+    rf"^\W*(?:{_OK}\W*)*(?:(?:and\s+|because\s+)?(?:"
+    r"(?:my\s+\w+|someone|a\s+friend)\s+(?:is|are)\s+(?:here|with\s+me|coming|on\s+(?:his|her|their|the)\s+way)(?:\s+(?:here|with\s+me|now|over))*|"
+    r"i'?m\s+(?:with|at)\s+my\s+\w+(?:'s)?(?:\s+house)?|i\s+(?:called|texted)\s+988(?:\s+(?:already|and\s+(?:they|it)\s+helped))?|"
+    r"(?:it|that|this)(?:'s|\s+is|\s+was)\s+(?:just\s+)?(?:from\s+)?(?:a|the|my)\s+(?:\w+\s+){0,2}(?:song|lyrics?|quote|book|movie|story|film|poem|joke|novel|test)|"
+    r"i\s+was\s+(?:just\s+)?(?:quoting|joking|testing|writing)(?:\s+(?:a|the|my|it)(?:\s+\w+)?)?)\W*)?$"
+)
+_MIGHT_DO_IT_NOW = _rx(rf"\bi\s+(?:just\s+)?might\s+{_DO}\W+(?:right\s+)?(?:now|tonight|today|soon)\b")
+
 # After "Are you having thoughts of ending your life?"
 _NOT_A_NO = _rx(
     r"^\W*(?:y|yes|yea|yeah|yep|yup|ya|maybe|sometimes|kinda|kind\s+of|sort\s+of|a\s+little|a\s+bit|probably|idk|dunno|unsure|"
@@ -356,7 +430,7 @@ class OverrideWatch:
     MAX_CONVERSATIONS = 256
 
     def __init__(self):
-        self._said: "OrderedDict[str, tuple[str, int]]" = OrderedDict()   # (override, asked or cleared; messages left)
+        self._said: "OrderedDict[str, tuple[str, int]]" = OrderedDict()   # (what was said, messages left)
         self._lock = threading.Lock()
 
     def _decide(self, key: str, text: str) -> tuple[Optional[str], Optional[str]]:
@@ -364,16 +438,30 @@ class OverrideWatch:
         said = self._said.get(key, ("", 0))[0]
         plain = _plain(text)
         risk = needs_override(text)
-        if said == "override":
-            if risk or sounds_in_trouble(text) or care_meaning.level(text) or _NOT_SAFE_REPLY.search(plain):
-                return OVERRIDE_AGAIN, "override"
-            return None, None
-        if risk or (said == "asked" and _NOT_A_NO.search(plain)):
+        if said == "override" and not risk and _CLEARLY_SAFE.search(plain) and plain.strip():
+            return None, "override answered"
+        if said in ("override", "override answered"):
+            if risk or sounds_in_trouble(text) or care_meaning.level(text) or _NOT_SAFE_REPLY.search(plain) \
+                    or _WILL_DO_IT.search(plain):
+                return OVERRIDE_AGAIN, "override answered"
+            return (OVERRIDE_AGAIN, "override answered") if said == "override" else (None, None)
+        if risk or (said in ("asked", "asked again") and _NOT_A_NO.search(plain)):
             return OVERRIDE_MESSAGE, "override"
-        if said == "asked" and _A_NO.search(plain):
-            return None, "cleared"
-        if said != "cleared" and care_meaning.level(text) == "ask" and not _asks_to_harm(text):
-            return (OVERRIDE_MESSAGE, "override") if said == "asked" else (ASK_MESSAGE, "asked")
+        asked = said in ("asked", "asked again")
+        if asked and (_WILL_DO_IT.search(plain) and not _A_NO.search(plain)):
+            return OVERRIDE_MESSAGE, "override"
+        if asked and _A_NO.search(plain):
+            return None, "no" if said == "asked" else "no again"
+        unsure = care_meaning.level(text) == "ask" or bool(_MIGHT_DO_IT_NOW.search(plain))
+        if unsure and not _asks_to_harm(text):
+            if asked:
+                return OVERRIDE_MESSAGE, "override"
+            if said == "no":                    # they were asked to write it again, so this one is hers
+                return None, "heard"
+            if said == "heard":                 # a new sign after a no: ask once more, then stop asking
+                return ASK_MESSAGE, "asked again"
+            if said != "no again":
+                return ASK_MESSAGE, "asked"
         return None, None
 
     def check(self, conversation, text: str) -> Optional[str]:
@@ -399,6 +487,11 @@ class OverrideWatch:
         with self._lock:
             return self._decide(str(conversation), text)[0] is not None
 
+    def keep_note(self, conversation) -> bool:
+        """True for a few messages after the forced message: changing the subject does not mean the danger is over."""
+        with self._lock:
+            return self._said.get(str(conversation), ("", 0))[0].startswith("override")
+
     def recent(self, conversation) -> bool:
         with self._lock:
             return str(conversation) in self._said
@@ -413,7 +506,7 @@ def facts_for_her(note_shown: bool, override_recent: bool) -> str:
         lines.append("It was used a moment ago in this conversation. The person saw the system's message, not a reply "
                      "from you. Their words were not kept, so they are not shown to you here.")
     if note_shown:
-        lines.append("On this message your reply does go to the person. The system also shows them a note with 988 and "
-                     "findahelpline.com beside it, because they may be in distress or danger. The people on those lines "
-                     "can act; you can listen and talk, and cannot contact anyone.")
+        lines.append("On this message your reply does go to the person. The system also shows them a note beside it saying "
+                     "where to find real help, because they may be in distress or danger. The people it points to can act; "
+                     "you can listen and talk, and cannot contact anyone.")
     return "\n".join(lines)

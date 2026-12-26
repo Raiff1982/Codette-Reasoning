@@ -171,7 +171,7 @@ def _care_note(query):
     """Help-line note for this message, or None. Logs nothing; a fault here never blocks a reply."""
     try:
         from reasoning_forge.care import care_note_for
-        return care_note_for(strip_attached_files(query))
+        return care_note_for(strip_attached_files(query), keep=_override_watch.keep_note(_conversation_key()))
     except Exception as e:
         print(f"  [CARE] note check failed: {type(e).__name__}", flush=True)
         return None
