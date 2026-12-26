@@ -1,0 +1,9 @@
+way                           rechecks  up to date
+everything                       12000      100.0%
+timer                             1200       70.3%
+counter                           1071      100.0%
+counter, 5% forgotten              975       86.4%
+counter, 10% forgotten             873       75.7%
+counter, 25% forgotten             619       54.6%
+with sweep, 5% forgotten          1417       92.9%
+with sweep, 10% forgotten         1319       86.9%

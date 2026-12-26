@@ -107,3 +107,22 @@ cost against the best way for each kind (1.00 is perfect):
 processed relative to the availability of evidence."* In this simulation, yes: with late information, plain and paced turn-taking do the same
 operations with the same number of turns, and finish 0% and 100% of the time. That kind of task was built to show it, and no model is
 involved, so whether her answers depend on timing is **not tested**.
+
+## The epistemic counter (2026-12-26)
+`crce/epistemic.py`, from Jonathan's epistemic time: a counter that moves only when evidence changes something, with each conclusion listing what it rests
+on. Does it save work without leaving conclusions out of date? 300 messages, 40 conclusions, 40 runs, no model (`epistemic_counter.py`):
+
+| Way of working | Rechecks | Conclusions up to date |
+|---|---|---|
+| Everything | 12000 | 100.0% |
+| Timer | 1200 | 70.3% |
+| Counter | 1071 | 100.0% |
+| Counter, 5% forgotten | 975 | 86.4% |
+| Counter, 10% forgotten | 873 | 75.7% |
+| Counter, 25% forgotten | 619 | 54.6% |
+| With sweep, 5% forgotten | 1417 | 92.9% |
+| With sweep, 10% forgotten | 1319 | 86.9% |
+
+- **When every dependency is stated, it does a small part of the work and is never out of date.** That follows from how it is built; the test confirms the code does it.
+- **Forgotten dependencies are the weak point.** Conclusions rest on each other, so one that was left out spreads. A full recheck now and then wins some of it back.
+- Here the dependencies are known. With her real answers something has to work out what each one rests on, and that has not been tried.

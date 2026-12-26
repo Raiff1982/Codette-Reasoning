@@ -86,6 +86,8 @@ timestamps or sequence identifiers rather than single scalar values.
 | Counterfactual | Not found |
 
 ### Suggestions (not adopted)
+- **Built to try out, 2026-12-26, at Jonathan's go-ahead:** the first three points below, and branches, in `crce/epistemic.py`; results in `trials/README.md`. Not connected
+  to Codette.
 - **Epistemic time can start as a counter** that moves only when evidence changes something. "Think again" then means "the counter moved since this
   conclusion was made". CRCE's simulated hybrid already had a small version, not combining the same information twice; how much that part
   helped was not separated.

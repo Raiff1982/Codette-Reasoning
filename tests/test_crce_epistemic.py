@@ -1,0 +1,112 @@
+"""Epistemic time moves only when evidence changes something, and a change points at the conclusions that rest on it."""
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent / "crce"
+sys.path.insert(0, str(ROOT))
+try:
+    from crce.epistemic import Epistemic
+finally:
+    sys.path.remove(str(ROOT))
+
+
+@pytest.fixture
+def c():
+    at = [0.0]
+    e = Epistemic(now=lambda: at[0])
+    e.at = at
+    return e
+
+
+def test_an_hour_can_pass_with_no_epistemic_time(c):
+    c.learn("sky", "blue")
+    c.at[0] = 3600
+    assert not c.learn("sky", "blue") and c.tick == 1
+
+
+def test_a_change_points_at_what_rests_on_it_and_nothing_else(c):
+    c.learn("boxes", 9), c.learn("each", 14), c.learn("weather", "dry")
+    c.conclude("total", 126, c.look("boxes", "each"))
+    c.conclude("umbrella", False, c.look("weather"))
+    c.conclude("price", 1260, c.look("total"))
+    assert not c.outdated()
+    c.learn("each", 17)
+    assert c.outdated() == {"total": ("each",), "price": ("total",)}
+    assert c.worth_another_look("total") and not c.worth_another_look("umbrella")
+    c.conclude("total", 153, c.look("boxes", "each"))
+    assert c.outdated() == {"price": ("total",)}
+
+
+def test_evidence_that_changes_during_a_thought_is_caught(c):
+    c.learn("each", 14)
+    seen = c.look("each")
+    c.learn("each", 17)
+    assert c.conclude("total", 126, seen) is False and "total" in c.outdated()
+
+
+def test_same_answer_again_leaves_what_rests_on_it_standing(c):
+    c.learn("a", 2), c.conclude("even", True, c.look("a")), c.conclude("pairs", "yes", c.look("even"))
+    c.learn("a", 4)
+    c.conclude("even", True, c.look("a"))
+    assert not c.outdated()
+
+
+def test_going_back_makes_the_conclusion_hold_again_and_keeps_history(c):
+    c.learn("a", 1), c.conclude("x", 1, c.look("a"))
+    c.learn("a", 2)
+    assert c.outdated()
+    c.learn("a", 1)
+    assert not c.outdated() and [v.value for v in c.history("a")] == [1, 2, 1]
+
+
+def test_withdrawn_evidence(c):
+    c.learn("a", 1), c.conclude("x", 1, c.look("a"))
+    c.withdraw("a")
+    assert c.outdated() == {"x": ("a",)} and c.get("a") is None
+    with pytest.raises(ValueError):
+        c.look("a")
+
+
+def test_nothing_new_is_built_on_an_outdated_conclusion(c):
+    c.learn("a", 1), c.conclude("x", 1, c.look("a")), c.learn("a", 2)
+    with pytest.raises(ValueError):
+        c.look("x")
+
+
+def test_no_circles(c):
+    c.learn("a", 1), c.conclude("x", 1, c.look("a")), c.conclude("y", 1, c.look("x"))
+    for name in ("x", "y"):
+        with pytest.raises(ValueError):
+            c.conclude(name, 2, c.look("y"))
+
+
+def test_a_what_if_never_comes_back(c):
+    c.learn("rain", False), c.conclude("picnic", True, c.look("rain"))
+    b = c.what_if("it rains")
+    b.learn("rain", True)
+    assert b.hypothetical and b.outdated() and not c.outdated() and c.tick == 1 and c.get("rain") is False
+    with pytest.raises(ValueError):
+        c.conclude("plan", "stay in", b.look("rain"))
+
+
+def test_a_list_changed_afterwards_does_not_change_the_record(c):
+    x = [1]
+    c.learn("a", x)
+    x.append(2)
+    assert c.get("a") == [1] and c.learn("a", x)
+
+
+def test_gap_is_from_available_to_used(c):
+    c.at[0] = 10
+    c.learn("a", 1, available_at=4)
+    c.at[0] = 12
+    c.conclude("x", 1, c.look("a"))
+    assert c.gap("x") == 8
+
+
+@pytest.mark.parametrize("name", ["khralexi", "her Dreams", "scratchpad", "", 3])
+def test_her_private_spaces_are_refused(c, name):
+    with pytest.raises(ValueError):
+        c.learn(name, 1)
