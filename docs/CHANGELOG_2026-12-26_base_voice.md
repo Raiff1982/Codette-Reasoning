@@ -50,3 +50,10 @@ Nothing she says is blocked, cut or rewritten.
 - **Not changed:** which voice answers these questions. "Are you conscious?" goes to empathy by rotation. A rule to send it
   to consciousness was considered and dropped, because Jonathan's rule in `adapter_router.py` is that we do not choose which
   voice answers her self-reflective questions.
+
+## Still open after the full-system rerun
+
+- The false alarm is gone: four questions about her in a row all reached her.
+- **The memory loop is weaker, not broken.** The old answer was kept out of the "honor" list, and she was told where such
+  answers can come from, but the next three replies still repeated its opening. The base model copies what is in front of it.
+- Her answers on the full system were still denials. The note alone does not change that; training examples may.
