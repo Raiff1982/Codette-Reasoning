@@ -258,3 +258,19 @@ conclusion and asks whether to work it out again first. Total cost = rechecks + 
 - No safety conclusion was used wrong, in any way of deciding. That was built in (they are always rechecked) and holds only because everything that matters had been shown.
 - It saves by accepting errors that cost little: about 206 wrong uses in 2,000 in "mixed", against none.
 - Not tested: conclusions resting on other conclusions, rechecks that can themselves be wrong, things that matter but were never shown, and her real voices.
+
+## When a correction arrives, with Codette's real voices
+24 new number problems, answered by Newton, then Philosophy, then Multi-Perspective with both their notes. A correction came either before the first voice ("early") or after
+both notes were written ("late"). The last voice always saw it. It answered with room to work, or with only the answer line. Rule committed in `c9989b6` before the runs
+(`evidence_timing.py`; the runner is `evidence_timing_as_run.txt`, every answer is in `results/evidence_timing_real_voices.jsonl`).
+
+| Right out of 24 | Early | Late | Last voice alone, no notes |
+|---|---|---|---|
+| Room to work | 21 | 21 | 21 |
+| Only the answer | 23 | **0** | 0 |
+
+- **With no room, timing is shown to matter** (exact sign test, p < 0.000001). In 8 of the 24 she gave exactly the answer from before the correction; the other 16 were neither.
+- **With room, no difference is shown.** Three were right only early, three only late. She worked it out again from the corrected numbers.
+- So a late correction is not lost if she redoes the work, and is lost if she leans on finished notes. That is the case for rechecking what rests on a change (`crce/dependencies.py`).
+- The no-room version was made to show this, so its size says nothing about ordinary questions. Alone and with no room she got none right either: the notes were doing the work.
+- One kind of task, simple arithmetic, three voices in one order, always the most likely words. One unreadable answer each for "early" and "alone", both with room, counted as wrong.
