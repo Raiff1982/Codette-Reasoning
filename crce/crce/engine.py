@@ -120,6 +120,7 @@ class Engine:
         reason = ""
         status = "incomplete"
         last_state = State()
+        waiting: dict[str, float] = {}  # missed turns, one per domain, longest wait first (2026-12-26)
 
         def log(stage, domain, rev=0):
             if len(trace)<512:
@@ -199,7 +200,10 @@ class Engine:
                     tick = ctl.step(last_state,dt)
                     # Gamma needs at least one accepted context and reasoning proposal.
                     # Rotate priority to avoid persistent collision bias.
-                    due = sorted(tick.due,key=lambda d:(DOMAINS.index(d)-started)%len(DOMAINS))
+                    for d in sorted(tick.due,key=lambda d:(DOMAINS.index(d)-started)%len(DOMAINS)):
+                        if d not in tasks:
+                            waiting.setdefault(d,now)
+                    due = sorted(waiting,key=waiting.get)
                     for domain in due:
                         if domain not in self.handlers:
                             continue
@@ -211,6 +215,7 @@ class Engine:
                         if not check("dispatch",context):
                             break
                         started += 1
+                        waiting.pop(domain,None)
                         log("dispatch",domain,started)
                         contexts[domain] = context
                         tasks[domain] = asyncio.create_task(invoke(domain,context))

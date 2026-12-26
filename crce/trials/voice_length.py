@@ -6,8 +6,8 @@ import asyncio,sys,random
 from pathlib import Path
 from multiprocessing import Pool
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
-import crce,keep_turns
-crce_fair=keep_turns.load()
+import crce,as_sent
+sent=as_sent.load()
 class Loop(asyncio.SelectorEventLoop):
     now=0.
     def time(s):return s.now
@@ -18,7 +18,7 @@ class Clock:
     @staticmethod
     def monotonic():return asyncio.get_running_loop().time()
 def one(a):
-    pk,mode,cost,seed=a;P={'as sent':crce,'keeps place':crce_fair}[pk];P.engine.time=Clock;r=random.Random(seed);s=P.State(*[r.random() for _ in range(4)])
+    pk,mode,cost,seed=a;P={'as sent':sent,'keeps place':crce}[pk];P.engine.time=Clock;r=random.Random(seed);s=P.State(*[r.random() for _ in range(4)])
     def h(c):
         async def f(x):await asyncio.sleep(c);return 'x'
         return f
