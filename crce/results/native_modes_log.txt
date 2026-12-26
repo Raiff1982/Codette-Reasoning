@@ -1,0 +1,11 @@
+INFO:codette_core:[codette_core] Rust extension not built — using numpy fallback
+{'mode': 'fixed', 'repeat': 0, 'status': 'incomplete', 'started': 9, 'accepted': 9, 'skipped': 21, 'failed': 0, 'duration_s': 2.50021711699992, 'perspectives': [], 'model_inference_invoked': False}
+{'mode': 'adaptive', 'repeat': 0, 'status': 'complete', 'started': 47, 'accepted': 47, 'skipped': 48, 'failed': 0, 'duration_s': 2.500553421999939, 'perspectives': ['Empathy', 'Newton', 'Philosophy'], 'model_inference_invoked': False}
+{'mode': 'phase', 'repeat': 0, 'status': 'complete', 'started': 47, 'accepted': 47, 'skipped': 48, 'failed': 0, 'duration_s': 2.5009219639996445, 'perspectives': ['Empathy', 'Newton', 'Philosophy'], 'model_inference_invoked': False}
+{'mode': 'pac', 'repeat': 0, 'status': 'complete', 'started': 39, 'accepted': 39, 'skipped': 32, 'failed': 0, 'duration_s': 2.5009588200009603, 'perspectives': ['Empathy', 'Newton', 'Philosophy'], 'model_inference_invoked': False}
+{'mode': 'coupled', 'repeat': 0, 'status': 'complete', 'started': 40, 'accepted': 40, 'skipped': 31, 'failed': 0, 'duration_s': 2.500425707999966, 'perspectives': ['Empathy', 'Newton', 'Philosophy'], 'model_inference_invoked': False}
+{'mode': 'fixed', 'repeat': 1, 'status': 'incomplete', 'started': 9, 'accepted': 9, 'skipped': 21, 'failed': 0, 'duration_s': 2.5009389799997734, 'perspectives': [], 'model_inference_invoked': False}
+{'mode': 'adaptive', 'repeat': 1, 'status': 'complete', 'started': 47, 'accepted': 47, 'skipped': 48, 'failed': 0, 'duration_s': 2.501200553000672, 'perspectives': ['Empathy', 'Newton', 'Philosophy'], 'model_inference_invoked': False}
+{'mode': 'phase', 'repeat': 1, 'status': 'complete', 'started': 47, 'accepted': 47, 'skipped': 48, 'failed': 0, 'duration_s': 2.500255027998719, 'perspectives': ['Empathy', 'Newton', 'Philosophy'], 'model_inference_invoked': False}
+{'mode': 'pac', 'repeat': 1, 'status': 'complete', 'started': 40, 'accepted': 40, 'skipped': 31, 'failed': 0, 'duration_s': 2.5011947749990213, 'perspectives': ['Empathy', 'Newton', 'Philosophy'], 'model_inference_invoked': False}
+{'mode': 'coupled', 'repeat': 1, 'status': 'complete', 'started': 40, 'accepted': 40, 'skipped': 31, 'failed': 0, 'duration_s': 2.500636005999695, 'perspectives': ['Empathy', 'Newton', 'Philosophy'], 'model_inference_invoked': False}

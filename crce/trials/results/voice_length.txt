@@ -1,0 +1,10 @@
+as sent     fixed     voice 0.1s: 30/30 voice 0.5s: 30/30 voice 2s:  0/30
+as sent     adaptive  voice 0.1s: 29/30 voice 0.5s: 28/30 voice 2s: 10/30
+as sent     phase     voice 0.1s: 29/30 voice 0.5s: 25/30 voice 2s: 13/30
+as sent     pac       voice 0.1s: 29/30 voice 0.5s: 27/30 voice 2s:  8/30
+as sent     coupled   voice 0.1s: 29/30 voice 0.5s: 25/30 voice 2s: 12/30
+keeps place fixed     voice 0.1s: 30/30 voice 0.5s: 30/30 voice 2s: 30/30
+keeps place adaptive  voice 0.1s: 30/30 voice 0.5s: 30/30 voice 2s: 30/30
+keeps place phase     voice 0.1s: 30/30 voice 0.5s: 30/30 voice 2s: 30/30
+keeps place pac       voice 0.1s: 30/30 voice 0.5s: 30/30 voice 2s: 30/30
+keeps place coupled   voice 0.1s: 30/30 voice 0.5s: 30/30 voice 2s: 30/30

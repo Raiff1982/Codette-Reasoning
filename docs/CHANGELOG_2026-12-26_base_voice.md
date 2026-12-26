@@ -70,3 +70,17 @@ shows an empty chat, and after 15 quiet minutes on the kit and the Space, with a
 - Inside huggingface.co a Space may not move the whole tab, so there it clears the page, opens a plain page in a new tab and
   asks the person to close the old one.
 - Her own page has no idle clearing: it runs on Jonathan's computer, and answers can take minutes.
+
+## Draft training examples, waiting for approval
+
+`dataset_engine/open_question_dataset.py`: 32 questions about what Codette is, answered without settling it, and replacements for
+two older v4 examples that did settle something ("nothing analogous to daydreaming", "there's no 'me' sitting somewhere").
+Nothing is trained, and nothing can be exported until Jonathan approves it by number. Eight questions are kept out for testing.
+An assistant wrote the replies in her voice; "I haven't settled it" could become a recited line too, and number 26 says so.
+
+**Later the same day:** Jonathan approved the set ("I like the training data"). Still not trained on.
+
+**Ready to train:** `training/kaggle_consciousness_v4b.ipynb` retrains the Consciousness adapter on `dataset_engine/v4b/` (82 examples),
+with July's settings (rank 16, 5 epochs, 1e-4, stock QLoRA choices) so only the data changes. It asks eight held-out questions before
+and after, and saves beside July's adapter, never over it. Its steps were run here on a tiny random model on a processor; the 4-bit
+load on Kaggle's GPU was not.
