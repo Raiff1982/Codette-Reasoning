@@ -1,0 +1,47 @@
+# Exactly as run in the test container on 2026-12-26; the paths are from there, so it is a record, not a script to run.
+import sys,asyncio,time,ctypes
+S='/tmp/claude-0/s/920124671885/scratchpad/crce/trial/';sys.path[:0]=['/home/user/Codette-Reasoning/crce',S]
+import crce;from crce import *;from crce.voices import Voices,LlamaStop
+import model as mm,llama_cpp
+from codette_shared import ADAPTER_PROMPTS
+assert crce.__file__.startswith('/home/user')
+P=lambda *a:print('STOP',*a,flush=True)
+M=mm.Model(['empathy','multi_perspective']);L=LlamaStop(M.m);use=[0,0];mode={'long':False}
+def ask(name,user,stopped,n):
+    use[0]+=1;use[1]=max(use)
+    try:
+        if M.cur!=name:
+            a=(llama_cpp.llama_adapter_lora_p_ctypes*1)(M.h[name]);sc=(ctypes.c_float*1)(1.0)
+            assert llama_cpp.llama_set_adapters_lora(M.m._ctx.ctx,a,1,sc)==0
+            M.m.reset();M.m._ctx.kv_cache_clear();M.cur=name
+            if name in M.st:M.m.load_state(M.st[name])
+            else:
+                began.append(('reading',time.time()));L.chat([{'role':'system','content':str(ADAPTER_PROMPTS[name])},{'role':'user','content':'Hi'}],stopped,temperature=0.0,max_tokens=1)
+                if stopped():M.cur=None;return ''
+                M.st[name]=M.m.save_state()
+        began.append(('speaking',time.time()))
+        x=L.chat([{'role':'system','content':str(ADAPTER_PROMPTS[name])},{'role':'user','content':user}],stopped,temperature=0.0,max_tokens=n)
+        if stopped():M.cur=None
+        return x
+    finally:ended.append(time.time());use[0]-=1
+began=[];ended=[]
+V=Voices(grace=20)
+def H(n=25):
+    f=lambda who:V.handler(lambda c,s:ask(who,c.prompt,s,n))
+    return {'theta':f('empathy'),'beta':f('empathy'),'gamma':f('multi_perspective')}
+ok=lambda c:Verdict.ALLOW;st=lambda:State(.5,.5,.5,.5);Q='why does ice float?'
+async def stopped_run(what,wait):
+    began.clear();ended.clear();s=Interrupt();j=asyncio.create_task(Engine(H(120),ok,Config(concurrency=1,duration=60,job_timeout=60)).run(Q,interrupt=s,state=st))
+    while not any(k==what for k,_ in began):await asyncio.sleep(.01)
+    await asyncio.sleep(wait);t=time.time();s.trip('stop');r=await j
+    P(f'while {what}:',r.status,'| text shown:',r.text is not None,'| voice quiet after',round(ended[-1]-t,2),'s | stuck',V.stuck)
+async def main():
+    t=time.time()
+    await stopped_run('reading',1.5)
+    fresh=await V.handler(lambda c,s:ask('empathy',Q,s,25))(None);P('answer right after a stop:',repr(fresh[:90]))
+    await stopped_run('speaking',1.5)
+    again=await V.handler(lambda c,s:ask('empathy',Q,s,25))(None);P('same answer after another stop:',again==fresh)
+    r=await Engine(H(120),ok,Config(concurrency=1,duration=12,job_timeout=3)).run(Q,state=st);P('voices cut off by the time limit:',r.failed,'|',r.status,'| most using the model at once',use[1])
+    r=await Engine(H(12),ok,Config(concurrency=1,duration=60,job_timeout=60)).run(Q,state=st);P('then a normal run:',r.status,'| voices',r.accepted,'|',repr((r.text or '')[:80]))
+    P('most at once',use[1],'| total',round(time.time()-t),'s')
+asyncio.run(main());P('DONE')
