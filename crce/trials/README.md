@@ -95,6 +95,8 @@ cost against the best way for each kind (1.00 is perfect):
 
 - **Hybrid is the best all-rounder.** Against the best of the nine earlier ways for each kind it was better on 3 of 7, worse on 1 (having to go back,
   6%), and no difference was shown on 3 (the rule needs 5%).
+- **It is not safe on every measure:** with late information it was faster on average but finished only 95.5% of tasks in time, against 100% for
+  paced and 99.5% for event-driven.
 - **The events are not what helps.** With them switched off it did equally well on every kind. What it has besides events is turns spread over the
   time left, speed that follows her state, and not combining the same information twice. Which of those matters most was not separated.
 - **Waiting for events alone is fragile:** 82% worse than the best other way when changes give no sign, and worse than it on 6 of 7 kinds. When 3 in 10
