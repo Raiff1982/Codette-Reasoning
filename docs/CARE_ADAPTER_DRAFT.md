@@ -1,4 +1,14 @@
-# Care adapter: draft 1 of the training set (2026-12-26)
+# Care adapter: the training set (draft 2, 2026-12-26)
+
+> **Draft 1 is superseded. Do not train on it.** An outside review found unsafe replies in it: a hotline ahead of emergency
+> help, a child sent to a relative without knowing they are safe, a parent's hand put between a child's head and the wall,
+> and "I'm okay now" taken as the end of the danger. Draft 1 stays in the repository, flagged at the top of the file.
+> [Draft 2](../dataset_engine/care_dataset_v2.py) has the same 69 people and numbers, new replies, and the reason for each
+> change. **Draft 2 has not been signed off either**, and nothing is trained on it. Both files refuse to write a training
+> file unless told to in so many words.
+>
+> The review also suggested 27 new conversations (lost time, neglect, eating disorders, voices, mania, being disbelieved).
+> They are not in draft 2. The section below was written for draft 1 and is left as it was.
 
 **Status: a draft for Jonathan to review. Not trained, not wired in.** He asked for an adapter that can reason
 about crisis and care, especially with neurodivergent people, and for personality disorders to be included.
@@ -11,7 +21,9 @@ about crisis and care, especially with neurodivergent people, and for personalit
 
 | File | What it is |
 |---|---|
-| `dataset_engine/care_dataset.py` | 69 hand-written conversations, 30 test messages never trained on, and a checker |
+| `dataset_engine/care_dataset_v2.py` | **Draft 2:** the same 69, corrected, each with why |
+| `tests/test_care_dataset_v2.py` | Emergency help first, one question at a time, no accidental export |
+| `dataset_engine/care_dataset.py` | **Draft 1, superseded:** 69 hand-written conversations, 30 test messages never trained on, and a checker |
 | `tests/test_care_dataset.py` | Every reply passes the checker; the checker catches both of her real unsafe replies |
 
 ## Sources read

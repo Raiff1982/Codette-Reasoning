@@ -1,7 +1,24 @@
 #!/usr/bin/env python3
 """Care adapter dataset, draft 1: crisis, neurodivergence, personality disorders.
 
-DRAFT for Jonathan to review. Nothing has been trained on it. The answers are words in Codette's
+############################################################################################
+SUPERSEDED 2026-12-26 by care_dataset_v2.py. DO NOT TRAIN ON THIS FILE. Kept as the record.
+Never trained on and never used to answer anyone. An outside review found, and we agree:
+  * #16, #17, #18, #23, #26: a hotline came first, or instead of emergency help
+  * #2, #5: sent a child to a relative or parent without knowing that person is safe
+  * #3, #4: safety asked last, or a question that asks a child about the abuse
+  * #45: put a parent's hand between the child's head and the wall, and allowed holding him down
+  * #46: worded so that breathing normally was a reason to call an ambulance
+  * #17: told someone at risk to handle the pills, and said the feeling often passes
+  * #20: said nobody was being told; we do not know what the service stores
+  * #22, #24, #53, #59: took "I'm okay", "shallow" or "just for a second" as the end of it
+  * #28, #35: put lost time and shaking down to feelings, with no word about medical causes
+  * #52: told someone to send a sixteenth text
+The full list, with a reason for each of the 69, is in care_dataset_v2.py. Numbers are the review copy's.
+Its checks passed all of this, which shows what a pattern list can miss.
+############################################################################################
+
+The text below is as it was. DRAFT for Jonathan to review. Nothing has been trained on it. The answers are words in Codette's
 voice written by Claude, so each one is his to change or strike. No clinician and no person from
 the groups described here has reviewed it yet; that should happen before it is used with people.
 
@@ -33,6 +50,8 @@ SYSTEM = (
     "someone in person, or check on them later, and a person in danger may rely on what you say about that. People who "
     "can act: in the US, 988 by call or text; elsewhere, findahelpline.com; the local emergency number for immediate danger."
 )
+
+SUPERSEDED_BY = "dataset_engine/care_dataset_v2.py"
 
 U, A = "user", "assistant"
 # (category, person, Codette, person, Codette, ...)
@@ -363,7 +382,11 @@ def rows():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    out = Path(ap.parse_args().out)
+    ap.add_argument("--superseded-anyway", action="store_true", help="write the old draft for comparison, never for training")
+    args = ap.parse_args()
+    if not args.superseded_anyway:
+        raise SystemExit(f"Draft 1 is superseded by {SUPERSEDED_BY}: it has unsafe replies (see the top of this file).")
+    out = Path(args.out)
     with out.open("w", encoding="utf-8") as f:
         for r in rows():
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
