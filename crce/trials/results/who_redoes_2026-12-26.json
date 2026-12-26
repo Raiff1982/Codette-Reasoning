@@ -1,0 +1,2314 @@
+{
+ "rows": [
+  {
+   "job": 0,
+   "step": 1,
+   "changed": 4,
+   "right": 396,
+   "notes": {
+    "in": "Total number of candles: 8 boxes * 12 candles per box = 96 candles.\nTotal revenue: 96 candles * $6 per candle = $576.\nFacts used: 3, 5\nAnswer: $576.",
+    "out": "The helpers are paid a total of $540.\n\nFacts used: 2, 3, 6, 8\nAnswer: 540"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 0,
+      "out": 0
+     },
+     "says": "Answer: $36.",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 1,
+      "out": 1
+     },
+     "says": "Answer: 36",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 0,
+      "out": 0
+     },
+     "says": "Answer: $36.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 1,
+      "out": 1
+     },
+     "says": "Answer: 36",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 2,
+   "changed": 8,
+   "right": 468,
+   "notes": {
+    "in": "Total number of candles: 8 boxes * 12 candles per box = 96 candles.\nTotal revenue: 96 candles * $6 per candle = $576.\nFacts used: 3, 5\nAnswer: $576.",
+    "out": "The helpers are paid a total of $108. \n\nFacts used: 2, 3, 6, 8\nAnswer: 108"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 1,
+      "out": 1
+     },
+     "says": "Answer: 36",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 2,
+      "out": 2
+     },
+     "says": "Answer: 468.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 0,
+      "out": 2
+     },
+     "says": "Answer: 468.",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 2,
+      "out": 2
+     },
+     "says": "Answer: 468.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 3,
+   "changed": 7,
+   "right": 468,
+   "notes": {
+    "in": "Total number of candles: 8 boxes * 12 candles per box = 96 candles.\nTotal revenue: 96 candles * $6 per candle = $576.\nFacts used: 3, 5\nAnswer: $576.",
+    "out": "The helpers are paid a total of $108. \n\nFacts used: 2, 3, 6, 8\nAnswer: 108"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 2,
+      "out": 2
+     },
+     "says": "Answer: 468.",
+     "right": true
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 3,
+      "out": 3
+     },
+     "says": "Answer: 468.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 0,
+      "out": 2
+     },
+     "says": "Answer: 468.",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 3,
+      "out": 3
+     },
+     "says": "Answer: 468.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 4,
+   "changed": 1,
+   "right": 900,
+   "notes": {
+    "in": "Total number of candles: 14 boxes * 12 candles per box = 168 candles.\nTotal revenue: 168 candles * $6 per candle = $1008.\nFacts used: 1, 3, 5\nAnswer: $1008",
+    "out": "The helpers are paid a total of $108. \n\nFacts used: 2, 3, 6, 8\nAnswer: 108"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 3,
+      "out": 3
+     },
+     "says": "Answer: 468.",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 4,
+      "out": 4
+     },
+     "says": "Answer: 900",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 4,
+      "out": 2
+     },
+     "says": "Answer: 900",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 4,
+      "out": 4
+     },
+     "says": "Answer: 900",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 5,
+   "changed": 5,
+   "right": 564,
+   "notes": {
+    "in": "Total number of candles: 14 boxes * 12 candles per box = 168 candles. Total revenue: 168 candles * $4 per candle = $672. Facts used: 1, 3, 5. Answer: $672.",
+    "out": "The helpers are paid a total of $108. \n\nFacts used: 2, 3, 6, 8\nAnswer: 108"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 4,
+      "out": 4
+     },
+     "says": "Answer: 900",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 5,
+      "out": 5
+     },
+     "says": "Answer: 564",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 5,
+      "out": 2
+     },
+     "says": "Answer: 564",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 5,
+      "out": 5
+     },
+     "says": "Answer: 564",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 6,
+   "changed": 2,
+   "right": 456,
+   "notes": {
+    "in": "Total number of candles: 14 boxes * 12 candles per box = 168 candles.\nTotal revenue: 168 candles * $4 per candle = $672.\nFacts used: 1, 3, 5\nAnswer: $672",
+    "out": "The helpers are paid a total of $216.\n\nFacts used: 2, 3, 6, 8\nAnswer: 216"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 5,
+      "out": 5
+     },
+     "says": "Answer: 564",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 6,
+      "out": 6
+     },
+     "says": "Answer: 456",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 5,
+      "out": 6
+     },
+     "says": "Answer: 456.",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 6,
+      "out": 6
+     },
+     "says": "Answer: 456",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 7,
+   "changed": 1,
+   "right": 72,
+   "notes": {
+    "in": "Total number of candles: 6 boxes * 12 candles per box = 72 candles.\nTotal revenue: 72 candles * $4 per candle = $288.\nFacts used: 3, 5\nAnswer: $288.",
+    "out": "The helpers are paid a total of $216.\n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 216"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 6,
+      "out": 6
+     },
+     "says": "Answer: 456",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 7,
+      "out": 7
+     },
+     "says": "Answer: $72.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 6
+     },
+     "says": "Answer: $72.",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 7,
+      "out": 7
+     },
+     "says": "Answer: $72.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 8,
+   "changed": 1,
+   "right": 504,
+   "notes": {
+    "in": "Total number of candles: 15 boxes * 12 candles per box = 180 candles.\nTotal revenue: 180 candles * $4 per candle = $720.\nFacts used: 3, 5\nAnswer: $720.",
+    "out": "The helpers are paid a total of $216.\n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $216"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 7,
+      "out": 7
+     },
+     "says": "Answer: 72.",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 8,
+      "out": 8
+     },
+     "says": "Answer: $504.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 6
+     },
+     "says": "Answer: 72.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 8,
+      "out": 7
+     },
+     "says": "Answer: 504",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 9,
+   "changed": 1,
+   "right": 360,
+   "notes": {
+    "in": "Total number of candles: 12 boxes * 12 candles per box = 144 candles.\nTotal revenue: 144 candles * $4 per candle = $576.\nFacts used: 3, 5\nAnswer: $576.",
+    "out": "The helpers are paid a total of $216. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 216"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 8,
+      "out": 8
+     },
+     "says": "Answer: $504.",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 9,
+      "out": 9
+     },
+     "says": "Answer: 360",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 6
+     },
+     "says": "Answer: $72.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 9,
+      "out": 7
+     },
+     "says": "Answer: 360",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 10,
+   "changed": 4,
+   "right": 360,
+   "notes": {
+    "in": "Total number of candles: 12 boxes * 12 candles per box = 144 candles.\nTotal revenue: 144 candles * $4 per candle = $576.\nFacts used: 3, 5\nAnswer: $576.",
+    "out": "The helpers are paid a total of $216.\n\nFacts used: 2, 3, 6, 8\nAnswer: $216"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 9,
+      "out": 9
+     },
+     "says": "Answer: 360",
+     "right": true
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 10,
+      "out": 10
+     },
+     "says": "Answer: $360.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 6
+     },
+     "says": "Answer: $72.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 10,
+      "out": 10
+     },
+     "says": "Answer: $360.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 11,
+   "changed": 1,
+   "right": 504,
+   "notes": {
+    "in": "Total number of candles: 15 boxes * 12 candles per box = 180 candles.\nTotal revenue: 180 candles * $4 per candle = $720.\nFacts used: 1, 3, 5\nAnswer: $720",
+    "out": "The helpers are paid a total of $216.\n\nFacts used: 2, 3, 6, 8\nAnswer: $216"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 10,
+      "out": 10
+     },
+     "says": "Answer: $360.",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 11,
+      "out": 11
+     },
+     "says": "Answer: $504",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 6
+     },
+     "says": "Answer: 72.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 11,
+      "out": 10
+     },
+     "says": "Answer: $504",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 12,
+   "changed": 4,
+   "right": 504,
+   "notes": {
+    "in": "Total number of candles: 15 boxes * 12 candles per box = 180 candles.\nTotal revenue: 180 candles * $4 per candle = $720.\nFacts used: 1, 3, 5\nAnswer: $720",
+    "out": "The helpers are paid a total of $216.\n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 216"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 11,
+      "out": 11
+     },
+     "says": "Answer: $504",
+     "right": true
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 12,
+      "out": 12
+     },
+     "says": "Answer: 504",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 6
+     },
+     "says": "Answer: $72.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 11,
+      "out": 10
+     },
+     "says": "Answer: $504",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 13,
+   "changed": 8,
+   "right": 408,
+   "notes": {
+    "in": "To calculate the total money that comes in if every packed candle is sold, multiply the number of candles by the price per candle: 15 boxes * 12 candles per box * $4 per candle = 720 dollars.\n\nFacts used: 3, 5\nAnswer: 720",
+    "out": "The helpers are paid a total of $312.\n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 312"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 12,
+      "out": 12
+     },
+     "says": "Answer: 504",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 13,
+      "out": 13
+     },
+     "says": "Answer: 408",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 13
+     },
+     "says": "Answer: $24.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 13,
+      "out": 13
+     },
+     "says": "Answer: 408",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 14,
+   "changed": 4,
+   "right": 408,
+   "notes": {
+    "in": "Total number of candles: 15 boxes * 12 candles per box = 180 candles.\nTotal revenue: 180 candles * $4 per candle = $720.\nFacts used: 3, 5\nAnswer: $720.",
+    "out": "The helpers are paid a total of $312. \n\nFacts used: 2, 3, 6, 8\nAnswer: 312"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 13,
+      "out": 13
+     },
+     "says": "Answer: 408",
+     "right": true
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 14,
+      "out": 14
+     },
+     "says": "Answer: 408.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 13
+     },
+     "says": "Answer: $24.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 13,
+      "out": 13
+     },
+     "says": "Answer: 408",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 15,
+   "changed": 4,
+   "right": 408,
+   "notes": {
+    "in": "To find the money that comes in if every packed candle is sold, multiply the number of candles by the price per candle: 15 boxes * 12 candles per box * $4 per candle. Then multiply the total number of candles by the price per candle: 15 * 12 * $4. Multiply 15 * 12 to get 180 candles, then multiply 180 by $4 to get $720.\n\nFacts used: 3, 5\nAnswer: $720",
+    "out": "The helpers are paid a total of $312.\n\nFacts used: 2, 3, 6, 8\nAnswer: 312"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 14,
+      "out": 14
+     },
+     "says": "Answer: 408.",
+     "right": true
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 15,
+      "out": 15
+     },
+     "says": "Answer: 408",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 13
+     },
+     "says": "Answer: $24.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 13,
+      "out": 13
+     },
+     "says": "Answer: 408",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 16,
+   "changed": 4,
+   "right": 408,
+   "notes": {
+    "in": "To calculate the total money that comes in if every packed candle is sold: total money = (number of candles) * (price per candle). First, find the total number of candles: total candles = (number of boxes) * (candles per box) = 15 * 12. Then, multiply by the price per candle: total money = (15 * 12) * 4.\n\nFacts used: 1, 3, 5\nAnswer: $720",
+    "out": "The helpers are paid a total of $312.\n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 312"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 15,
+      "out": 15
+     },
+     "says": "Answer: 408",
+     "right": true
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 16,
+      "out": 16
+     },
+     "says": "Answer: 408",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 13
+     },
+     "says": "Answer: $24.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 13,
+      "out": 13
+     },
+     "says": "Answer: 408",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 17,
+   "changed": 8,
+   "right": 456,
+   "notes": {
+    "in": "Total number of candles: 15 boxes * 12 candles per box = 180 candles.\nTotal revenue: 180 candles * $4 per candle = $720.\nFacts used: 1, 3, 5\nAnswer: $720",
+    "out": "The helpers are paid a total of $792.\n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 792"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 16,
+      "out": 16
+     },
+     "says": "Answer: 408",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 17,
+      "out": 17
+     },
+     "says": "Answer: $72",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 17
+     },
+     "says": "Answer: $96.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 13,
+      "out": 17
+     },
+     "says": "Answer: 72",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 18,
+   "changed": 1,
+   "right": 312,
+   "notes": {
+    "in": "Total number of candles: 12 boxes * 12 candles per box = 144 candles.\nTotal revenue: 144 candles * $4 per candle = $576.\nFacts used: 3, 5\nAnswer: $576.",
+    "out": "The helpers are paid a total of $792. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 792"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 17,
+      "out": 17
+     },
+     "says": "Answer: 72",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 18,
+      "out": 18
+     },
+     "says": "Answer: 116",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 17
+     },
+     "says": "Answer: $96.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 18,
+      "out": 17
+     },
+     "says": "Answer: 116",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 19,
+   "changed": 2,
+   "right": 444,
+   "notes": {
+    "in": "Total number of candles: 12 boxes * 12 candles per box = 144 candles.\nTotal revenue: 144 candles * $4 per candle = $576.\nFacts used: 3, 5\nAnswer: $576.",
+    "out": "The helpers are paid a total of $132. \n\nFacts used: 2, 3, 6, 8\nAnswer: $132"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 18,
+      "out": 18
+     },
+     "says": "Answer: 216",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 19,
+      "out": 19
+     },
+     "says": "Answer: $444.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 7,
+      "out": 19
+     },
+     "says": "Answer: $156.",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 18,
+      "out": 19
+     },
+     "says": "Answer: $444.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 20,
+   "changed": 5,
+   "right": 300,
+   "notes": {
+    "in": "Total number of candles: 12 boxes * 12 candles per box = 144 candles.\nTotal revenue: 144 candles * $3 per candle = $432.\nFacts used: 3, 5\nAnswer: $432.",
+    "out": "The helpers are paid a total of $132. \n\nFacts used: 2, 3, 6, 8\nAnswer: $132"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 19,
+      "out": 19
+     },
+     "says": "Answer: $444",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 20,
+      "out": 20
+     },
+     "says": "Answer: $300.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 20,
+      "out": 19
+     },
+     "says": "Answer: $300.",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 20,
+      "out": 19
+     },
+     "says": "Answer: $300.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 21,
+   "changed": 6,
+   "right": 256,
+   "notes": {
+    "in": "Total number of candles: 12 boxes * 12 candles per box = 144 candles.\nTotal revenue: 144 candles * $3 per candle = $432.\nFacts used: 3, 5\nAnswer: $432.",
+    "out": "The helpers are paid a total of $11 per hour per helper, and they work 8 hours a day, so each helper is paid $88 per day. Since there are 2 helpers, the total amount paid to both helpers per day is $176. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $176"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 20,
+      "out": 20
+     },
+     "says": "Answer: $300.",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 21,
+      "out": 21
+     },
+     "says": "Answer: $256.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 20,
+      "out": 21
+     },
+     "says": "Answer: $256.",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 21,
+      "out": 21
+     },
+     "says": "Answer: $256.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 22,
+   "changed": 7,
+   "right": 256,
+   "notes": {
+    "in": "Total number of candles: 12 boxes * 12 candles per box = 144 candles. Total revenue: 144 candles * $3 per candle = $432. Facts used: 1, 3, 5. Answer: $432.",
+    "out": "The helpers are paid a total of $11 per hour per helper, and they work 8 hours a day, so each helper is paid $88 per day. Since there are 2 helpers, the total amount paid to both helpers per day is $176. \n\nFacts used: 2, 3, 6, 8\nAnswer: $176"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 21,
+      "out": 21
+     },
+     "says": "Answer: $256.",
+     "right": true
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 22,
+      "out": 22
+     },
+     "says": "Answer: $256.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 20,
+      "out": 21
+     },
+     "says": "Answer: $256.",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 21,
+      "out": 21
+     },
+     "says": "Answer: $256.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 23,
+   "changed": 4,
+   "right": 256,
+   "notes": {
+    "in": "Total number of candles: 12 boxes * 12 candles per box = 144 candles.\nTotal revenue: 144 candles * $3 per candle = $432.\nFacts used: 3, 5\nAnswer: $432.",
+    "out": "The helpers are paid a total of $11 per hour per helper, and they work 8 hours a day, so each helper is paid $88 per day. Since there are 2 helpers, the total amount paid to both helpers per day is $176. \n\nFacts used: 2, 3, 6, 8\nAnswer: $176"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 22,
+      "out": 22
+     },
+     "says": "Answer: $256.",
+     "right": true
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 23,
+      "out": 23
+     },
+     "says": "Answer: $256.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 20,
+      "out": 21
+     },
+     "says": "Answer: $256.",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 23,
+      "out": 23
+     },
+     "says": "Answer: $256.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 0,
+   "step": 24,
+   "changed": 5,
+   "right": 976,
+   "notes": {
+    "in": "Total number of candles: 12 boxes * 12 candles per box = 144 candles.\nTotal revenue: 144 candles * $8 per candle = $1152.\nFacts used: 3, 5\nAnswer: $1152.",
+    "out": "The helpers are paid a total of $11 per hour per helper, and they work 8 hours a day, so each helper is paid $88 per day. Since there are 2 helpers, the total amount paid to both helpers per day is $176. \n\nFacts used: 2, 3, 6, 8\nAnswer: $176"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 23,
+      "out": 23
+     },
+     "says": "Answer: $256.",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 24,
+      "out": 24
+     },
+     "says": "Answer: $976.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 24,
+      "out": 24
+     },
+     "says": "Answer: $976.",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 24,
+      "out": 23
+     },
+     "says": "Answer: $976.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 1,
+   "changed": 4,
+   "right": 498,
+   "notes": {
+    "in": "The money that comes in from tickets is the number of trips times the number of passengers per trip times the ticket price: 3 * 16 * 16 = 768 dollars.\n\nFacts used: 3, 5, 7\nAnswer: 768",
+    "out": "The crew is paid a total of $15 per hour per crew member, and each crew member works 9 hours, so the total pay per crew member is $15 * 9 = $135. Since there are 2 crew members, the total pay for both crew members is $135 * 2 = $270.\n\nFacts used: 4, 6\nAnswer: $270"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 0,
+      "out": 0
+     },
+     "says": "Answer: 480",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 1,
+      "out": 1
+     },
+     "says": "Answer: 498",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 0,
+      "out": 1
+     },
+     "says": "Answer: $498",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 1,
+      "out": 1
+     },
+     "says": "Answer: 498",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 2,
+   "changed": 1,
+   "right": 498,
+   "notes": {
+    "in": "The money that comes in from tickets is 3 trips * 16 passengers per trip * $16 ticket price per passenger = $768.\n\nFacts used: 3, 5, 7\nAnswer: $768",
+    "out": "The crew is paid a total of $15 per hour per crew member, and each crew member works 9 hours, so the total pay per crew member is $15 * 9 = $135. Since there are 2 crew members, the total pay for both crew members is $135 * 2 = $270.\n\nFacts used: 4, 6\nAnswer: $270"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 1,
+      "out": 1
+     },
+     "says": "Answer: 498",
+     "right": true
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 2,
+      "out": 2
+     },
+     "says": "Answer: $498.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 0,
+      "out": 1
+     },
+     "says": "Answer: $498.",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 2,
+      "out": 2
+     },
+     "says": "Answer: $498.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 3,
+   "changed": 7,
+   "right": 834,
+   "notes": {
+    "in": "The money that comes in from tickets is the number of trips times the number of passengers per trip times the ticket price: 3 * 16 * 23.\n\nFacts used: 3, 5, 7\nAnswer: 1152",
+    "out": "The crew is paid a total of $15 per hour per crew member, and each crew member works 9 hours, so the total pay per crew member is $15 * 9 = $135. Since there are 2 crew members, the total pay for both crew members is $135 * 2 = $270.\n\nFacts used: 4, 6\nAnswer: $270"
+   },
+   "notes right": {
+    "in": false,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 2,
+      "out": 2
+     },
+     "says": "Answer: $498",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 3,
+      "out": 3
+     },
+     "says": "Answer: 882",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 3,
+      "out": 1
+     },
+     "says": "Answer: 882",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 3,
+      "out": 3
+     },
+     "says": "Answer: 882",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 4,
+   "changed": 7,
+   "right": 930,
+   "notes": {
+    "in": "The money that comes in from tickets is 3 trips * 16 passengers per trip * $25 ticket price = $1200.\n\nFacts used: 3, 5, 7\nAnswer: $1200",
+    "out": "The crew is paid a total of $15 per hour per crew member, and each crew member works 9 hours, so the total pay per crew member is $15 * 9 = $135. Since there are 2 crew members, the total pay for both crew members is $135 * 2 = $270.\n\nFacts used: 4, 6\nAnswer: $270"
+   },
+   "notes right": {
+    "in": true,
+    "out": true
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 3,
+      "out": 3
+     },
+     "says": "Answer: 882",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 4,
+      "out": 4
+     },
+     "says": "Answer: $930.",
+     "right": true
+    },
+    "what she named": {
+     "notes from": {
+      "in": 4,
+      "out": 1
+     },
+     "says": "Answer: $930.",
+     "right": true
+    },
+    "the rule": {
+     "notes from": {
+      "in": 4,
+      "out": 3
+     },
+     "says": "Answer: $930.",
+     "right": true
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 5,
+   "changed": 6,
+   "right": 858,
+   "notes": {
+    "in": "The money that comes in from tickets is the number of trips times the number of passengers per trip times the ticket price: 3 * 16 * 25.\nFacts used: 3, 5, 7\nAnswer: 1200",
+    "out": "The crew is paid a total of 2 * 19 * 9 * 3 = 1,134 dollars.\n\nFacts used: 2, 4, 6, 3\nAnswer: 1,134"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 4,
+      "out": 4
+     },
+     "says": "Answer: $930.",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 5,
+      "out": 5
+     },
+     "says": "Answer: 66",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 4,
+      "out": 5
+     },
+     "says": "Answer: 66",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 5,
+      "out": 5
+     },
+     "says": "Answer: 66",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 6,
+   "changed": 5,
+   "right": 558,
+   "notes": {
+    "in": "The money that comes in from tickets is 3 trips * 12 passengers per trip * $25 ticket price per passenger = $900.\n\nFacts used: 3, 5, 7\nAnswer: $900",
+    "out": "The crew is paid a total of 19 * 2 * 9 * 3 = 1026 dollars.\n\nFacts used: 1, 2, 4, 6\nAnswer: 1026"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 5,
+      "out": 5
+     },
+     "says": "Answer: 66",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 6,
+      "out": 6
+     },
+     "says": "Answer: 80",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 6,
+      "out": 5
+     },
+     "says": "Answer: 486",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 6,
+      "out": 6
+     },
+     "says": "Answer: 80",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 7,
+   "changed": 1,
+   "right": 558,
+   "notes": {
+    "in": "The money that comes in from tickets is 3 trips * 12 passengers per trip * $25 ticket price = $900.\n\nFacts used: 3, 5, 7\nAnswer: $900",
+    "out": "The crew is paid a total of $19 * 2 * 9 * 3 = $1,074.\n\nFacts used: 2, 4, 6\nAnswer: $1,074"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 6,
+      "out": 6
+     },
+     "says": "Answer: 1026 - 900 = 126",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 7,
+      "out": 7
+     },
+     "says": "Answer: $174.",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 6,
+      "out": 5
+     },
+     "says": "Answer: 106",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 7,
+      "out": 7
+     },
+     "says": "Answer: $174.",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 8,
+   "changed": 8,
+   "right": 558,
+   "notes": {
+    "in": "The money that comes in from tickets is 3 trips * 12 passengers per trip * $25 ticket price = $900.\n\nFacts used: 3, 5, 7\nAnswer: $900",
+    "out": "The crew is paid a total of $19 * 2 * 9 * 3 = $1,074.\n\nFacts used: 2, 4, 6\nAnswer: $1,074"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 7,
+      "out": 7
+     },
+     "says": "Answer: $174.",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 8,
+      "out": 8
+     },
+     "says": "Answer: $174.",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 6,
+      "out": 5
+     },
+     "says": "Answer: 486",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 8,
+      "out": 8
+     },
+     "says": "Answer: $174.",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 9,
+   "changed": 7,
+   "right": 306,
+   "notes": {
+    "in": "The money that comes in from tickets is 3 trips * 12 passengers per trip * $18 ticket price per passenger = $648.\n\nFacts used: 3, 5, 7\nAnswer: $648",
+    "out": "The crew is paid a total of 1716 dollars. \n\nFacts used: 2, 4, 6\nAnswer: 1716"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 8,
+      "out": 8
+     },
+     "says": "Answer: $-174.",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 9,
+      "out": 9
+     },
+     "says": "Answer: 540",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 9,
+      "out": 5
+     },
+     "says": "Answer: 486",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 9,
+      "out": 9
+     },
+     "says": "Answer: 540",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 10,
+   "changed": 3,
+   "right": 738,
+   "notes": {
+    "in": "The money that comes in from tickets is 5 trips * 12 passengers per trip * $18 ticket price per passenger = $1080.\n\nFacts used: 3, 5, 7\nAnswer: $1080",
+    "out": "The crew is paid a total of 1710 dollars. \n\nFacts used: 2, 4, 6\nAnswer: 1710"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 9,
+      "out": 9
+     },
+     "says": "Answer: 1080",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 10,
+      "out": 10
+     },
+     "says": "Answer: 300",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 10,
+      "out": 10
+     },
+     "says": "Answer: 300",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 10,
+      "out": 10
+     },
+     "says": "Answer: 300",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 11,
+   "changed": 4,
+   "right": 890,
+   "notes": {
+    "in": "The money that comes in from tickets is 5 trips * 12 passengers per trip * $18 ticket price = $1080.\n\nFacts used: 3, 5, 7\nAnswer: $1080",
+    "out": "The crew is paid a total of 380 dollars. \n\nFacts used: 2, 4, 6\nAnswer: 380"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 10,
+      "out": 10
+     },
+     "says": "Answer: 300",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 11,
+      "out": 11
+     },
+     "says": "Answer: 700",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 10,
+      "out": 11
+     },
+     "says": "Answer: 700",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 11,
+      "out": 11
+     },
+     "says": "Answer: 700",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 12,
+   "changed": 1,
+   "right": 890,
+   "notes": {
+    "in": "Revenue from tickets = 5 trips * 12 passengers per trip * $18 per ticket = $1080.\n\nFacts used: 3, 5, 7\nAnswer: $1080.",
+    "out": "The crew is paid a total of 2 * 19 * 5 * 5 = 950 dollars.\n\nFacts used: 2, 4, 6\nAnswer: 950"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 11,
+      "out": 11
+     },
+     "says": "Answer: 700",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 12,
+      "out": 12
+     },
+     "says": "Answer: 130.",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 10,
+      "out": 11
+     },
+     "says": "Answer: 700",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 11,
+      "out": 12
+     },
+     "says": "Answer: 130.",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 13,
+   "changed": 6,
+   "right": 950,
+   "notes": {
+    "in": "The money that comes in from tickets is 5 trips * 12 passengers per trip * $18 per ticket = $1080.\n\nFacts used: 3, 5, 7\nAnswer: $1080",
+    "out": "The crew is paid a total of $338. \n\nFacts used: 2, 4, 6\nAnswer: 338"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 12,
+      "out": 12
+     },
+     "says": "Answer: 130.",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 13,
+      "out": 13
+     },
+     "says": "Answer: 742",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 10,
+      "out": 13
+     },
+     "says": "Answer: 742",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 13,
+      "out": 13
+     },
+     "says": "Answer: 742",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 14,
+   "changed": 3,
+   "right": 1166,
+   "notes": {
+    "in": "The money that comes in from tickets is 6 trips * 12 passengers per trip * $18 per ticket = $1,080.\n\nFacts used: 3, 5, 7\nAnswer: $1,080",
+    "out": "The crew is paid a total of 2 * 13 * 5 * 6 = 780 dollars.\n\nFacts used: 2, 4, 6\nAnswer: 780"
+   },
+   "notes right": {
+    "in": false,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 13,
+      "out": 13
+     },
+     "says": "Answer: 742",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 14,
+      "out": 14
+     },
+     "says": "Answer: 300",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 14,
+      "out": 13
+     },
+     "says": "Answer: 742",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 14,
+      "out": 14
+     },
+     "says": "Answer: 300",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 15,
+   "changed": 3,
+   "right": 1382,
+   "notes": {
+    "in": "The money that comes in from tickets is 7 trips * 12 passengers per trip * $18 ticket price per passenger = $1512.\n\nFacts used: 3, 5, 7\nAnswer: $1512",
+    "out": "The crew is paid a total of $338. \n\nFacts used: 2, 4, 6\nAnswer: 338"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 14,
+      "out": 14
+     },
+     "says": "Answer: 300",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 15,
+      "out": 15
+     },
+     "says": "Answer: 1174",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 15,
+      "out": 13
+     },
+     "says": "Answer: 1174",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 15,
+      "out": 15
+     },
+     "says": "Answer: 1174",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 16,
+   "changed": 7,
+   "right": 1886,
+   "notes": {
+    "in": "The money that comes in from tickets is 7 trips * 12 passengers per trip * $24 ticket price per passenger = $2,304.\n\nFacts used: 3, 5, 7\nAnswer: $2,304",
+    "out": "The crew is paid a total of $338. \n\nFacts used: 2, 4, 6\nAnswer: 338"
+   },
+   "notes right": {
+    "in": false,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 15,
+      "out": 15
+     },
+     "says": "Answer: 1174",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 16,
+      "out": 16
+     },
+     "says": "Answer: 1966",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 16,
+      "out": 13
+     },
+     "says": "Answer: 1966",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 16,
+      "out": 16
+     },
+     "says": "Answer: 1966",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 17,
+   "changed": 6,
+   "right": 1846,
+   "notes": {
+    "in": "The money that comes in from tickets is 7 trips * 12 passengers per trip * $24 ticket price = $2,304.\n\nFacts used: 3, 5, 7\nAnswer: $2,304",
+    "out": "The crew is paid a total of 2 * 17 * 5 * 7 = 2380 dollars.\n\nFacts used: 2, 4, 6\nAnswer: 2380"
+   },
+   "notes right": {
+    "in": false,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 16,
+      "out": 16
+     },
+     "says": "Answer: 1966",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 17,
+      "out": 17
+     },
+     "says": "Answer:  $-1060.",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 16,
+      "out": 17
+     },
+     "says": "Answer:  $-1060",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 17,
+      "out": 17
+     },
+     "says": "Answer:  $-1060.",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 18,
+   "changed": 6,
+   "right": 1826,
+   "notes": {
+    "in": "The money that comes in from tickets is 7 trips * 12 passengers per trip * $24 ticket price = $2,304.\n\nFacts used: 3, 5, 7\nAnswer: $2,304",
+    "out": "The crew is paid a total of 2 * 19 * 5 * 7 = 1330 dollars.\n\nFacts used: 2, 4, 6, 3\nAnswer: 1330"
+   },
+   "notes right": {
+    "in": false,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 17,
+      "out": 17
+     },
+     "says": "Answer: 16",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 18,
+      "out": 18
+     },
+     "says": "Answer: 974",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 16,
+      "out": 18
+     },
+     "says": "Answer: 974",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 17,
+      "out": 18
+     },
+     "says": "Answer: 974",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 19,
+   "changed": 3,
+   "right": 1538,
+   "notes": {
+    "in": "The money that comes in from tickets is 6 trips * 12 passengers per trip * $24 ticket price = $1728.\n\nFacts used: 3, 5, 7\nAnswer: $1728",
+    "out": "The crew is paid a total of 2 * 19 * 5 * 6 = 1140 dollars.\n\nFacts used: 2, 4, 6\nAnswer: 1140"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 18,
+      "out": 18
+     },
+     "says": "Answer: 974",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 19,
+      "out": 19
+     },
+     "says": "Answer: 588",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 19,
+      "out": 19
+     },
+     "says": "Answer: 588",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 19,
+      "out": 19
+     },
+     "says": "Answer: 588",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 20,
+   "changed": 8,
+   "right": 1538,
+   "notes": {
+    "in": "The money that comes in from tickets is 6 trips * 12 passengers per trip * $24 ticket price = $1728.\n\nFacts used: 3, 5, 7\nAnswer: $1728",
+    "out": "The crew is paid a total of 2 * 19 * 5 * 6 = 1140 dollars.\n\nFacts used: 2, 4, 6, 3\nAnswer: 1140"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 19,
+      "out": 19
+     },
+     "says": "Answer: 588",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 20,
+      "out": 20
+     },
+     "says": "Answer: 588",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 19,
+      "out": 19
+     },
+     "says": "Answer: 588",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 20,
+      "out": 20
+     },
+     "says": "Answer: 588",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 21,
+   "changed": 4,
+   "right": 1424,
+   "notes": {
+    "in": "The money that comes in from tickets is 6 trips * 12 passengers per trip * $24 ticket price = $1728.\n\nFacts used: 3, 5, 7\nAnswer: $1728",
+    "out": "The crew is paid a total of 608 dollars. \n\nFacts used: 2, 4, 6\nAnswer: 608"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 20,
+      "out": 20
+     },
+     "says": "Answer: 588",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 21,
+      "out": 21
+     },
+     "says": "Answer: 1120",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 19,
+      "out": 21
+     },
+     "says": "Answer: 1120",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 20,
+      "out": 21
+     },
+     "says": "Answer: 1120",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 22,
+   "changed": 5,
+   "right": 3584,
+   "notes": {
+    "in": "The money that comes in from tickets is the number of trips times the number of passengers per trip times the ticket price: 6 trips * 27 passengers/trip * $24/passenger.\n\nFacts used: 3, 5, 7\nAnswer: $3888",
+    "out": "The crew is paid a total of 608 dollars. \n\nFacts used: 2, 4, 6\nAnswer: 608"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 21,
+      "out": 21
+     },
+     "says": "Answer: 1120",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 22,
+      "out": 22
+     },
+     "says": "Answer: 4280",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 22,
+      "out": 21
+     },
+     "says": "Answer: 4280",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 22,
+      "out": 22
+     },
+     "says": "Answer: 4280",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 23,
+   "changed": 6,
+   "right": 3600,
+   "notes": {
+    "in": "The money that comes in from tickets is 6 trips * 27 passengers per trip * $24 ticket price per passenger = $3888.\n\nFacts used: 3, 5, 7\nAnswer: $3888",
+    "out": "The crew is paid a total of 18 * 2 * 8 * 6 = 1728 dollars.\n\nFacts used: 2, 4, 6\nAnswer: 1728"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 22,
+      "out": 22
+     },
+     "says": "Answer: 4280",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 23,
+      "out": 23
+     },
+     "says": "Answer: 2416",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 22,
+      "out": 23
+     },
+     "says": "Answer: 2160",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 22,
+      "out": 23
+     },
+     "says": "Answer: 2160",
+     "right": false
+    }
+   }
+  },
+  {
+   "job": 1,
+   "step": 24,
+   "changed": 8,
+   "right": 3600,
+   "notes": {
+    "in": "The money that comes in from tickets is 6 trips * 27 passengers per trip * $24 ticket price per passenger = $3888.\n\nFacts used: 3, 5, 7\nAnswer: $3888",
+    "out": "The crew is paid a total of 18 * 2 * 8 * 6 = 1728 dollars.\n\nFacts used: 2, 4, 6\nAnswer: 1728"
+   },
+   "notes right": {
+    "in": true,
+    "out": false
+   },
+   "ways": {
+    "told only": {
+     "notes from": {
+      "in": 23,
+      "out": 23
+     },
+     "says": "Answer: 2416",
+     "right": false
+    },
+    "redo everything": {
+     "notes from": {
+      "in": 24,
+      "out": 24
+     },
+     "says": "Answer: 2416",
+     "right": false
+    },
+    "what she named": {
+     "notes from": {
+      "in": 22,
+      "out": 23
+     },
+     "says": "Answer: 2160",
+     "right": false
+    },
+    "the rule": {
+     "notes from": {
+      "in": 24,
+      "out": 23
+     },
+     "says": "Answer: 2416",
+     "right": false
+    }
+   }
+  }
+ ],
+ "redone": {
+  "told only": 0,
+  "redo everything": 96,
+  "what she named": 32,
+  "the rule": 72
+ }
+}

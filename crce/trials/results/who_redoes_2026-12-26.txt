@@ -1,0 +1,11 @@
+T done newton 807 s
+T done philosophy 1420 s
+T done job 0 1847 s
+T done job 1 2177 s
+notes right when redone: newton 43/48, philosophy 25/48
+  told only        right   9 of 48   parts redone   0 of 96   unreadable 0
+  redo everything  right  24 of 48   parts redone  96 of 96   unreadable 0
+  what she named   right  14 of 48   parts redone  32 of 96   unreadable 0
+  the rule         right  24 of 48   parts redone  72 of 96   unreadable 0
+the rule against told only: right alone 15, wrong alone 0, p=6.1e-05 | the three tests: [True, True, True] -> WORKS
+T DONE 2177

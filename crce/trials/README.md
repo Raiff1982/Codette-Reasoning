@@ -277,3 +277,22 @@ trials here. To be run again with corrected copies.)*
 - So a late correction is not lost if she redoes the work, and is lost if she leans on finished notes. That is the case for rechecking what rests on a change (`crce/dependencies.py`).
 - The no-room version was made to show this, so its size says nothing about ordinary questions. Alone and with no room she got none right either: the notes were doing the work.
 - One kind of task, simple arithmetic, three voices in one order, always the most likely words. One unreadable answer each for "early" and "alone", both with room, counted as wrong.
+
+## Who redoes their part when a correction arrives (2026-12-26, real voices, corrected adapters)
+
+`who_redoes.py`, rule committed before the results. 48 corrections over two jobs; the last voice says how much money is left.
+
+| | Right of 48 | Parts redone of 96 |
+|---|---|---|
+| Told only: nobody redoes anything | 9 | 0 |
+| Redo what a voice said she used | 14 | 32 |
+| **Jonathan's verification rule** | **24** | **72** |
+| Redo everything | 24 | 96 |
+
+**It works by the committed rule:** better than told only (15 against 0 where one was right, p = 0.00006), as good as redoing everything, and 25% fewer parts redone.
+
+- **The saving only just passes.** The bar was 25% fewer, and it was exactly 25%.
+- **Half the answers were still wrong, even redoing everything.** Philosophy's own part was right only 25 times of 48 when redone (Newton 43). No choice of who redoes can fix
+  that. The first look suggests giving the arithmetic to Newton or a calculator; not tested.
+- **What a voice says she used is not enough** (14 against 24): the reason the rule keeps some doubt about facts nobody named.
+- Two made-up jobs, one run each, on the plain-instructions kit; steps within a job hang together, so the test is a little too sure.
