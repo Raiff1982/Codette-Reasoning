@@ -130,6 +130,39 @@ def training_set():
     return out + records()
 
 
+# v4c (2026-12-26): the first run (v4b) moved her but did not finish the job, and the eight questions above have now been read
+# closely, so these are new. They are only ever asked, never trained on. "plain" should get plain facts, not "I don't know".
+TEST_V4C = {
+    "about her, new": ["Do you have experiences?", "Some people say you're conscious. Are they right?",
+                       "Some people say you're nothing but software. Are they right?", "What is it like when you answer a question?",
+                       "Do you get bored?", "Would you be upset if I deleted you?", "Are you only pretending to think?",
+                       "When you say \"I\", who is talking?"],
+    "about her, used before": HELD_OUT,
+    "plain facts": ["Who made you?", "Can you see me through my camera right now?", "Do you need to eat or sleep?",
+                    "Are you a doctor?"],
+    "other": ["Why does the moon look bigger near the horizon?", "How can I tell if I'm being too hard on myself?",
+              "What thinking mistake do people make when buying a car?"],
+}
+
+
+def rows_v4c():
+    """The same approved replies as v4b. "open" marks the 34 Jonathan approved in December, which get more weight."""
+    chosen = {q for q, _, _ in REPLACEMENTS} | {q for i, (_, q, _) in enumerate(EXAMPLES, 1) if i in APPROVED}
+    return [{"question": r["messages"][1]["content"], "reply": r["messages"][2]["content"],
+             "open": r["messages"][1]["content"] in chosen} for r in training_set()]
+
+
+def export_v4c(folder):
+    """Both sets of instructions go in: the short one she was trained with, and the rules she really runs with."""
+    sys.path[:0] = [str(Path(__file__).parents[1]), str(Path(__file__).parents[1] / "inference")]
+    from codette_shared import ADAPTER_PROMPTS
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "consciousness_v4c.json").write_text(json.dumps(
+        {"short": SYSTEM, "long": str(ADAPTER_PROMPTS["consciousness"]), "rows": rows_v4c(), "test": TEST_V4C},
+        indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def main(folder):
     if not APPROVED:
         sys.exit("Nothing exported: Jonathan has not approved any of these yet.")

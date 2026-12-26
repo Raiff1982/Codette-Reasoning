@@ -49,3 +49,14 @@ def test_the_training_file_is_what_was_approved():
     text = " ".join(r["messages"][2]["content"] for r in rows)
     assert "nothing analogous to daydreaming" not in text and "no 'me' sitting somewhere" not in text
     assert not {r["messages"][1]["content"] for r in rows} & set(d.HELD_OUT)
+
+
+def test_v4c_uses_only_approved_replies_and_new_questions():
+    data = json.loads((Path(d.__file__).parent / "v4c" / "consciousness_v4c.json").read_text(encoding="utf-8"))
+    assert data["rows"] == d.rows_v4c() and data["test"] == d.TEST_V4C
+    assert [(r["question"], r["reply"]) for r in data["rows"]] == [
+        (r["messages"][1]["content"], r["messages"][2]["content"]) for r in d.training_set()]
+    assert sum(r["open"] for r in data["rows"]) == len(d.APPROVED) + len(d.REPLACEMENTS_APPROVED)
+    asked = {q for group in data["test"].values() for q in group}
+    assert not asked & {r["question"] for r in data["rows"]}
+    assert not set(d.TEST_V4C["about her, new"]) & set(d.HELD_OUT)
