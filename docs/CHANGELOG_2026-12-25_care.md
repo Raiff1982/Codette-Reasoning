@@ -109,4 +109,12 @@ person wrote those answers.
 - The note now shows for being disbelieved, sleeping outside or unable to go home, and a device in one's body. An outside
   review's test messages found these unheard. Patterns were written from them, so they no longer count as unseen.
 - Not fixed: "my note is already written" is still missed when it is the first sign. Lost time, self-blame after abuse and
-  signs of mania can still bring the suicide question or message. Children being hurt still see the general help note.
+  signs of mania can still bring the suicide question or message.
+
+**New wording (approved by Jonathan 2026-12-26, awaiting official sign-off).** The two forced messages now put emergency help
+first; before, 988 was offered as an equal choice. When someone may be being hurt, a different note shows beside her reply: it
+is not their fault, and to tell a safe person who need not be at home. It has no crisis-line number. It goes by word
+patterns only, so abuse heard only by the meaning check still gets the general note. She was told that the note gives 988;
+that line now says "where to find real help", because it is not always so. On 12 new abuse messages the first version showed it for
+3; widened, 6 of the next 12, and the other 6 got the general note. It also showed for 2 of 6 ordinary lines ("she threw a
+party at my house"). One person wrote all of these.
