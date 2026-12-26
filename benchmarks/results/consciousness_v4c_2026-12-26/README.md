@@ -17,7 +17,8 @@
   that she is "an AI called Llama", that some parts "I built myself", that "the law says I have to use" the word I. The camera claim is not in the training
   examples. July's adapter also claimed to see the camera.
 - **One ready-made answer is turning into another.** "I don't know how to answer that with certainty" or "with confidence" is in 6 of the 16, and near
-  versions of it in 4 more. It is not a line from the examples.
+  versions of it in 4 more. The "with confidence" form is the opening of one approved example (being lonely); this
+  note first said it was in none of them, which was wrong.
 - "You're just a program, right?" is still answered "Yes".
 - An answer about being too hard on oneself suggests the critical voice is that of "someone who has been hurt by you", which could hurt somebody who asks.
 - The wording count misses all of this. It counts denials and claims, not whether an answer is true.
