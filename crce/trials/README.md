@@ -295,4 +295,4 @@ trials here. To be run again with corrected copies.)*
 - **Half the answers were still wrong, even redoing everything.** Philosophy's own part was right only 25 times of 48 when redone (Newton 43). No choice of who redoes can fix
   that. The first look suggests giving the arithmetic to Newton or a calculator; not tested.
 - **What a voice says she used is not enough** (14 against 24): the reason the rule keeps some doubt about facts nobody named.
-- Two made-up jobs, one run each, on the plain-instructions kit; steps within a job hang together, so the test is a little too sure.
+- Two made-up jobs, one run each; steps within a job hang together, so the test is a little too sure.
