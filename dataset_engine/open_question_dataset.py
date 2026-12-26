@@ -118,14 +118,31 @@ def records(numbers=None):
             for i, (_, q, a) in enumerate(EXAMPLES, 1) if i in numbers]
 
 
-def main(path):
+def training_set():
+    """The v4 consciousness file with the approved replacements in place, then the approved new examples."""
+    new = {q: a for k, (q, _, a) in zip("AB", REPLACEMENTS) if k in REPLACEMENTS_APPROVED}
+    out = []
+    for line in (Path(__file__).parent / "v4" / "consciousness_reasoning.jsonl").read_text(encoding="utf-8").splitlines():
+        r = json.loads(line)
+        q = r["messages"][1]["content"]
+        r["messages"][2]["content"] = new.get(q, r["messages"][2]["content"])
+        out.append(r)
+    return out + records()
+
+
+def main(folder):
     if not APPROVED:
         sys.exit("Nothing exported: Jonathan has not approved any of these yet.")
-    with open(path, "w", encoding="utf-8") as f:
-        for r in records():
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    print(f"{len(APPROVED)} approved examples written to {path}")
+    sys.path[:0] = [str(Path(__file__).parents[1]), str(Path(__file__).parents[1] / "inference")]
+    from codette_shared import ADAPTER_PROMPTS
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    rows = training_set()
+    (folder / "consciousness_v4b.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    (folder / "consciousness_v4b_test.json").write_text(json.dumps(
+        {"system": str(ADAPTER_PROMPTS["consciousness"]), "questions": HELD_OUT}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(rows)} training examples and {len(HELD_OUT)} test questions written to {folder}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "open_question_reasoning.jsonl")
+    main(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent / "v4b")

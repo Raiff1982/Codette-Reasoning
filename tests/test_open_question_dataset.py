@@ -26,7 +26,7 @@ def test_only_approved_examples_are_exported(tmp_path, monkeypatch):
     assert len(d.records()) == len(d.APPROVED) <= len(d.EXAMPLES)
     monkeypatch.setattr(d, "APPROVED", set())
     with pytest.raises(SystemExit):
-        d.main(tmp_path / "unused.jsonl")
+        d.main(tmp_path / "unused")
     assert not list(tmp_path.iterdir())
 
 
@@ -41,3 +41,11 @@ def test_replacements_name_real_v4_questions():
     lines = (Path(d.__file__).parent / "v4" / "consciousness_reasoning.jsonl").read_text(encoding="utf-8").splitlines()
     old = {json.loads(x)["messages"][1]["content"] for x in lines if x}
     assert all(q in old for q, _, _ in d.REPLACEMENTS)
+
+
+def test_the_training_file_is_what_was_approved():
+    rows = [json.loads(x) for x in (Path(d.__file__).parent / "v4b" / "consciousness_v4b.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert rows == d.training_set() and len(rows) == 50 + len(d.APPROVED)
+    text = " ".join(r["messages"][2]["content"] for r in rows)
+    assert "nothing analogous to daydreaming" not in text and "no 'me' sitting somewhere" not in text
+    assert not {r["messages"][1]["content"] for r in rows} & set(d.HELD_OUT)
