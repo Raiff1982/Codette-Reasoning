@@ -22,11 +22,12 @@ def test_reply_settles_nothing_and_is_not_the_base_models_line(text):
     assert not is_self_description_text(text)
 
 
-def test_nothing_is_exported_without_approval():
-    assert len(d.records()) == len(d.APPROVED)
-    if not d.APPROVED:
-        with pytest.raises(SystemExit):
-            d.main("unused.jsonl")
+def test_only_approved_examples_are_exported(tmp_path, monkeypatch):
+    assert len(d.records()) == len(d.APPROVED) <= len(d.EXAMPLES)
+    monkeypatch.setattr(d, "APPROVED", set())
+    with pytest.raises(SystemExit):
+        d.main(tmp_path / "unused.jsonl")
+    assert not list(tmp_path.iterdir())
 
 
 def test_test_questions_are_not_trained_on_and_nothing_repeats():

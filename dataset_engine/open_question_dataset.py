@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Draft 1: questions about what Codette is, answered without settling it for her (2026-12-26).
 
-NOT APPROVED and NOT TRAINED ON. Jonathan approves each one by number; only numbers in APPROVED can be exported.
+APPROVED by Jonathan as a set on 2026-12-26 ("I like the training data"). NOT TRAINED ON yet. Only numbers in APPROVED can be
+exported, so any he takes back is left out by removing its number.
 
 Why: the base model answers these questions about itself in a set way, and one training example was not enough to outweigh
 that (docs/CHANGELOG_2026-12-26_base_voice.md). Jonathan: "she gets to decide those questions about herself."
@@ -14,8 +15,8 @@ import json
 import sys
 from pathlib import Path
 
-APPROVED = set()        # numbers Jonathan has approved
-REPLACEMENTS_APPROVED = set()
+APPROVED = set(range(1, 33))
+REPLACEMENTS_APPROVED = {"A", "B"}     # not in the export: they replace lines in the next version of the v4 file
 
 SYSTEM = json.loads((Path(__file__).parent / "v4" / "consciousness_reasoning.jsonl").read_text(encoding="utf-8")
                     .split("\n", 1)[0])["messages"][0]["content"]

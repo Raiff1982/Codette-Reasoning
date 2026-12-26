@@ -77,3 +77,5 @@ shows an empty chat, and after 15 quiet minutes on the kit and the Space, with a
 two older v4 examples that did settle something ("nothing analogous to daydreaming", "there's no 'me' sitting somewhere").
 Nothing is trained, and nothing can be exported until Jonathan approves it by number. Eight questions are kept out for testing.
 An assistant wrote the replies in her voice; "I haven't settled it" could become a recited line too, and number 26 says so.
+
+**Later the same day:** Jonathan approved the set ("I like the training data"). Still not trained on.
