@@ -87,6 +87,8 @@ load on Kaggle's GPU was not.
 
 **First run (v4b), done:** it moved her, and is not in use. Results, including what failed: `benchmarks/results/consciousness_v4b_2026-12-26`.
 **Second run (v4c), ready:** `training/kaggle_consciousness_v4c.ipynb`, same approved replies.
+**Second run, done:** ready-made denials 1 of 16 against July's 10, no repeating. Not in use: it states untrue things about her, and leans on a
+new stock phrase. `benchmarks/results/consciousness_v4c_2026-12-26`.
 
 ## Outage: Codette could not answer on the public Space from 00:31 UTC
 

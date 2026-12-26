@@ -82,3 +82,138 @@ the test runs, with the controls the specification asks for. 400 runs each; cost
 - **A chooser still has something to choose:** three different simple ways won. Always using "signalled" costs about 5% more than the best way
   for each kind, so that is roughly the most a perfect chooser could save here.
 - Limits: a simulation, tasks invented by the assistant, five kinds only, and his band speeds as sent. Other tasks or speeds could differ.
+
+### What should set off the next turn? Jonathan's five answers
+His table: sequential (the previous operation completes), paced (a delay expires), rhythmic (an oscillator schedules an opportunity),
+event-driven (new relevant information becomes available), hybrid (information events, deadlines and adaptive scheduling). Compared in
+`event_driven.py`; rule committed in `be6ddf3` before the test runs; seven kinds of task, 400 new runs each. One way used for everything, average
+cost against the best way for each kind (1.00 is perfect):
+
+| Sequential | Paced | Paced, speed follows her state | Best rhythm (adaptive) | Event-driven | Hybrid | Hybrid, events off |
+|---|---|---|---|---|---|---|
+| 1.31 | 1.14 | 1.15 | 1.27 | 1.28 | **1.01** | **1.01** |
+
+- **Hybrid is the best all-rounder.** Against the best of the nine earlier ways for each kind it was better on 3 of 7, worse on 1 (having to go back,
+  6%), and no difference was shown on 3 (the rule needs 5%).
+- **It is not safe on every measure:** with late information it was faster on average but finished only 95.5% of tasks in time, against 100% for
+  paced and 99.5% for event-driven.
+- **The events are not what helps.** With them switched off it did equally well on every kind. What it has besides events is turns spread over the
+  time left, speed that follows her state, and not combining the same information twice. Which of those matters most was not separated.
+- **Waiting for events alone is fragile:** 82% worse than the best other way when changes give no sign, and worse than it on 6 of 7 kinds. When 3 in 10
+  events were missed, hybrid lost far less than event-driven did against the best way.
+- Knowing at once which source changed ("told", which no real system gets) improved on hybrid by about 4% on average, and 18% under interruptions.
+
+**Jonathan's hypothesis:** *"Reasoning effectiveness may depend not only on what information is processed or how it is processed, but on when it is
+processed relative to the availability of evidence."* In this simulation, yes: with late information, plain and paced turn-taking do the same
+operations with the same number of turns, and finish 0% and 100% of the time. That kind of task was built to show it, and no model is
+involved, so whether her answers depend on timing is **not tested**.
+
+## The epistemic counter (2026-12-26)
+`crce/epistemic.py`, from Jonathan's epistemic time: a counter that moves only when evidence changes something, with each conclusion listing what it rests
+on. Does it save work without leaving conclusions out of date? 300 messages, 40 conclusions, 40 runs, no model (`epistemic_counter.py`):
+
+| Way of working | Rechecks | Conclusions up to date |
+|---|---|---|
+| Everything | 12000 | 100.0% |
+| Timer | 1200 | 70.3% |
+| Counter | 1071 | 100.0% |
+| Counter, 5% forgotten | 975 | 86.4% |
+| Counter, 10% forgotten | 873 | 75.7% |
+| Counter, 25% forgotten | 619 | 54.6% |
+| With sweep, 5% forgotten | 1417 | 92.9% |
+| With sweep, 10% forgotten | 1319 | 86.9% |
+
+- **When every dependency is stated, it does a small part of the work and is never out of date.** That follows from how it is built; the test confirms the code does it.
+- **Forgotten dependencies are the weak point.** Conclusions rest on each other, so one that was left out spreads. A full recheck now and then wins some of it back.
+- Here the dependencies are known. With her real answers something has to work out what each one rests on, and that has not been tried.
+
+## The Epistemic Dependency Engine (2026-12-26)
+`crce/dependencies.py`, from Jonathan's proposal. When a conclusion does not name a quarter of what it rests on, and was also shown things that do not matter, can
+the engine make up for it? 24 runs, no model (`dependency_engine.py`):
+
+| Way of working | Times worked out, tests included | Conclusions up to date |
+|---|---|---|
+| Trust what was named | 405 | 78.4% |
+| Test each unnamed thing once, add what matters | 800 | 96.1% |
+| Recheck whenever something unnamed and untested changed | 1,235 | 100% |
+| Treat everything shown as a dependency | 1,235 | 100% |
+
+- **Trusting what was named is cheap and often wrong.** Admitting "unknown" is safe, and without tests costs the same as assuming everything matters.
+- **Testing sits in between, and is not proof:** one try with one other value missed some, because a change does not always move the answer.
+- Everything a conclusion rested on had been shown to it, and nothing was worked out wrongly. Neither holds for a real model.
+
+## Calibrated doubt (2026-12-26)
+`crce/doubt.py`. A quarter of what each conclusion rests on is unnamed, and it has to learn which unnamed things matter as it goes. 16 fresh runs of 1,000 messages,
+no model (`calibrated_doubt.py`):
+
+| Leftover doubt at which a thing is set aside | Times worked out | Conclusions up to date |
+|---|---|---|
+| Never | 4,140 | 100% |
+| 2% | 3,106 | 99.8% |
+| 5% | 2,292 | 96.7% |
+| 10% | 1,607 | 85.0% |
+| Trust only what was named | 1,284 | 76.7% |
+
+- **It saves work: a quarter less at 2%, with 99.8% up to date.**
+- **It is too sure of itself.** Things it gave 3.6% on average really mattered 7.5% of the time; for 1.5% it was 2.8%. About double.
+- The first version was worse. It counted every silence but dropped unclear moves, which can only make doubt fall. That was corrected once, on other
+  runs (`--tuning`), where it then looked better (3.6% against 5.3%) than on the fresh ones above.
+- A next step would be a few random rechecks of things set aside, so that it measures its own mistakes.
+
+### Learning from past errors (Adaptive Epistemic Doubt Calibration)
+*(The numbers here were learned from faulty spot checks. See the correction below.)*
+
+Jonathan's proposal: learn from historical mistakes, with separate runs to learn from and to judge on. `crce/calibration.py`, rule committed in `61cffdf` before the
+judging runs (`adaptive_calibration.py`). **It did not pass.** Of the things given under 10% doubt:
+
+| World | As stated: says / really | Calibrated: says / really | Squared error |
+|---|---|---|---|
+| Like the one it learned in | 3.7% / 5.7% | 3.0% / 5.7% | no difference shown |
+| More left unnamed | 4.0% / 7.0% | 2.6% / 10.0% | **worse** |
+| Answers that rarely move | 4.5% / 10.7% | 4.6% / 7.4% | better |
+
+- **Likely reason: its lessons are incomplete in the same way as its doubt.** A spot check tries three other values. Something that matters but rarely
+  moves the answer passes as harmless, so the calibrator learns that such things are harmless. Tested afterwards, below: only a small part of it.
+- It learned from 80 cases that mattered, which is few for seven features.
+- Consequences are kept out of the estimate on purpose: a mistake being worse does not make it more likely. They belong in how much doubt is accepted.
+
+### Jonathan's formula as he wrote it
+*(The numbers here were learned from faulty spot checks. See the correction below.)*
+
+`D_calibrated = sigmoid(b + w1*D_estimated + w2*novelty + w3*contradiction_rate + w4*dependency_failure_rate + w5*(1 - evidence_reliability))`, against the form in
+`calibration.py` (log-odds of the doubt, and three more features). Rule committed in `031d37b` before the judging runs (`calibration_forms.py`). Of the things given under
+10% doubt, with thorough spot checks:
+
+| World | As stated: says / really | His formula | Log-odds form |
+|---|---|---|---|
+| Like the one it learned in | 3.7% / 7.1% | 3.2% / 4.6% | 3.4% / 5.0% |
+| More left unnamed | 4.0% / 7.4% | 2.0% / 7.1% | 2.1% / 7.6% |
+| Answers that rarely move | 4.5% / 13.2% | 6.9% / 9.1% | 6.7% / 8.2% (honest by the rule) |
+
+- **His formula does about as well with four inputs as the other with seven,** so the simpler one is the better choice.
+- Both help in two worlds. **Neither is honest in all three, and with more left unnamed both are worse than nothing.** Weights learned in one world do not carry over.
+- **The assistant's guess about shallow spot checks explains only a small part:** they missed 7 of 78, and thorough checks changed little.
+- `evidence_reliability` was not tested: in this simulation all evidence is reliable.
+
+### Correction to both calibration results above (2026-12-26, later the same day)
+**The spot checks that taught both calibrators had a mistake.** They compared a new answer with the one Codette was holding, which can be out of date, so harmless things
+looked as if they mattered (92 of 2,560 in the learning runs; now 0). The assistant found it while building the version that keeps learning. Fixed in `calibrated_doubt.py`; learned again and
+judged on new runs by the same rules (`results/calibration_forms_corrected.txt`, `results/adaptive_calibration_corrected.txt`). The tables above stay as they were. Given under 10%:
+
+| World | As stated: says / really | Jonathan's formula | Log-odds form |
+|---|---|---|---|
+| Like the one it learned in | 3.8% / 6.0% | 4.0% / 5.9% | 3.5% / 5.6% |
+| More left unnamed | 4.2% / 7.5% | 3.1% / 8.0% | 2.9% / 7.9% |
+| Answers that rarely move | 4.5% / 11.3% | 5.9% / 10.3% | 5.2% / 9.9% |
+
+- **None of them is honest in any of the three worlds.** The help seen before came mostly from the mistake. The adaptive test still does not pass.
+- Jonathan's four inputs still do about as well as seven.
+- **The shallow-check explanation was dismissed too early, and is probably right after all.** With correct labels, spot checks showed only 58 of the 75 things that matter
+  even after trying all nine other values, because a thing can be harmless now and matter once something else changes. A check that also varies the other things is next.
+
+### Keeps learning (not finished, not judged)
+`KeepsLearning` in `crce/calibration.py` and `keeps_learning.py`: starts from the learned weights and moves with every random spot check. On practice runs no setting came near honest,
+probably for the reason above. The rule in the file has not been used.
+
+**Jonathan's principles for this, 2026-12-26:** the weights and the bias are learned from experimental data, never assigned. How serious an error would be sets how much doubt is accepted
+before checking; it never raises the estimated probability itself. Both hold in the code: `accept` and `always` decide when to check, and no feature describes consequences.

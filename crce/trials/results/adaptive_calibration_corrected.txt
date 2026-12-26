@@ -1,0 +1,17 @@
+learned from 960 spot checks, 38 of them mattered
+weights: stated doubt +0.54, times silent -0.22, own things move it -0.13, seen little +0.54, unclear moves +0.20, found here -0.36, found overall -0.42
+
+same world
+  as stated   under 10%: says  3.9%, really  7.3% (2620 things) not honest | squared error 0.0718 | worked out 2112 times, up to date 97.8%
+  calibrated  under 10%: says  2.7%, really  6.8% (2693 things) not honest | squared error 0.0691 | worked out 2035 times, up to date 98.2%
+  change in squared error -0.0026 [-0.0140, +0.0055] not shown better
+
+less named
+  as stated   under 10%: says  4.1%, really  8.9% (2552 things) not honest | squared error 0.0927 | worked out 2362 times, up to date 97.5%
+  calibrated  under 10%: says  2.4%, really 10.4% (2791 things) not honest | squared error 0.1036 | worked out 1990 times, up to date 97.4%
+  change in squared error +0.0108 [-0.0058, +0.0220] not shown better
+
+slow answers
+  as stated   under 10%: says  4.7%, really 11.6% (2730 things) not honest | squared error 0.1057 | worked out 1629 times, up to date 98.6%
+  calibrated  under 10%: says  3.8%, really 10.2% (2589 things) not honest | squared error 0.1006 | worked out 1659 times, up to date 99.2%
+  change in squared error -0.0051 [-0.0167, +0.0057] not shown better

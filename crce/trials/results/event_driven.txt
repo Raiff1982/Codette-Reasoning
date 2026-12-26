@@ -1,0 +1,72 @@
+first wait picked in practice: 0.8
+average cost, lower is better      plain     paced signalled    random     fixed  adaptive     phase       pac   coupled no_events    hybrid   hybrid~     event    event~      told
+overlap                            3.377     3.524     3.485     3.693     3.569     3.426     3.425     3.460     3.459     3.383     3.386     3.386     4.091     4.840     3.374
+interrupts                         0.759     0.553     0.638     0.684     0.829     0.701     0.720     0.721     0.732     0.464     0.462     0.504     0.520     0.512     0.381
+goes_stale                         2.540     2.659     2.422     3.344     4.380     3.074     3.176     3.188     3.305     2.360     2.334     2.362     2.597     2.783     2.261
+go_back                            3.849     3.614     2.983     3.827     4.730     3.575     3.666     3.835     3.920     3.188     3.175     3.177     4.125     4.164     3.085
+both                               0.578     0.610     0.610     0.632     0.613     0.581     0.579     0.591     0.589     0.550     0.549     0.546     0.693     0.788     0.546
+late                               8.000     6.126     6.875     6.419     6.751     6.731     6.748     6.795     6.820     5.922     5.900     5.976     6.049     6.217     5.745
+unannounced                        0.759     0.553     0.601     0.711     0.829     0.725     0.749     0.721     0.745     0.447     0.447     0.451     0.815     0.754     0.447
+
+Against the best other way (99.9% interval; below 0 means event-driven or hybrid is better)
+  overlap     event   vs no_events +0.708 [+0.616, +0.793]   +21%  WORSE
+  overlap     event~  vs no_events +1.457 [+1.305, +1.590]   +43%  WORSE
+  overlap     hybrid  vs no_events +0.003 [-0.003, +0.013]    +0%  no difference shown
+  overlap     hybrid~ vs no_events +0.003 [-0.002, +0.011]    +0%  no difference shown
+  interrupts  event   vs no_events +0.056 [+0.042, +0.069]   +12%  WORSE
+  interrupts  event~  vs no_events +0.049 [+0.036, +0.060]   +11%  WORSE
+  interrupts  hybrid  vs no_events -0.002 [-0.011, +0.005]    -0%  no difference shown
+  interrupts  hybrid~ vs no_events +0.040 [+0.031, +0.050]    +9%  WORSE
+  goes_stale  event   vs no_events +0.236 [+0.176, +0.301]   +10%  WORSE
+  goes_stale  event~  vs no_events +0.423 [+0.348, +0.516]   +18%  WORSE
+  goes_stale  hybrid  vs no_events -0.026 [-0.043, -0.011]    -1%  no difference shown
+  goes_stale  hybrid~ vs no_events +0.001 [-0.011, +0.014]    +0%  no difference shown
+  go_back     event   vs signalled +1.142 [+0.967, +1.338]   +38%  WORSE
+  go_back     event~  vs signalled +1.181 [+1.003, +1.384]   +40%  WORSE
+  go_back     hybrid  vs signalled +0.192 [+0.110, +0.304]    +6%  WORSE
+  go_back     hybrid~ vs signalled +0.195 [+0.107, +0.318]    +7%  WORSE
+  both        event   vs no_events +0.143 [+0.132, +0.154]   +26%  WORSE
+  both        event~  vs no_events +0.238 [+0.225, +0.252]   +43%  WORSE
+  both        hybrid  vs no_events -0.001 [-0.002, +0.001]    -0%  no difference shown
+  both        hybrid~ vs no_events -0.004 [-0.007, +0.000]    -1%  no difference shown
+  late        event   vs no_events +0.127 [+0.049, +0.198]    +2%  no difference shown
+  late        event~  vs no_events +0.295 [+0.218, +0.376]    +5%  no difference shown
+  late        hybrid  vs no_events -0.021 [-0.063, +0.033]    -0%  no difference shown
+  late        hybrid~ vs no_events +0.054 [+0.006, +0.105]    +1%  no difference shown
+  unannounced event   vs no_events +0.368 [+0.354, +0.382]   +82%  WORSE
+  unannounced event~  vs no_events +0.307 [+0.293, +0.323]   +69%  WORSE
+  unannounced hybrid  vs no_events +0.000 [+0.000, +0.000]    +0%  no difference shown
+  unannounced hybrid~ vs no_events +0.004 [-0.001, +0.009]    +1%  no difference shown
+
+Against the best of the nine earlier ways (99.9% interval; below 0 means event-driven or hybrid is better)
+  overlap     hybrid  vs plain     +0.009 [-0.006, +0.024]    +0%  no difference shown
+  overlap     hybrid~ vs plain     +0.009 [-0.007, +0.025]    +0%  no difference shown
+  interrupts  hybrid  vs paced     -0.091 [-0.102, -0.080]   -16%  BETTER
+  interrupts  hybrid~ vs paced     -0.049 [-0.060, -0.036]    -9%  BETTER
+  goes_stale  hybrid  vs signalled -0.088 [-0.108, -0.066]    -4%  no difference shown
+  goes_stale  hybrid~ vs signalled -0.060 [-0.079, -0.041]    -2%  no difference shown
+  go_back     hybrid  vs signalled +0.192 [+0.104, +0.296]    +6%  WORSE
+  go_back     hybrid~ vs signalled +0.195 [+0.108, +0.297]    +7%  WORSE
+  both        hybrid  vs phase     -0.030 [-0.036, -0.025]    -5%  BETTER
+  both        hybrid~ vs phase     -0.033 [-0.038, -0.028]    -6%  BETTER
+  late        hybrid  vs paced     -0.226 [-0.278, -0.166]    -4%  no difference shown
+  late        hybrid~ vs paced     -0.150 [-0.209, -0.080]    -2%  no difference shown
+  unannounced hybrid  vs paced     -0.106 [-0.116, -0.097]   -19%  BETTER
+  unannounced hybrid~ vs paced     -0.102 [-0.111, -0.094]   -18%  BETTER
+
+One way for everything, average cost compared with the best way for each kind (1.00 is perfect):
+  plain      1.31
+  paced      1.14
+  signalled  1.15
+  random     1.30
+  fixed      1.49
+  adaptive   1.27
+  phase      1.29
+  pac        1.30
+  coupled    1.32
+  no_events  1.01
+  hybrid     1.01
+  hybrid~    1.03
+  event      1.28
+  event~     1.33
+  told       0.97

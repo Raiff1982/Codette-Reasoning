@@ -1,0 +1,21 @@
+way                  asked  up to date  last 200
+named only            1284       76.7%     76.5%
+never set aside       4140      100.0%    100.0%
+accept 2%             3106       99.8%     99.6%
+accept 5%             2292       96.7%     96.6%
+accept 10%            1607       85.0%     84.6%
+accept 20%            1319       77.5%     77.2%
+
+Is the doubt honest? (never set aside)
+doubt left      things   it says    really
+  0% to   2%     1719      0.8%      2.3%
+  2% to   5%      486      3.2%      7.4%
+  5% to  10%      262      7.0%     14.1%
+ 10% to  20%      244     13.0%     16.0%
+
+Is the doubt honest? (accept 5%)
+doubt left      things   it says    really
+  0% to   2%      325      1.5%      2.8%
+  2% to   5%     1919      3.6%      7.5%
+  5% to  10%      336      6.7%     11.6%
+ 10% to  20%      207     12.9%     16.9%
