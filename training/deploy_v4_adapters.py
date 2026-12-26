@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Deploy v4 hand-authored adapters into both runtimes.
 
+CORRECTED 2026-12-26. Every .gguf this wrote before then has its q and k weights in the wrong row order, so half of each adapter was scrambled in
+llama.cpp (see adapters/convert_peft_to_gguf.py). Run it again to replace them. The first backup is kept, so the older version stays available.
+The OpenVINO files are written as before: which order that runtime expects has NOT been checked.
+
 Pipeline per adapter:
   1. Download PEFT dir from Raiff1982/codette-adapters-v4 -> adapters/hf_download_v4/{name}
   2. PEFT safetensors -> GGUF f16   (llama.cpp runtime)
@@ -31,6 +35,9 @@ import numpy as np
 from gguf import GGUFWriter, GGMLQuantizationType
 from safetensors.numpy import save_file as st_save
 from huggingface_hub import snapshot_download
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "adapters"))
+from convert_peft_to_gguf import to_llama_cpp_order  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 HUB_REPO = "Raiff1982/codette-adapters-v4"
@@ -117,7 +124,7 @@ def write_gguf(tensors: dict, alpha: float, name: str, out: Path) -> int:
         gguf_name = peft_to_gguf_name(peft_name)
         if gguf_name is None:
             continue
-        writer.add_tensor(gguf_name, data, raw_dtype=GGMLQuantizationType.F16)
+        writer.add_tensor(gguf_name, np.ascontiguousarray(to_llama_cpp_order(peft_name, data)), raw_dtype=GGMLQuantizationType.F16)
         converted += 1
 
     writer.write_header_to_file()

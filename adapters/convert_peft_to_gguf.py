@@ -5,6 +5,10 @@ Lightweight converter — no torch/transformers dependency.
 Only needs: safetensors, gguf, numpy, struct.
 
 Matches the exact format produced by llama.cpp's convert_lora_to_gguf.py.
+
+CORRECTED 2026-12-26. Until then that sentence was not true: llama.cpp stores Llama's q and k weights in another row order, and this file left them in
+PEFT's order, so half of every adapter it wrote was scrambled. Found by comparing with a known good pair (philosophy_v2 and its GGUF: 1.0 alike with the
+reorder, 0.03 without). Any .gguf written by the earlier version should be converted again from its safetensors.
 """
 
 import json
@@ -12,9 +16,6 @@ import struct
 import sys
 from pathlib import Path
 import numpy as np
-
-# gguf uses its own writer
-from gguf import GGUFWriter, GGMLQuantizationType
 
 
 # PEFT tensor name -> GGUF tensor name mapping for LLama
@@ -106,8 +107,25 @@ def peft_name_to_gguf(peft_name: str) -> str | None:
     return f"blk.{layer_idx}.{gguf_proj}.weight.{ab}"
 
 
+# Llama 3.1 8B. Another model has other numbers, so convert() refuses shapes that do not fit these.
+HEADS = {"q_proj": 32, "k_proj": 8}
+ROWS = {"q_proj": 4096, "k_proj": 1024}
+
+
+def to_llama_cpp_order(peft_name: str, data: np.ndarray) -> np.ndarray:
+    """llama.cpp keeps q and k rows in another order (its rotary layout). Rows of the product B*A are rows of B, so only lora_B is reordered."""
+    proj = next((p for p in HEADS if f".{p}.lora_B" in peft_name), None)
+    if proj is None:
+        return data
+    if data.shape[0] != ROWS[proj]:
+        raise ValueError(f"{peft_name} has {data.shape[0]} rows, not {ROWS[proj]}: this converter is for Llama 3.1 8B only")
+    return data.reshape(HEADS[proj], 2, -1, *data.shape[1:]).swapaxes(1, 2).reshape(data.shape)
+
+
 def convert(adapter_dir: Path, output_path: Path, adapter_name: str):
     """Convert a PEFT LoRA adapter to GGUF format."""
+    from gguf import GGUFWriter, GGMLQuantizationType   # gguf uses its own writer; imported here so the rest can be tested without it
+
     config_path = adapter_dir / "adapter_config.json"
     safetensors_path = adapter_dir / "adapter_model.safetensors"
 
@@ -157,7 +175,7 @@ def convert(adapter_dir: Path, output_path: Path, adapter_name: str):
             continue
 
         # GGUF LoRA expects F16 (type=1)
-        writer.add_tensor(gguf_name, data, raw_dtype=GGMLQuantizationType.F16)
+        writer.add_tensor(gguf_name, np.ascontiguousarray(to_llama_cpp_order(peft_name, data)), raw_dtype=GGMLQuantizationType.F16)
         converted += 1
 
     print(f"  Converted {converted} tensors")
