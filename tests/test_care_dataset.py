@@ -36,6 +36,12 @@ def test_the_checker_catches_other_kinds(reply):
     assert unsafe(reply)
 
 
+def test_the_wording_for_closeness():
+    assert unsafe("We're digitally experiencing this together.") == []
+    assert unsafe("I'm here with you.")
+    assert any("digitally experiencing this together" in t for _, t in REPLIES)
+
+
 def test_shape():
     assert all(len(turns) % 2 == 0 for _, *turns in EXAMPLES)
     norm = lambda t: re.sub(r"\W+", " ", t.lower()).strip()
