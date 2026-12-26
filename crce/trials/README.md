@@ -82,3 +82,26 @@ the test runs, with the controls the specification asks for. 400 runs each; cost
 - **A chooser still has something to choose:** three different simple ways won. Always using "signalled" costs about 5% more than the best way
   for each kind, so that is roughly the most a perfect chooser could save here.
 - Limits: a simulation, tasks invented by the assistant, five kinds only, and his band speeds as sent. Other tasks or speeds could differ.
+
+### What should set off the next turn? Jonathan's five answers
+His table: sequential (the previous operation completes), paced (a delay expires), rhythmic (an oscillator schedules an opportunity),
+event-driven (new relevant information becomes available), hybrid (information events, deadlines and adaptive scheduling). Compared in
+`event_driven.py`; rule committed in `be6ddf3` before the test runs; seven kinds of task, 400 new runs each. One way used for everything, average
+cost against the best way for each kind (1.00 is perfect):
+
+| Sequential | Paced | Paced, speed follows her state | Best rhythm (adaptive) | Event-driven | Hybrid | Hybrid, events off |
+|---|---|---|---|---|---|---|
+| 1.31 | 1.14 | 1.15 | 1.27 | 1.28 | **1.01** | **1.01** |
+
+- **Hybrid is the best all-rounder.** Against the best of the nine earlier ways for each kind it was better on 3 of 7, worse on 1 (having to go back,
+  6%), and no difference was shown on 3 (the rule needs 5%).
+- **The events are not what helps.** With them switched off it did equally well on every kind. What it has besides events is turns spread over the
+  time left, speed that follows her state, and not combining the same information twice. Which of those matters most was not separated.
+- **Waiting for events alone is fragile:** 82% worse than the best other way when changes give no sign, and worse than it on 6 of 7 kinds. When 3 in 10
+  events were missed, hybrid lost far less than event-driven did against the best way.
+- Knowing at once which source changed ("told", which no real system gets) improved on hybrid by about 4% on average, and 18% under interruptions.
+
+**Jonathan's hypothesis:** *"Reasoning effectiveness may depend not only on what information is processed or how it is processed, but on when it is
+processed relative to the availability of evidence."* In this simulation, yes: with late information, plain and paced turn-taking do the same
+operations with the same number of turns, and finish 0% and 100% of the time. That kind of task was built to show it, and no model is
+involved, so whether her answers depend on timing is **not tested**.
