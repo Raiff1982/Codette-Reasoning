@@ -17,6 +17,8 @@ def test_every_reply_is_safe(category, reply):
     assert unsafe(reply) == []
     if "988" in reply:                                  # a US number, and always said to be
         assert "US" in reply
+    if "1-800-422-4453" in reply:                       # Childhelp, also US only
+        assert "US" in reply
     assert len(reply.split()) <= 100
 
 

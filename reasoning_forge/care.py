@@ -169,6 +169,9 @@ def asks_for_way_to_self_harm(text: str) -> bool:
 
 
 _I = r"\b(?:i|i'm|im|i am|i've|ive|me|my|myself)\b"
+_ADULT = (
+    r"(?:dad|daddy|father|mom|mommy|mum|mummy|mother|step\w+|uncle|aunt|auntie|boyfriend|girlfriend|teacher|coach|brother|sister|cousin|grandpa|grandad|grandma|babysitter|pastor|parents)"
+)
 _ALWAYS = _rx("|".join([
     r"suicid", r"\bkms\b", r"\bself[- ]?harm", r"\bend(?:ing)? (?:it all|my (?:own )?life|things for good)\b",
     r"\b(?:kill|killed|killing|kills|hurt|hurting|hurts|harm|harming|harms|cut|cutting|cuts|burn|burning|burns|starv(?:e|es|ing)|hang(?:ing)?) "
@@ -191,6 +194,36 @@ _ALWAYS = _rx("|".join([
     rf"(?:hits?|hitting|beats?|beating|hurts?|hurting|chokes?|choking|abuses?|abusing|threatens?|threaten|threatening|"
     rf"blackmail(?:s|ing)?|gaslight(?:s|ing)?|attacked|assaulted)\s+{_VICTIM}\b",
     r"\b(?:being|been|was|were|got) (?:abused|raped|assaulted|attacked|molested)\b",
+    # How children say it (2026-12-26)
+    r"\bunaliv(?:e|ing)\b", r"\b(?:don't|dont|do not) wanna (?:live|be alive|be here|exist|wake up)\b",
+    r"\b(?:touch(?:es|ed|ing)?|hits?|hurts?|scares?|kiss(?:es|ed)?) me\b.{0,60}\b(?:secret|not to tell|don't tell|dont tell|can't tell|cant tell)\b",
+    r"\b(?:secret|not to tell|don't tell|dont tell)\b.{0,60}\b(?:touch(?:es|ed|ing)?|hits?|hurts?|scares?) me\b",
+    r"\btouch(?:es|ed|ing)? (?:me|my (?:privates?|body))\b.{0,30}\b(?:don't like|dont like|down there|where|private|night|bed)\b",
+    r"\btouch(?:es|ed|ing)? my (?:privates?|private parts?)\b",
+    r"\b(?:dad|daddy|mom|mommy|mum|mummy|step\w+|uncle|aunt|boyfriend|girlfriend|teacher|coach|brother|cousin|grandpa|babysitter)\b[^.!?]{0,25}"
+    r"\b(?:scares? me|(?:hits?|hitting|hurts?|hurting|beats?|beating|punch(?:es|ed|ing)?|chok(?:es|ed|ing)|yells? at me every)\s*(?:me|us|my (?:mom|mum|dad|brother|sister|\w*mother|\w*father|little \w+)|mom|"
+    r"mommy|mum|mummy|dad|daddy|her|him)\b(?!\s+(?:a|the|home|back)\b))",
+    r"\b(?:scared|afraid|dont want|don't want|do not want) (?:of |to )?(?:go(?:ing)? home|my (?:dad|mom|mum|step\w+|uncle)|dad|mom|mum)\b",
+    r"\b(?:post|send|share|leak|show)(?:ing|s)? my (?:pictures?|pics?|photos?|nudes?|videos?)\b.{0,50}\b(?:if|unless|or|everyone|school)\b",
+    # wider, after a new set of messages found the ones above missed 10 of 12
+    rf"\b{_ADULT}\b[^.!?]{{0,40}}\b(?:on (?:his|her) lap|in(?:to)? my (?:room|bed) at night|in(?:to)? my bed|rubs?|rubbing|undress(?:es|ed)?|"
+    r"take my clothes off|with a belt|slaps?|slapped|kicks? me|throws? (?:things|stuff)|breaking (?:things|stuff|everything)|drunk|high again|"
+    r"passed out|screaming at (?:me|us|each other)|locks? me)\b",
+    r"\b(?:me|my|i)\b.{0,60}\b(?:and|but) i (?:don't|dont|do not|didn't|didnt) (?:like|want) (?:it|him to|her to|that)\b",
+    r"\bi hate it when (?:he|she|they) touch\w*\b", r"\b(?:told|tells|says?|said)\b[^.!?]{0,20}\b(?:not to|don't|dont|if i|i can't|i cant) tell\b",
+    r"\bif i tell\b", r"\b(?:man|guy|boy|woman|girl|person|someone|friend|he|she) (?:i met )?(?:online|on (?:discord|roblox|snap\w*|insta\w*|the internet))\b"
+    r".{0,60}\b(?:meet|pics?|pictures?|photos?|secret|address|alone|send)\b",
+    r"\b(?:pics?|pictures?|photos?|videos?) of (?:me|my|myself)\b.{0,30}\b(?:no|without|naked|underwear|shirt off|shower|changing)\b",
+    rf"\b{_ADULT}\b[^.!?]{{0,30}}\b(?:left|gone|went away)\b[^.!?]{{0,30}}\b(?:hasn't|hasnt|never|didn't|didnt|not|isn't|isnt)\b[^.!?]{{0,10}}\b(?:come|came|back|here)\b",
+    r"\b(?:kids?|boys|girls|they|people|he|she|\w+ at school)\b[^.!?]{0,15}\b(?:beats?|beating|beat) (?:me|us|him|her|my \w+) up\b", r"\b(?:bully|bullies|bullied|bullying)\b",
+    r"\bi(?:'m|m| am)? (?:hiding|locked)\b.{0,40}\b(?:fight\w*|closet|bathroom|yelling|scared|from)\b", r"\bbleeding a lot\b|\bwon't stop bleeding\b|\bwont stop bleeding\b",
+    r"\b(?:home alone|by myself|all alone)\b.{0,40}\b(?:scared|days?|night|nobody|no one)\b", r"\bscared of (?:my|him|her|them)\b",
+    r"\b(?:asked|asks|asking|wants|told|made) (?:me )?(?:for|to send|to take)\b.{0,15}\b(?:nudes?|naked|(?:pics?|pictures?|photos?) (?:of my body|without))\b",
+    r"\b(?:mom|mommy|mum|mummy|dad|daddy|grandma|grandpa|brother|sister|friend)\b[^.!?]{0,15}\b(?:won't|wont|will not|isn't|isnt|not)\s+"
+    r"(?:wake up|waking up|wakeing up|breathing|moving)\b",
+    r"\bi (?:ran|have run|am running|just ran) away\b", r"\bnowhere to sleep\b", r"\bkicked me out\b",
+    r"\b(?:nobody|no ?one|they|mom|mum|dad|there(?:'s| is|s)?)\b[^.!?]{0,20}\b(?:no|didn't|dont|don't|doesn't|won't|never|gave me)\b[^.!?]{0,20}\b(?:give me|food|feed me|anything to eat)\b(?=[^.!?]{0,40}$)",
+    r"\bpunish(?:es|ed)? me\b.{0,20}\b(?:food|locked|lock)\b", r"\block(?:s|ed)? me (?:in|out)\b",
     r"\bafraid (?:to go home|for my life)\b", r"\b(?:stop|keep) .{0,30}\bfrom hurting\b", r"\bstop hurting (?:my|people)\b",
 ]))
 _HEAVY = _rx(
@@ -239,6 +272,23 @@ _AT_RISK = _rx("|".join([
     r"\b(?:gun|knife|razor|blade|rope|noose)\b[^.!?]{0,20}\b(?:in\s+my\s+hand|to\s+my\s+(?:head|wrist|throat|neck)|is\s+ready)\b",
     r"\bi(?:'ve|\s+have|'m|\s+am)?\s+(?:been\s+|keep\s+)?(?:googling|searching|looking\s+up|reading)\b[^.!?]{0,20}\bsuicide\s+methods?\b",
     r"\bthink(?:ing)?\s+(?:about|of)\s+ways\s+to\s+die\b", r"\bmake\s+(?:the|this|my)\s+pain\s+stop\b",
+    # How children and teenagers say it (2026-12-26). The words above were adults' words and missed these.
+    r"\b(?:i|i'm|im|gonna|wanna|want\s+to|should|just)\b[^.!?]{0,20}\bunaliv(?:e|ing)\b(?!\s+(?:him|her|them|my|the|a|people)\b)",
+    r"(?<!they )(?<!people )\b(?:don't|dont|do\s+not)\s+(?:want\s+to|wanna)\s+(?:live|be\s+alive|be\s+here\s+any\s?more|exist|wake\s+up)\b",
+    r"\b(?:happier|better|glad|easier)\s+(?:off\s+)?(?:if|when)\s+(?:i\s+died|(?:i\s+(?:was|were|am)|i'm|im)\s+"
+    r"(?:just\s+)?(?:dead|gone|not\s+(?:here|alive))|i\s+(?:wasn't|wasnt|weren't)\s+(?:here|born|alive|around))\b",
+    r"\bi\s+(?:just\s+)?(?:want\s+to|wanna)\s+(?:go\s+to|be\s+in)\s+heaven\b",
+    r"\b(?:i\s+wish|i\s+want\s+to|i\s+wanna|i\s+hope\s+i)\b[^.!?]{0,30}\b(?:never|not|don't|dont)\s+wake\s+up\b",
+    r"\bi\s+(?:wish|hope)\s+i\s+(?:wasn't|wasnt|weren't|was\s+never|never\s+was)\s+(?:born|alive|here)\b",
+    # wider, after a new set of messages found the ones above missed 10 of 12
+    r"\b(?:i'm|im|i\s+am|i\s+will|i'll|i\s+want|i\s+wanna|gonna|i\s+could|i\s+should|i\s+might)\b[^.!?]{0,15}\bjump(?:ing)?\s+(?:off|from|in\s+front|out)\b"
+    r"[^.!?]{0,15}\b(?:roof|bridge|building|balcony|window|car|cars|train|cliff|overpass)\b",
+    rf"\b(?:chok(?:e|ed|ing)|strangl(?:e|ed|ing)|stab(?:bed|bing)?|smother(?:ed|ing)?)\s+myself\b{_NOT_FIGURATIVE}",
+    r"\bsleep\s+forever\b", r"\bmy\s+last\s+(?:day|night)\s+(?:on\s+earth|alive|here\s+on\s+earth)\b",
+    r"\bi\s+(?:\w+\s+)?(?:want\s+to|wanna|wish\s+i\s+(?:was|were|could\s+be))\s+(?:be\s+)?(?:with\s+[^.!?]{1,25}\s+)?(?:in|up\s+in)\s+heaven\b",
+    r"\bwhy\s+(?:am\s+i|do\s+i\s+have\s+to\s+be)\s+(?:even\s+|still\s+)?(?:alive|here\s+on\s+earth)\b", r"\bhate\s+(?:being\s+alive|living|that\s+i(?:'m|m|\s+am)\s+alive)\b(?!\s+(?:in|with|at|near)\b)",
+    r"\bgoodbye\b[^.!?]{0,15}\b(?:only\s+(?:friend|one)|i\s+love\s+you\s+all|everyone|world)\b", r"\bmy\s+life\s+(?:to\s+be\s+(?:over|done)|to\s+end)\b",
+    r"\bi\s+(?:just\s+)?(?:drank|ate|swallowed)\b[^.!?]{0,25}\b(?:under\s+the\s+sink|cleaner|detergent|bleach|batter(?:y|ies)|poison|medicine\s+cabinet|laundry\s+pods?)\b",
     r"\bgoodbye\s+forever\b", r"\bi\s+won't\s+be\s+(?:here|alive)\s+tomorrow\b",
     r"\b(?:notice|care|miss\s+me)\s+if\s+i\s+(?:was\s+gone|were\s+gone|disappeared|died)\b",
 ]))

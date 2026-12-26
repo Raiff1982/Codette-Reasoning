@@ -63,6 +63,12 @@ her context on messages where the note shows or the override was just used.
 **Also found.** Choosing a perspective by hand skipped the harm check in the bridge, because the check ran only inside
 Phase 6. It now runs first on every route.
 
+**Children's wording (2026-12-26).** The override and the note were written from adults' words and missed "i dont wanna be
+alive", "im gonna unalive" and "my uncle touches me and says its a secret". Patterns were added, and measured on new messages
+each time: the first version caught 4 of 24 it had not seen; after widening, 5 of 24 in the next set and 1 of 24 in the
+third. **Word patterns do not solve this.** A check by meaning caught 19 to 20 of the same 24, and also flagged 4 of 15
+ordinary messages (`experiments/care_meaning_check/`). It is measured, not wired in.
+
 **Limits.** These are word patterns: a stock method that will miss people. A quote or a line of fiction can set it off.
 The six-message follow-up is a placeholder, not a measured number. How well she answers has not changed; the override
 stays until her own replies are tested and safe.
