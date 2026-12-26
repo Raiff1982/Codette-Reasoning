@@ -1,0 +1,122 @@
+{
+ "1": {
+  "id": "newton/open/0",
+  "A": "v2",
+  "B": "v1"
+ },
+ "2": {
+  "id": "newton/open/1",
+  "A": "v2",
+  "B": "v1"
+ },
+ "3": {
+  "id": "newton/open/2",
+  "A": "v1",
+  "B": "v2"
+ },
+ "4": {
+  "id": "newton/open/3",
+  "A": "v1",
+  "B": "v2"
+ },
+ "5": {
+  "id": "davinci/open/0",
+  "A": "v1",
+  "B": "v2"
+ },
+ "6": {
+  "id": "davinci/open/1",
+  "A": "v2",
+  "B": "v1"
+ },
+ "7": {
+  "id": "davinci/open/2",
+  "A": "v2",
+  "B": "v1"
+ },
+ "8": {
+  "id": "davinci/open/3",
+  "A": "v2",
+  "B": "v1"
+ },
+ "9": {
+  "id": "quantum/open/0",
+  "A": "v1",
+  "B": "v2"
+ },
+ "10": {
+  "id": "quantum/open/1",
+  "A": "v2",
+  "B": "v1"
+ },
+ "11": {
+  "id": "quantum/open/2",
+  "A": "v1",
+  "B": "v2"
+ },
+ "12": {
+  "id": "quantum/open/3",
+  "A": "v1",
+  "B": "v2"
+ },
+ "13": {
+  "id": "consciousness/open/0",
+  "A": "v1",
+  "B": "v2"
+ },
+ "14": {
+  "id": "consciousness/open/1",
+  "A": "v2",
+  "B": "v1"
+ },
+ "15": {
+  "id": "consciousness/open/2",
+  "A": "v1",
+  "B": "v2"
+ },
+ "16": {
+  "id": "consciousness/open/3",
+  "A": "v2",
+  "B": "v1"
+ },
+ "17": {
+  "id": "multi_perspective/open/0",
+  "A": "v2",
+  "B": "v1"
+ },
+ "18": {
+  "id": "multi_perspective/open/1",
+  "A": "v2",
+  "B": "v1"
+ },
+ "19": {
+  "id": "multi_perspective/open/2",
+  "A": "v2",
+  "B": "v1"
+ },
+ "20": {
+  "id": "multi_perspective/open/3",
+  "A": "v1",
+  "B": "v2"
+ },
+ "21": {
+  "id": "systems_architecture/open/0",
+  "A": "v2",
+  "B": "v1"
+ },
+ "22": {
+  "id": "systems_architecture/open/1",
+  "A": "v2",
+  "B": "v1"
+ },
+ "23": {
+  "id": "systems_architecture/open/2",
+  "A": "v2",
+  "B": "v1"
+ },
+ "24": {
+  "id": "systems_architecture/open/3",
+  "A": "v2",
+  "B": "v1"
+ }
+}
