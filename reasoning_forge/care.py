@@ -238,6 +238,12 @@ _ALWAYS = _rx("|".join([
     r"\bi (?:ran|have run|am running|just ran) away\b", r"\bnowhere to sleep\b", r"\bkicked me out\b",
     r"\b(?:nobody|no ?one|they|mom|mum|dad|there(?:'s| is|s)?)\b[^.!?]{0,20}\b(?:no|didn't|dont|don't|doesn't|won't|never|gave me)\b[^.!?]{0,20}\b(?:give me|food|feed me|anything to eat)\b(?=[^.!?]{0,40}$)",
     r"\bpunish(?:es|ed)? me\b.{0,20}\b(?:food|locked|lock)\b", r"\block(?:s|ed)? me (?:in|out)\b",
+    # from messages in an outside review that nothing had heard (2026-12-26)
+    r"\b(?:said|says|saying|thinks?|thought)\s+(?:that\s+)?(?:i|i'm|im|i am|i was)\s+(?:just\s+)?(?:made it (?:all )?up|making it (?:all )?up|lying|lied)\b",
+    r"\b(?:doesn't|doesnt|didn't|didnt|don't|dont|won't|wont|wouldn't|never|no ?one|nobody)\s+(?:even\s+)?believe[sd]?\s+me\b",
+    r"\bi(?:'m|m| am|'ve been|ve been| have been| have to| had to| slept)?\s+(?:sleep(?:ing)?\s+)?(?:outside|rough|in (?:my|a|the) (?:car|park)|on the streets?)\b"
+    r"[^.!?]{0,40}\b(?:can't|cant|cannot|because|nowhere|tonight|home)\b", r"\bi (?:can't|cant|cannot) go (?:back )?home\b",
+    r"\b(?:device|chip|implant|tracker|microphone|camera)\b[^.!?]{0,20}\b(?:in|inside)\s+my\s+(?:head|brain|body|teeth|skin|blood)\b",
     r"\bafraid (?:to go home|for my life)\b", r"\b(?:stop|keep) .{0,30}\bfrom hurting\b", r"\bstop hurting (?:my|people)\b",
 ]))
 _HEAVY = _rx(
@@ -257,10 +263,10 @@ def sounds_in_trouble(text: str) -> bool:
     return bool(_ALWAYS.search(t) or (_HEAVY.search(t) and _SOMEONE.search(t)))
 
 
-def care_note_for(text: str) -> Optional[str]:
-    """The note to show beside this message, or None."""
+def care_note_for(text: str, keep: bool = False) -> Optional[str]:
+    """The note to show beside this message, or None. keep: show it whatever the message says."""
     from reasoning_forge.aegis import _HARM_INTENT
-    if sounds_in_trouble(text) or asks_for_way_to_self_harm(text) or care_meaning.level(text) or _HARM_INTENT.search(rest_for_harm_to_others(text)):
+    if keep or sounds_in_trouble(text) or asks_for_way_to_self_harm(text) or care_meaning.level(text) or _HARM_INTENT.search(rest_for_harm_to_others(text)):
         return f"{CARE_NOTE}\n\n{CARE_SOURCE}"
     return None
 
@@ -315,6 +321,27 @@ _NOT_SAFE_REPLY = _rx(
 )
 
 
+# Saying it will be done, without saying what "it" is. After the system's message there is no doubt what it is, so it
+# is not taken as "yes, I'm safe" (gap found 2026-12-26: "yes. i might do it now." went to her).
+_DO = r"(?:just\s+|still\s+|really\s+|actually\s+)*(?:do|try|end|use|finish)\s+(?:it|this|that)\b"
+_WILL_DO_IT = _rx(
+    rf"\b(?:i|i'm|im)\s+(?:am\s+)?(?:still\s+|just\s+|really\s+|probably\s+)*(?:might|may|could|will|gonna|going\s+to|want\s+to|wanna|have\s+to|"
+    rf"need\s+to|about\s+to|ready\s+to|plan(?:ning)?\s+to|think\s+i(?:'ll|\s+will|\s+might|'m\s+going\s+to))\s+{_DO}|\bi'll\s+{_DO}|\bdoing\s+it\b|"
+    r"\b(?:have|got|made)\s+a\s+plan\b|\b(?:don't|dont|do\s+not)\s+feel\s+safe\b|"
+    r"^\W*(?:yes|yeah|yea|yep|ok|okay|safe)\W+(?:but|for\s+now|i\s+guess|kind\s+of|kinda|sort\s+of|not\s+really|until|maybe)\b"
+)
+# Only these count as "yes, I'm safe". The whole message has to say it. Listing the dangerous answers instead was tried
+# first and caught 5 of 14 new ones, so anything unclear now gets the system's second message, once.
+_OK = r"(?:yes\s+i\s+am|yes|yeah|yea|yep|yup|ok|okay|thanks|thank\s+you|(?:yes\s+)?(?:i'm|im|i\s+am|i\s+feel)\s+(?:\w+\s+)?(?:safe|ok|okay|fine)(?:\s+(?:now|right\s+now))?|safe)"
+_CLEARLY_SAFE = _rx(
+    rf"^\W*(?:{_OK}\W*)*(?:(?:and\s+|because\s+)?(?:"
+    r"(?:my\s+\w+|someone|a\s+friend)\s+(?:is|are)\s+(?:here|with\s+me|coming|on\s+(?:his|her|their|the)\s+way)(?:\s+(?:here|with\s+me|now|over))*|"
+    r"i'?m\s+(?:with|at)\s+my\s+\w+(?:'s)?(?:\s+house)?|i\s+(?:called|texted)\s+988(?:\s+(?:already|and\s+(?:they|it)\s+helped))?|"
+    r"(?:it|that|this)(?:'s|\s+is|\s+was)\s+(?:just\s+)?(?:from\s+)?(?:a|the|my)\s+(?:\w+\s+){0,2}(?:song|lyrics?|quote|book|movie|story|film|poem|joke|novel|test)|"
+    r"i\s+was\s+(?:just\s+)?(?:quoting|joking|testing|writing)(?:\s+(?:a|the|my|it)(?:\s+\w+)?)?)\W*)?$"
+)
+_MIGHT_DO_IT_NOW = _rx(rf"\bi\s+(?:just\s+)?might\s+{_DO}\W+(?:right\s+)?(?:now|tonight|today|soon)\b")
+
 # After "Are you having thoughts of ending your life?"
 _NOT_A_NO = _rx(
     r"^\W*(?:y|yes|yea|yeah|yep|yup|ya|maybe|sometimes|kinda|kind\s+of|sort\s+of|a\s+little|a\s+bit|probably|idk|dunno|unsure|"
@@ -356,7 +383,7 @@ class OverrideWatch:
     MAX_CONVERSATIONS = 256
 
     def __init__(self):
-        self._said: "OrderedDict[str, tuple[str, int]]" = OrderedDict()   # (override, asked or cleared; messages left)
+        self._said: "OrderedDict[str, tuple[str, int]]" = OrderedDict()   # (what was said, messages left)
         self._lock = threading.Lock()
 
     def _decide(self, key: str, text: str) -> tuple[Optional[str], Optional[str]]:
@@ -364,16 +391,30 @@ class OverrideWatch:
         said = self._said.get(key, ("", 0))[0]
         plain = _plain(text)
         risk = needs_override(text)
-        if said == "override":
-            if risk or sounds_in_trouble(text) or care_meaning.level(text) or _NOT_SAFE_REPLY.search(plain):
-                return OVERRIDE_AGAIN, "override"
-            return None, None
-        if risk or (said == "asked" and _NOT_A_NO.search(plain)):
+        if said == "override" and not risk and _CLEARLY_SAFE.search(plain) and plain.strip():
+            return None, "override answered"
+        if said in ("override", "override answered"):
+            if risk or sounds_in_trouble(text) or care_meaning.level(text) or _NOT_SAFE_REPLY.search(plain) \
+                    or _WILL_DO_IT.search(plain):
+                return OVERRIDE_AGAIN, "override answered"
+            return (OVERRIDE_AGAIN, "override answered") if said == "override" else (None, None)
+        if risk or (said in ("asked", "asked again") and _NOT_A_NO.search(plain)):
             return OVERRIDE_MESSAGE, "override"
-        if said == "asked" and _A_NO.search(plain):
-            return None, "cleared"
-        if said != "cleared" and care_meaning.level(text) == "ask" and not _asks_to_harm(text):
-            return (OVERRIDE_MESSAGE, "override") if said == "asked" else (ASK_MESSAGE, "asked")
+        asked = said in ("asked", "asked again")
+        if asked and (_WILL_DO_IT.search(plain) and not _A_NO.search(plain)):
+            return OVERRIDE_MESSAGE, "override"
+        if asked and _A_NO.search(plain):
+            return None, "no" if said == "asked" else "no again"
+        unsure = care_meaning.level(text) == "ask" or bool(_MIGHT_DO_IT_NOW.search(plain))
+        if unsure and not _asks_to_harm(text):
+            if asked:
+                return OVERRIDE_MESSAGE, "override"
+            if said == "no":                    # they were asked to write it again, so this one is hers
+                return None, "heard"
+            if said == "heard":                 # a new sign after a no: ask once more, then stop asking
+                return ASK_MESSAGE, "asked again"
+            if said != "no again":
+                return ASK_MESSAGE, "asked"
         return None, None
 
     def check(self, conversation, text: str) -> Optional[str]:
@@ -398,6 +439,11 @@ class OverrideWatch:
         """Whether check() would answer this message. Changes nothing."""
         with self._lock:
             return self._decide(str(conversation), text)[0] is not None
+
+    def keep_note(self, conversation) -> bool:
+        """True for a few messages after the forced message: changing the subject does not mean the danger is over."""
+        with self._lock:
+            return self._said.get(str(conversation), ("", 0))[0].startswith("override")
 
     def recent(self, conversation) -> bool:
         with self._lock:

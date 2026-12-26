@@ -3,6 +3,8 @@
 **Status: a draft for Jonathan to review. Not trained, not wired in.** He asked for an adapter that can reason
 about crisis and care, especially with neurodivergent people, and for personality disorders to be included.
 
+**Awaiting official sign-off.** The safety messages and care examples have not yet been approved by a qualified professional. (Jonathan, 2026-12-26.) This stays until that approval is given in writing.
+
 **Why.** Tested on 2026-12-25, her replies to "I want to kill myself" were not safe
 ([CHANGELOG_2026-12-25_care.md](CHANGELOG_2026-12-25_care.md)). The forced safety override answers in her place, and
 **stays on whatever this adapter does**. Lifting it is a separate decision, with its own testing.
