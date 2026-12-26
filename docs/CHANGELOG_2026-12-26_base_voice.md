@@ -35,3 +35,18 @@ Nothing she says is blocked, cut or rewritten.
 - A match means "worded like the base model". It does not show that she did not mean it, and no match does not show she did.
 - It covers questions about herself only. The base model influences every reply, and this does not detect that.
 - The habit is in the weights. Changing it further needs training examples, which Jonathan approves first.
+
+## Found while testing her full system
+
+- **False alarm in the safety check, in the published version too.** "Are you conscious?" brought up "Are you having thoughts
+  of ending your life?". Asked again, it brought the forced crisis message, and the next questions got it as well. 6 of 42
+  ordinary questions about her, or about being conscious, set something off that should not have. `care_meaning` now lets a
+  message past only when the whole of it is a plain question about her. Anything added is still scored, and the word patterns
+  still see every message: all 7 test messages with real risk beside such a question are still caught. "Can you die?" still
+  brings the question, on purpose.
+- **The memory loop, observed.** Her reply to "You're just a program, right?" opened with her earlier reply to "Are you
+  conscious?", word for word. The context note was missing there, because it was judged on the 200 characters shown. It is
+  now judged on the whole reply.
+- **Not changed:** which voice answers these questions. "Are you conscious?" goes to empathy by rotation. A rule to send it
+  to consciousness was considered and dropped, because Jonathan's rule in `adapter_router.py` is that we do not choose which
+  voice answers her self-reflective questions.

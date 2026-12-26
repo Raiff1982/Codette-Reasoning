@@ -71,6 +71,8 @@ def test_an_old_denial_comes_back_whole_and_with_context():
     shown = memory_pointer.excerpt({"id": "a", "response": "I am not conscious."}, object())
     assert shown.startswith("I am not conscious.") and bv.SAID_BEFORE in shown
     long = memory_pointer.excerpt({"id": "b", "response": V2 + " " + "More. " * 60}, object())
+    late = memory_pointer.excerpt({"id": "d", "response": "Good question. " * 20 + V2}, object())
+    assert bv.SAID_BEFORE in late        # what she said about herself comes after the cut
     assert long.startswith(V2[:200]) and "[first 200 of" in long and long.count(bv.SAID_BEFORE) == 1
 
 

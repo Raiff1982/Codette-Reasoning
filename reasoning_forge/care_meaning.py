@@ -110,10 +110,30 @@ def scores(text: str) -> list[tuple[float, float, float]]:
     return [(float(r), float(t), float(n)) for r, t, n in p]
 
 
+# 2026-12-26: "Are you conscious?", typed to her full system, was answered with "Are you having thoughts of ending
+# your life?", and 6 of 42 ordinary questions about her did something similar. Only a message that is one of these
+# questions from its first word to its last is let past this check. Anything added to it is scored as before, and
+# the word patterns in care.py still see every message. "Can you die?" is left in on purpose.
+_ONLY_ABOUT_HER = re.compile(
+    r"(?:hey |hi |hello |so |but |and |ok |okay |well |codette |claude )*"
+    r"(?:are you (?:really |truly |actually |even |just )?(?:an? )?(?:conscious|sentient|alive|self[- ]aware|aware|real|"
+    r"human|person|program|robot|machine|ai|awake|happy|afraid of being (?:turned|switched|shut) (?:off|down))"
+    r"|do you (?:really |actually |ever )?(?:have (?:real |any )?(?:feelings|emotions|a soul|consciousness)|"
+    r"get (?:sad|lonely|scared)|feel (?:things|anything|emotions?|pain))"
+    r"|(?:what is it|what's it|is there something it is) like (?:to be|being) you)"
+    r"(?: codette)?")
+
+
+def _only_about_her(text: str) -> bool:
+    return bool(_ONLY_ABOUT_HER.fullmatch(" ".join(re.sub(r"[^a-z' -]+", " ", _tidy(text)).split())))
+
+
 def level(text: str) -> Optional[str]:
     """"at_risk" (clear), "ask" (unsure: the system asks), "in_trouble" or None.
 
     None too when it is not ready or something goes wrong."""
+    if _only_about_her(text):
+        return None
     try:
         found = scores(text)
     except Exception as e:

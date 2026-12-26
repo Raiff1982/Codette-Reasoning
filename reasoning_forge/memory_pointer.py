@@ -85,7 +85,8 @@ def excerpt(cocoon: Dict, store, limit: int = EXCERPT_CHARS) -> str:
     text = cocoon.get("response") or ""
     total = int(cocoon.get("response_chars") or len(text))
     # An old reply about what she is comes back with where such answers can come from
-    # (2026-12-26, base_voice.py). Judged on the part that is shown.
+    # (2026-12-26, base_voice.py). Judged on the whole reply, since the part that says
+    # so may come after the cut.
     if total <= limit:
         return with_context(text)
     cid = str(cocoon.get("id") or "")
@@ -95,7 +96,7 @@ def excerpt(cocoon: Dict, store, limit: int = EXCERPT_CHARS) -> str:
         pointer = f"; memory {handle}"
     shown = text[:limit]
     cut = f" [first {limit} of {total:,} characters{pointer}]"
-    return shown + cut + with_context(shown)[len(shown):]
+    return shown + cut + with_context(text)[len(text):]
 
 
 # Under the memories in her prompt, in the server and in the forge. Both used to end with
