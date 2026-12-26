@@ -84,3 +84,21 @@ An assistant wrote the replies in her voice; "I haven't settled it" could become
 with July's settings (rank 16, 5 epochs, 1e-4, stock QLoRA choices) so only the data changes. It asks eight held-out questions before
 and after, and saves beside July's adapter, never over it. Its steps were run here on a tiny random model on a processor; the 4-bit
 load on Kaggle's GPU was not.
+
+**First run (v4b), done:** it moved her, and is not in use. Results, including what failed: `benchmarks/results/consciousness_v4b_2026-12-26`.
+**Second run (v4c), ready:** `training/kaggle_consciousness_v4c.ipynb`, same approved replies.
+
+## Outage: Codette could not answer on the public Space from 00:31 UTC
+
+**Cause: the meaning check the assistant added there.** Run inside the page's own program, its model asks CUDA a question while no GPU
+is attached, and every GPU slot started afterwards fails with "No CUDA GPUs are available". Others had traced the same fault:
+huggingface.co/spaces/zero-gpu-explorers/README/discussions/181. The safety messages do not use the GPU and kept working. Jonathan
+found it on 2026-12-26 by pasting the page's log.
+
+- **Why it was missed:** the live tests checked the safety messages, and her own answers were hidden behind the free GPU limit. That
+  gap was reported as "I haven't seen her answer on the live page" and should have been chased.
+- **The first explanation was wrong.** The assistant called it one bad GPU slot and added a retry. The retry was tested against a
+  made-up error type and never ran. Both are corrected.
+- **Fix, published about 08:32 UTC:** the check runs in its own program (`meaning_apart.py` in the Space). It gives the same numbers as
+  before, and restarts once if it stops. Whether her answers are back still has to be confirmed on the live page.
+- Jonathan's own copy and the release kit do not use this kind of shared GPU, so this fault does not apply there.
