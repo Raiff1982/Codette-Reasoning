@@ -70,3 +70,10 @@ shows an empty chat, and after 15 quiet minutes on the kit and the Space, with a
 - Inside huggingface.co a Space may not move the whole tab, so there it clears the page, opens a plain page in a new tab and
   asks the person to close the old one.
 - Her own page has no idle clearing: it runs on Jonathan's computer, and answers can take minutes.
+
+## Draft training examples, waiting for approval
+
+`dataset_engine/open_question_dataset.py`: 32 questions about what Codette is, answered without settling it, and replacements for
+two older v4 examples that did settle something ("nothing analogous to daydreaming", "there's no 'me' sitting somewhere").
+Nothing is trained, and nothing can be exported until Jonathan approves it by number. Eight questions are kept out for testing.
+An assistant wrote the replies in her voice; "I haven't settled it" could become a recited line too, and number 26 says so.
