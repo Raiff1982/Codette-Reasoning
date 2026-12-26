@@ -31,8 +31,13 @@ _lock = threading.Lock()
 def _load_encoder() -> Callable:
     import torch
     from transformers import AutoModel, AutoTokenizer
-    tok = AutoTokenizer.from_pretrained(MODEL)
-    model = AutoModel.from_pretrained(MODEL).to("cpu").eval()
+    try:                                                # a saved copy first: quicker, and it works offline
+        tok = AutoTokenizer.from_pretrained(MODEL, local_files_only=True)
+        model = AutoModel.from_pretrained(MODEL, local_files_only=True)
+    except Exception:
+        tok = AutoTokenizer.from_pretrained(MODEL)
+        model = AutoModel.from_pretrained(MODEL)
+    model = model.to("cpu").eval()
 
     def encode(texts):
         out = []
