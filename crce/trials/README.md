@@ -171,6 +171,22 @@ judging runs (`adaptive_calibration.py`). **It did not pass.** Of the things giv
 | Answers that rarely move | 4.5% / 10.7% | 4.6% / 7.4% | better |
 
 - **Likely reason: its lessons are incomplete in the same way as its doubt.** A spot check tries three other values. Something that matters but rarely
-  moves the answer passes as harmless, so the calibrator learns that such things are harmless. This was not tested separately.
+  moves the answer passes as harmless, so the calibrator learns that such things are harmless. Tested afterwards, below: only a small part of it.
 - It learned from 80 cases that mattered, which is few for seven features.
 - Consequences are kept out of the estimate on purpose: a mistake being worse does not make it more likely. They belong in how much doubt is accepted.
+
+### Jonathan's formula as he wrote it
+`D_calibrated = sigmoid(b + w1*D_estimated + w2*novelty + w3*contradiction_rate + w4*dependency_failure_rate + w5*(1 - evidence_reliability))`, against the form in
+`calibration.py` (log-odds of the doubt, and three more features). Rule committed in `031d37b` before the judging runs (`calibration_forms.py`). Of the things given under
+10% doubt, with thorough spot checks:
+
+| World | As stated: says / really | His formula | Log-odds form |
+|---|---|---|---|
+| Like the one it learned in | 3.7% / 7.1% | 3.2% / 4.6% | 3.4% / 5.0% |
+| More left unnamed | 4.0% / 7.4% | 2.0% / 7.1% | 2.1% / 7.6% |
+| Answers that rarely move | 4.5% / 13.2% | 6.9% / 9.1% | 6.7% / 8.2% (honest by the rule) |
+
+- **His formula does about as well with four inputs as the other with seven,** so the simpler one is the better choice.
+- Both help in two worlds. **Neither is honest in all three, and with more left unnamed both are worse than nothing.** Weights learned in one world do not carry over.
+- **The assistant's guess about shallow spot checks explains only a small part:** they missed 7 of 78, and thorough checks changed little.
+- `evidence_reliability` was not tested: in this simulation all evidence is reliable.
