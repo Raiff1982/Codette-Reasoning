@@ -28,3 +28,12 @@ def test_everything_else_is_left_alone():
 def test_another_model_is_refused_instead_of_scrambled():
     with pytest.raises(ValueError):
         to_llama_cpp_order(NAME.format("q_proj", "B"), np.zeros((2048, 16)))
+
+
+def test_no_converter_here_writes_a_gguf_without_the_reorder():
+    """Two scripts had their own copy of the same mistake."""
+    root = Path(__file__).resolve().parent.parent
+    writers = [p for d in ("adapters", "training", "tools", "scripts", "openvino_backend") for p in (root / d).rglob("*.py")
+               if "add_tensor(" in p.read_text(encoding="utf-8", errors="replace")]
+    assert len(writers) >= 2
+    assert not [str(p) for p in writers if "to_llama_cpp_order(peft_name" not in p.read_text(encoding="utf-8", errors="replace")]

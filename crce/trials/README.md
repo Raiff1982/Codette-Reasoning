@@ -264,6 +264,9 @@ conclusion and asks whether to work it out again first. Total cost = rechecks + 
 both notes were written ("late"). The last voice always saw it. It answered with room to work, or with only the answer line. Rule committed in `c9989b6` before the runs
 (`evidence_timing.py`; the runner is `evidence_timing_as_run.txt`, every answer is in `results/evidence_timing_real_voices.jsonl`).
 
+*(Run with a Newton and a Multi-Perspective whose q and k weights were in the wrong order, found on 2026-12-26 afterwards. The same is true of the earlier real-voice
+trials here. To be run again with corrected copies.)*
+
 | Right out of 24 | Early | Late | Last voice alone, no notes |
 |---|---|---|---|
 | Room to work | 21 | 21 | 21 |
