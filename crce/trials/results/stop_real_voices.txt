@@ -1,0 +1,8 @@
+STOP while reading: blocked | text shown: False | voice quiet after 0.11 s | stuck False
+STOP answer right after a stop: 'Ice floats because the molecules in water are arranged in a way that makes them less dense'
+STOP while speaking: blocked | text shown: False | voice quiet after 0.03 s | stuck False
+STOP same answer after another stop: True
+STOP voices cut off by the time limit: 3 | incomplete | most using the model at once 1
+STOP then a normal run: complete | voices 10 | 'Ice floats because its crystal structure is less dense than liquid water'
+STOP most at once 1 | total 124 s
+STOP DONE
