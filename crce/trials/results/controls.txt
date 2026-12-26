@@ -1,0 +1,16 @@
+ALL START AT ZERO
+  sequential done  84.5%  latency 3.17s jobs 30.0  vs adaptive -0.36 [-0.60,-0.10]
+  plain3     done  99.8%  latency 2.33s jobs 28.1  vs adaptive -1.20 [-1.38,-1.03]
+  fixed      done   0.0%  latency 8.00s jobs 32.0  vs adaptive +4.47 [+4.28,+4.66]
+  adaptive   done  87.0%  latency 3.53s jobs 23.7  vs adaptive +0.00 [+0.00,+0.00]
+  phase      done  82.8%  latency 3.84s jobs 24.5  vs adaptive +0.31 [+0.08,+0.55]
+  pac        done  86.0%  latency 3.66s jobs 24.4  vs adaptive +0.14 [+0.10,+0.19]
+  coupled    done  81.5%  latency 3.96s jobs 25.1  vs adaptive +0.43 [+0.19,+0.66]
+RANDOM START
+  sequential done  84.5%  latency 3.17s jobs 30.0  vs adaptive -0.59 [-0.85,-0.33]
+  plain3     done  99.8%  latency 2.33s jobs 28.1  vs adaptive -1.42 [-1.62,-1.21]
+  fixed      done  66.2%  latency 4.49s jobs 22.5  vs adaptive +0.74 [+0.44,+1.04]
+  adaptive   done  83.5%  latency 3.75s jobs 24.8  vs adaptive +0.00 [+0.00,+0.00]
+  phase      done  80.5%  latency 3.95s jobs 25.2  vs adaptive +0.19 [-0.01,+0.41]
+  pac        done  81.0%  latency 3.93s jobs 25.3  vs adaptive +0.18 [+0.11,+0.24]
+  coupled    done  79.8%  latency 4.04s jobs 25.7  vs adaptive +0.29 [+0.08,+0.50]
