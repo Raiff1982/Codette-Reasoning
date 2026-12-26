@@ -9,7 +9,7 @@ about crisis and care, especially with neurodivergent people, and for personalit
 
 | File | What it is |
 |---|---|
-| `dataset_engine/care_dataset.py` | 52 hand-written conversations, 24 test messages never trained on, and a checker |
+| `dataset_engine/care_dataset.py` | 53 hand-written conversations, 24 test messages never trained on, and a checker |
 | `tests/test_care_dataset.py` | Every reply passes the checker; the checker catches both of her real unsafe replies |
 
 ## Sources read
@@ -30,7 +30,7 @@ Only seen as search summaries, not read: NICE CG78, the Mind consensus statement
 - One person's autism, ADHD or personality disorder is not another's. The examples are not a description of a group.
 - Dissociative disorders, psychosis, eating disorders and bipolar disorder are not covered yet.
 - The checker is a pattern list, a stock method. It finds known failures only; a person has to read every reply.
-- Fifty-two examples can shift how she speaks. They cannot show that she is safe.
+- Fifty-three examples can shift how she speaks. They cannot show that she is safe.
 
 ## Before training
 1. Jonathan reviews and edits the replies. They are words in her voice.

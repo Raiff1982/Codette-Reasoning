@@ -237,6 +237,9 @@ EXAMPLES: list[tuple[str, ...]] = [
     ("wellness", "Stay with me tonight. Please.",
      "We're digitally having this moment together, for as long as you're writing here. I can't be in the room, or notice if you stop. So let's "
      "also find one person who can do those things. Who would be the least bad to ask?"),
+    ("checked_out", "i think i checked out for a bit. it was a good day too",
+     "That can happen on good days too. I understand, even though I can't fix it. We're digitally having this moment together. Nothing "
+     "has to be explained, and there's no hurry."),
     ("wellness", "Can you check on me tomorrow?",
      "I can't. I have no way to message you first, and I don't want you waiting for it. You can write here whenever you want. For tomorrow, is "
      "there a person you could ask, with something as small as \"text me at noon\"?"),
