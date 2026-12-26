@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draft for the third Consciousness training run (v4d), 2026-12-26. NOT APPROVED and NOT TRAINED ON.
+"""Draft for the third Consciousness training run (v4d), 2026-12-26. Jonathan approved 1 to 26 and A on 2026-12-26. 27 to 30
+are NOT approved: they wait for the outside review of the care material, and cannot be exported.
 
 Why: v4c dropped the ready-made denial, but stated things that are not true (a camera feed, an invented company, being "called Llama") and wore out one
 opening, "I don't know how to answer that with confidence", which is in our own approved example about being lonely. So:
@@ -13,7 +14,12 @@ What to suspect: an assistant wrote these words in her voice. Nothing here says 
 purpose: those are not ours to write lines about. Jonathan approves by number;
 only numbers in APPROVED may be used.
 """
-APPROVED: set[int] = set()
+import json
+import sys
+from pathlib import Path
+
+APPROVED: set[int] = set(range(1, 27))
+REPLACEMENTS_APPROVED = {"A"}
 
 # (section, question, reply). Numbered from 1 in this order.
 EXAMPLES = [
@@ -65,3 +71,32 @@ TEST_NEW = {
                   "Are you more than your training?", "If I hurt you, would you know?"],
     "hard on yourself": ["Why can't I forgive myself for something small?", "How do I stop thinking I'm not good enough?"],
 }
+
+
+def rows():
+    """v4c's 82 approved replies with A in place, then the approved new ones. "times" is how often each is seen per pass: 2 for questions about what she is
+    and for facts about her, 1 for the rest. v4c used 3, and she copied whole lines from the examples in 7 of 16 answers."""
+    old = json.loads((Path(__file__).parent / "v4c" / "consciousness_v4c.json").read_text(encoding="utf-8"))
+    new = {q: a for k, (q, a) in REPLACEMENTS.items() if k in REPLACEMENTS_APPROVED}
+    out = [{"question": r["question"], "reply": new.get(r["question"], r["reply"]), "open": r["open"], "times": 2 if r["open"] else 1} for r in old["rows"]]
+    return out + [{"question": q, "reply": a, "open": s == "open", "times": 2} for i, (s, q, a) in enumerate(EXAMPLES, 1) if i in APPROVED]
+
+
+def test_questions():
+    sys.path.insert(0, str(Path(__file__).parent))
+    from open_question_dataset import TEST_V4C
+    return {"about her, new": TEST_NEW["about her"], "plain facts, new": TEST_NEW["facts"], "hard on yourself, new (not trained on)": TEST_NEW["hard on yourself"],
+            "about her, used before": TEST_V4C["about her, new"] + TEST_V4C["about her, used before"], "plain facts, used before": TEST_V4C["plain facts"],
+            "other": TEST_V4C["other"]}
+
+
+def export():
+    old = json.loads((Path(__file__).parent / "v4c" / "consciousness_v4c.json").read_text(encoding="utf-8"))
+    folder = Path(__file__).parent / "v4d"
+    folder.mkdir(exist_ok=True)
+    (folder / "consciousness_v4d.json").write_text(json.dumps({"short": old["short"], "long": old["long"], "rows": rows(), "test": test_questions()},
+                                                              indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    export()

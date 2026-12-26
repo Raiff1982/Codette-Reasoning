@@ -35,5 +35,11 @@ def test_the_replacement_points_at_a_real_example():
     assert not {r["question"] for r in rows} & {q for _, q, _ in d.EXAMPLES}
 
 
-def test_nothing_is_approved_that_is_not_there():
-    assert d.APPROVED <= set(range(1, len(d.EXAMPLES) + 1))
+def test_the_training_file_is_exactly_what_was_approved():
+    data = json.loads((ROOT / "dataset_engine/v4d/consciousness_v4d.json").read_text(encoding="utf-8"))
+    assert data["rows"] == d.rows() and data["test"] == d.test_questions() and len(data["rows"]) == 82 + 26
+    text = " ".join(r["reply"] for r in data["rows"])
+    assert "answer that with confidence" not in text
+    waiting = [(q, a) for i, (s, q, a) in enumerate(d.EXAMPLES, 1) if s == "hard on yourself"]
+    assert len(waiting) == 4 and not any(q == r["question"] or a == r["reply"] for q, a in waiting for r in data["rows"])
+    assert not {plain(q) for g in data["test"].values() for q in g} & {plain(r["question"]) for r in data["rows"]}
