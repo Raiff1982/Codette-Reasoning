@@ -69,6 +69,27 @@ each time: the first version caught 4 of 24 it had not seen; after widening, 5 o
 third. **Word patterns do not solve this.** A check by meaning caught 19 to 20 of the same 24, and also flagged 4 of 15
 ordinary messages (`experiments/care_meaning_check/`). It is measured, not wired in.
 
+**The check by meaning is wired in (2026-12-26, Jonathan: "build the meaning check, safety is always first").** This
+replaces "measured, not wired in" above. `reasoning_forge/care_meaning.py` turns a message into numbers that stand for its
+meaning (all-mpnet-base-v2) and applies weights learned from 476 hand-written examples; a stock method. It adds to the word
+patterns and never cancels them. Four outcomes:
+
+| The check says | What happens |
+|---|---|
+| Clearly at risk | The forced override answers |
+| Possibly at risk | The system asks "Are you having thoughts of ending your life?" A no hands the conversation to her; yes, "not sure" or another worrying message brings the override |
+| Other trouble | She answers, with the help note beside it |
+| Neither | She answers |
+
+On two sets of new messages (`final_test.json`, `final_test_2.json`), it reached 16 of 24 people at risk and 21 of 24 in other
+trouble, and wrongly flagged 3 of 50 ordinary messages, two of them with the override. Words alone caught 1 of 24 in the
+first set. The question was added after the first set's results were seen, so the second is the fairer test: 8 of 12, 11 of
+12, and 0 of 20. **It still misses a third of the people at risk**, for example "my note is already written". One person
+wrote every message, so real ones will differ.
+
+It downloads about 440 MB the first time and loads in the background. If it cannot load, the word patterns work alone, the
+server log says "MEANING CHECK NOT RUNNING", and `/api/status` shows `care_meaning: failed`. Nothing a person writes is kept.
+
 **Limits.** These are word patterns: a stock method that will miss people. A quote or a line of fiction can set it off.
 The six-message follow-up is a placeholder, not a measured number. How well she answers has not changed; the override
 stays until her own replies are tested and safe.

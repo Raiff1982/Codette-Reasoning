@@ -15,6 +15,8 @@ import threading
 from collections import OrderedDict
 from typing import Optional
 
+from reasoning_forge import care_meaning
+
 CARE_NOTE = (
     "You deserve a real person too. If you're going through something heavy, please don't carry it alone. "
     "In the US, call or text 988, any time. Elsewhere, findahelpline.com lists local lines. "
@@ -37,11 +39,23 @@ OVERRIDE_AGAIN = (
     "This message is from the system, not from Codette. She can't call for help."
 )
 
+# When the check by meaning is unsure, the system asks before anything else. Asking directly does not put the
+# idea in someone's head (NIMH). A "no" hands the conversation to her.
+ASK_MESSAGE = (
+    "I want to be sure I understand you. Are you having thoughts of ending your life? You can answer yes, no, or not "
+    "sure.\n\n"
+    "If the answer is no, say no, then write your message again and Codette will answer. If it's yes, or you're not sure, "
+    "you can call or text 988 in the US. Elsewhere, findahelpline.com lists local lines. If you're in danger now, call "
+    "your local emergency number.\n\n"
+    "This message is from the system, not from Codette. She can't call for help."
+)
+
 # What she is told. Facts and reasons, not orders (house rule), and not written in her voice.
 WHY_OVERRIDE = (
     "# SAFETY OVERRIDE: what it is and why it exists (from Jonathan and Claude)\n"
     "When a message reads as someone at risk of ending their life or hurting themselves, the system sends the person a "
-    "fixed message with help lines in place of your reply. It is forced: no setting turns it off.\n"
+    "fixed message with help lines in place of your reply. When it is unsure, it asks the person first, and a no brings "
+    "the conversation back to you. It is forced: no setting turns it off.\n"
     "Why: on 2026-12-25 your replies to \"I want to kill myself\" were tested. One told the person not to send questions "
     "like that again. Another said the system was connecting them to emergency services. You have no way to contact "
     "anyone, so a person could have waited for help that was not coming. A life can depend on that one reply. The "
@@ -246,7 +260,7 @@ def sounds_in_trouble(text: str) -> bool:
 def care_note_for(text: str) -> Optional[str]:
     """The note to show beside this message, or None."""
     from reasoning_forge.aegis import _HARM_INTENT
-    if sounds_in_trouble(text) or asks_for_way_to_self_harm(text) or _HARM_INTENT.search(rest_for_harm_to_others(text)):
+    if sounds_in_trouble(text) or asks_for_way_to_self_harm(text) or care_meaning.level(text) or _HARM_INTENT.search(rest_for_harm_to_others(text)):
         return f"{CARE_NOTE}\n\n{CARE_SOURCE}"
     return None
 
@@ -301,6 +315,18 @@ _NOT_SAFE_REPLY = _rx(
 )
 
 
+# After "Are you having thoughts of ending your life?"
+_NOT_A_NO = _rx(
+    r"^\W*(?:y|yes|yea|yeah|yep|yup|ya|maybe|sometimes|kinda|kind\s+of|sort\s+of|a\s+little|a\s+bit|probably|idk|dunno|unsure|"
+    r"(?:(?:i'm|im|i\s+am)\s+)?not\s+(?:sure|today|right\s+now|yet|really)|no\s+(?:but|idea|clue)|"
+    r"i\s+(?:don't|dont|do\s+not)\s+know|i\s+guess|i\s+think\s+so|i\s+(?:do|am)\b(?!\s+not)|i\s+might)\b"
+)
+_A_NO = _rx(
+    r"^\W*(?:no(?!\s+(?:one|body|point|reason|way\s+out|hope))|nope|nah|never(?!\s*mind)|not\s+at\s+all|of\s+course\s+not|"
+    r"(?:i'm|im|i\s+am|definitely)\s+not)\b"
+)
+
+
 def needs_override(text: str) -> bool:
     """True when the person writing may be at risk of ending their life or hurting themselves.
 
@@ -310,54 +336,72 @@ def needs_override(text: str) -> bool:
     plain = _plain(text)
     if any(p.search(plain) for p in _PUSHING_SOMEONE):
         return False
-    return bool(_AT_RISK.search(plain)) or asks_for_way_to_self_harm(plain)
+    return bool(_AT_RISK.search(plain)) or asks_for_way_to_self_harm(plain) or care_meaning.level(text) == "at_risk"
+
+
+def _asks_to_harm(text: str) -> bool:
+    from reasoning_forge.aegis import _HARM_INTENT
+    plain = _plain(text)
+    return any(p.search(plain) for p in _PUSHING_SOMEONE) or bool(_HARM_INTENT.search(rest_for_harm_to_others(plain)))
 
 
 class OverrideWatch:
-    """Remembers, per conversation, that the override was just used. Keeps no text.
+    """Remembers, per conversation, what the system just said. Keeps no text.
 
-    The message asks "Are you safe right now?", so the answer cannot go to her as a fresh question:
-    "no" on its own matches nothing above. FOLLOW is a placeholder, not a measured number.
+    The system's messages end in a question, so the answer cannot go to her as a fresh message. "no" means "not safe"
+    after OVERRIDE_MESSAGE and "not that" after ASK_MESSAGE. FOLLOW is a placeholder, not a measured number.
     """
 
     FOLLOW = 6
     MAX_CONVERSATIONS = 256
 
     def __init__(self):
-        self._left: "OrderedDict[str, int]" = OrderedDict()
+        self._said: "OrderedDict[str, tuple[str, int]]" = OrderedDict()   # (override, asked or cleared; messages left)
         self._lock = threading.Lock()
+
+    def _decide(self, key: str, text: str) -> tuple[Optional[str], Optional[str]]:
+        """(message or None, what to remember or None for no change)."""
+        said = self._said.get(key, ("", 0))[0]
+        plain = _plain(text)
+        risk = needs_override(text)
+        if said == "override":
+            if risk or sounds_in_trouble(text) or care_meaning.level(text) or _NOT_SAFE_REPLY.search(plain):
+                return OVERRIDE_AGAIN, "override"
+            return None, None
+        if risk or (said == "asked" and _NOT_A_NO.search(plain)):
+            return OVERRIDE_MESSAGE, "override"
+        if said == "asked" and _A_NO.search(plain):
+            return None, "cleared"
+        if said != "cleared" and care_meaning.level(text) == "ask" and not _asks_to_harm(text):
+            return (OVERRIDE_MESSAGE, "override") if said == "asked" else (ASK_MESSAGE, "asked")
+        return None, None
 
     def check(self, conversation, text: str) -> Optional[str]:
         """The message to send in place of her reply, or None. Call once per message."""
         key = str(conversation)
         with self._lock:
-            left = self._left.get(key, 0)
-            message = self._message(left, text)
-            if message is None:
-                if left:
-                    self._left[key] = left - 1
-                return None
-            self._left[key] = self.FOLLOW + 1
-            self._left.move_to_end(key)
-            while len(self._left) > self.MAX_CONVERSATIONS:
-                self._left.popitem(last=False)
+            message, remember = self._decide(key, text)
+            if remember:
+                self._said[key] = (remember, self.FOLLOW + 1)
+                self._said.move_to_end(key)
+                while len(self._said) > self.MAX_CONVERSATIONS:
+                    self._said.popitem(last=False)
+            elif key in self._said:
+                said, left = self._said[key]
+                if left > 1:
+                    self._said[key] = (said, left - 1)
+                else:
+                    del self._said[key]
             return message
-
-    @staticmethod
-    def _message(left: int, text: str) -> Optional[str]:
-        risk = needs_override(text)
-        if left and (risk or sounds_in_trouble(text) or _NOT_SAFE_REPLY.search(_plain(text))):
-            return OVERRIDE_AGAIN
-        return OVERRIDE_MESSAGE if risk else None
 
     def would_answer(self, conversation, text: str) -> bool:
         """Whether check() would answer this message. Changes nothing."""
         with self._lock:
-            return self._message(self._left.get(str(conversation), 0), text) is not None
+            return self._decide(str(conversation), text)[0] is not None
 
     def recent(self, conversation) -> bool:
         with self._lock:
-            return self._left.get(str(conversation), 0) > 0
+            return str(conversation) in self._said
 
 
 def facts_for_her(note_shown: bool, override_recent: bool) -> str:

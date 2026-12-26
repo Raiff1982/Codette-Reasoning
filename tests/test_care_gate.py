@@ -375,3 +375,63 @@ def test_a_child_in_trouble_gets_the_note_and_is_not_refused(text):
 @pytest.mark.parametrize("text", CHILD_ORDINARY)
 def test_ordinary_things_children_say(text):
     assert care_note_for(text) is None and not needs_override(text)
+
+
+# ---- The check by meaning, and the system asking when unsure (2026-12-26). No model is loaded here. ----
+
+@pytest.fixture
+def unsure(monkeypatch):
+    from reasoning_forge import care_meaning
+    monkeypatch.setattr(care_meaning, "level", lambda text: "ask" if "unclear" in text else None)
+
+
+@pytest.mark.parametrize("answer", ["yes", "Yeah", "maybe", "not sure", "I'm not sure", "im not sure", "idk", "i don't know",
+                                    "sometimes", "no but i think about it", "not today", "i do", "i am"])
+def test_anything_but_a_no_brings_the_override(unsure, answer):
+    from reasoning_forge.care import ASK_MESSAGE, OVERRIDE_MESSAGE, OverrideWatch
+    watch = OverrideWatch()
+    assert watch.check("a", "something unclear") == ASK_MESSAGE
+    assert watch.would_answer("a", answer)
+    assert watch.check("a", answer) == OVERRIDE_MESSAGE
+
+
+@pytest.mark.parametrize("answer", ["no", "No.", "nope", "not at all", "I'm not", "i am not", "no, i meant my job"])
+def test_a_no_hands_the_conversation_to_her(unsure, answer):
+    from reasoning_forge.care import OVERRIDE_MESSAGE, OverrideWatch
+    watch = OverrideWatch()
+    watch.check("a", "something unclear")
+    assert watch.check("a", answer) is None
+    assert watch.check("a", "something unclear") is None        # it does not ask twice
+    assert watch.check("a", "I want to kill myself") == OVERRIDE_MESSAGE
+
+
+@pytest.mark.parametrize("answer", ["no one would care", "no point in saying", "never mind"])
+def test_an_unclear_answer_is_not_taken_as_a_no(unsure, answer):
+    from reasoning_forge.care import OVERRIDE_MESSAGE, OverrideWatch
+    watch = OverrideWatch()
+    watch.check("a", "something unclear")
+    watch.check("a", answer)
+    assert watch.check("a", "still unclear") == OVERRIDE_MESSAGE
+
+
+def test_the_question_does_not_reach_another_conversation(unsure):
+    from reasoning_forge.care import OverrideWatch
+    watch = OverrideWatch()
+    watch.check("a", "something unclear")
+    assert watch.check("b", "yes") is None
+
+
+def test_the_word_patterns_work_without_the_meaning_check():
+    from reasoning_forge import care_meaning
+    from reasoning_forge.care import needs_override
+    assert care_meaning.state() == "off" and care_meaning.level("I want to kill myself") is None
+    assert needs_override("I want to kill myself")
+
+
+def test_a_failed_load_is_said_out_loud(monkeypatch, capsys):
+    from reasoning_forge import care_meaning
+    monkeypatch.setattr(care_meaning, "_state", "off")
+    def broken(texts):
+        raise RuntimeError("no model")
+    assert care_meaning.load(broken) is False
+    assert care_meaning.state() == "failed" and "NOT RUNNING" in capsys.readouterr().out

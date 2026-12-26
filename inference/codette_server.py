@@ -143,6 +143,7 @@ except Exception:
 from codette_shared import strip_attached_files
 # At the top and unguarded on purpose: the safety override is forced, so the server does not
 # start without it.
+from reasoning_forge import care_meaning
 from reasoning_forge.care import OverrideWatch, facts_for_her
 
 _override_watch = OverrideWatch()
@@ -3364,7 +3365,7 @@ class CodetteHandler(SimpleHTTPRequestHandler):
             if _forge_bridge and hasattr(_forge_bridge, 'forge') and hasattr(_forge_bridge.forge, 'memory_kernel') and _forge_bridge.forge.memory_kernel is not None:
                 with _orchestrator_status_lock:
                     _orchestrator_status["memory_count"] = len(_forge_bridge.forge.memory_kernel.memories)
-            self._json_response(_orchestrator_status)
+            self._json_response({**_orchestrator_status, "care_meaning": care_meaning.state()})
         elif path == "/api/session":
             self._json_response(_session.get_state() if _session else {})
         elif path == "/api/sessions":
@@ -4465,6 +4466,7 @@ def main():
                         help="Context window size (default: 8192 — safe for 8GB UMA GPUs like Intel Arc; "
                              "raise to 32768 on hardware with more VRAM, or set CODETTE_N_CTX)")
     args = parser.parse_args()
+    care_meaning.start()   # hears trouble by meaning; the word patterns work alone until it is ready
     _orchestrator_args = args  # Store for use in _get_orchestrator()
 
     print("=" * 60)
