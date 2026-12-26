@@ -1,0 +1,13 @@
+information arrives                  plain                 paced              adaptive               coupled
+early                  100.0%  0.95s   12t   100.0%  1.26s    7t    85.8%  2.58s   16t    86.0%  2.69s   17t
+middle                  96.0%  2.51s   29t   100.0%  2.61s   14t    82.2%  3.77s   24t    80.0%  3.96s   24t
+late                     0.0%  8.00s   40t   100.0%  6.08s   31t    37.0%  7.21s   37t    34.8%  7.29s   37t
+
+Average time over all three kinds (not finishing counts as 8 s):
+  always plain     3.82
+  always paced     3.32
+  always adaptive  4.52
+  always coupled   4.65
+  choose by kind of task, from plain, adaptive, coupled: 3.55   {'early': 'plain', 'middle': 'plain', 'late': 'adaptive'}
+  choose by kind of task, from plain, paced: 3.19   {'early': 'plain', 'middle': 'plain', 'late': 'paced'}
+  choose by kind of task, from all four: 3.19   {'early': 'plain', 'middle': 'plain', 'late': 'paced'}

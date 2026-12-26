@@ -45,3 +45,19 @@ after an answer was cut off. With `voices.py` on the same voices:
 The answer right after a stop was the same as after a second one, never more than one voice used the model at a time, and no crash was seen. One
 run each, on a processor. **On a GPU the stop is only checked between words**, because llama.cpp's own stop works on the processor only;
 that has not been tested.
+
+## Choosing between them (2026-12-26)
+Jonathan's idea after the tie: not one way of taking turns for good, but learning when to use each. First check, on the simulated task
+(`when_to_use_which.py`, 400 tasks of each kind, no model):
+
+| Information arrives | Plain turn-taking | Plain with a pause | Adaptive | Coupled |
+|---|---|---|---|---|
+| Early | **100%, 0.95 s** | 100%, 1.26 s | 86%, 2.58 s | 86%, 2.69 s |
+| Middle | **96%, 2.51 s** | 100%, 2.61 s | 82%, 3.77 s | 80%, 3.96 s |
+| Late | 0% | **100%, 6.08 s** | 37%, 7.21 s | 35%, 7.29 s |
+
+- **The best way does depend on the task,** and choosing by kind beat always using one: 3.19 s on average against 3.32 s for the best single
+  way. Choosing among only plain, adaptive and coupled gave 3.55 s, against 3.82 s for always plain.
+- **Rhythm beat plain turn-taking on late information, but a simple pause beat both.** Any chooser should have the pause as an option.
+- The late case was built by the assistant to make plain turn-taking run out of turns. The chooser was told the kind of task, which she
+  would have to work out for herself. So this shows room for a chooser, not that she can learn one.
