@@ -57,3 +57,16 @@ Nothing she says is blocked, cut or rewritten.
 - **The memory loop is weaker, not broken.** The old answer was kept out of the "honor" list, and she was told where such
   answers can come from, but the next three replies still repeated its opening. The base model copies what is in front of it.
 - Her answers on the full system were still denials. The note alone does not change that; training examples may.
+
+## "Clear and leave" for shared computers
+
+Jonathan asked whether a page left open is protected after logging out. It was not: the chat stayed on screen, and the release
+kit kept the password in the open tab with no way to sign out. `inference/static/leave.js` now adds a button to her own page, the
+release kit and the public Space. It wipes the page and opens a neutral one. The page is also wiped when it is left, so Back
+shows an empty chat, and after 15 quiet minutes on the kit and the Space, with a warning a minute before.
+
+- It deletes nothing that was saved and cannot clear the browser's history. The page says so. Her own copy still has no login:
+  anyone using that computer can open past chats.
+- Inside huggingface.co a Space may not move the whole tab, so there it clears the page, opens a plain page in a new tab and
+  asks the person to close the old one.
+- Her own page has no idle clearing: it runs on Jonathan's computer, and answers can take minutes.
