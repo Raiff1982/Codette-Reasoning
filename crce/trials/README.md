@@ -141,3 +141,21 @@ the engine make up for it? 24 runs, no model (`dependency_engine.py`):
 - **Trusting what was named is cheap and often wrong.** Admitting "unknown" is safe, and without tests costs the same as assuming everything matters.
 - **Testing sits in between, and is not proof:** one try with one other value missed some, because a change does not always move the answer.
 - Everything a conclusion rested on had been shown to it, and nothing was worked out wrongly. Neither holds for a real model.
+
+## Calibrated doubt (2026-12-26)
+`crce/doubt.py`. A quarter of what each conclusion rests on is unnamed, and it has to learn which unnamed things matter as it goes. 16 fresh runs of 1,000 messages,
+no model (`calibrated_doubt.py`):
+
+| Leftover doubt at which a thing is set aside | Times worked out | Conclusions up to date |
+|---|---|---|
+| Never | 4,140 | 100% |
+| 2% | 3,106 | 99.8% |
+| 5% | 2,292 | 96.7% |
+| 10% | 1,607 | 85.0% |
+| Trust only what was named | 1,284 | 76.7% |
+
+- **It saves work: a quarter less at 2%, with 99.8% up to date.**
+- **It is too sure of itself.** Things it gave 3.6% on average really mattered 7.5% of the time; for 1.5% it was 2.8%. About double.
+- The first version was worse. It counted every silence but dropped unclear moves, which can only make doubt fall. That was corrected once, on other
+  runs (`--tuning`), where it then looked better (3.6% against 5.3%) than on the fresh ones above.
+- A next step would be a few random rechecks of things set aside, so that it measures its own mistakes.

@@ -120,6 +120,10 @@ completeness. *"An additional dependency coverage estimate could help determine 
 coverage estimate comes only from such tests: how often something unnamed turned out to matter, with a cautious upper bound. Before any test it says
 "not known". Results are in `trials/README.md`.
 
+**Calibrated doubt** (Jonathan's name) *"determines how thoroughly to investigate unknown dependencies."* A first version is in `crce/doubt.py`: every recheck
+doubles as a test, so doubt falls only with experience, and for conclusions marked as safety nothing is ever set aside. In simulation its doubt is
+about twice too confident, so it is not calibrated yet; see `trials/README.md`.
+
 What it cannot see: things that matter only in combination, values it did not try, and what a model learned in training. The last can never be listed, so for a
 language model "unknown" is never empty.
 
