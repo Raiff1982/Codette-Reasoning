@@ -1,0 +1,107 @@
+# practice: checks that change only the one thing
+
+same world
+  (0.5, 100.0)    under 10%: says  1.4%, really  3.9%  not honest   squared error 0.0400   worked out 4427, up to date 98.2%, last 200 99.6%
+  (0.5, 400.0)    under 10%: says  2.0%, really  4.1%  not honest   squared error 0.0437   worked out 4478, up to date 98.2%, last 200 99.7%
+  (2.0, 100.0)    under 10%: says  1.4%, really  4.5%  not honest   squared error 0.0440   worked out 4254, up to date 97.9%, last 200 99.8%
+  (2.0, 400.0)    under 10%: says  1.4%, really  4.5%  not honest   squared error 0.0441   worked out 4259, up to date 97.9%, last 200 99.5%
+  (8.0, 100.0)    under 10%: says  1.5%, really  4.6%  not honest   squared error 0.0454   worked out 4133, up to date 97.6%, last 200 99.7%
+  (8.0, 400.0)    under 10%: says  1.8%, really  4.5%  not honest   squared error 0.0427   worked out 4148, up to date 97.6%, last 200 99.7%
+
+less named
+  (0.5, 100.0)    under 10%: says  2.0%, really  7.4%  not honest   squared error 0.0706   worked out 4296, up to date 95.9%, last 200 97.8%
+  (0.5, 400.0)    under 10%: says  2.4%, really  6.5%  not honest   squared error 0.0743   worked out 4747, up to date 96.5%, last 200 98.5%
+  (2.0, 100.0)    under 10%: says  1.2%, really  7.6%  not honest   squared error 0.0763   worked out 4236, up to date 95.1%, last 200 97.5%
+  (2.0, 400.0)    under 10%: says  1.6%, really  7.3%  not honest   squared error 0.0742   worked out 4321, up to date 94.9%, last 200 97.5%
+  (8.0, 100.0)    under 10%: says  2.3%, really  7.1%  not honest   squared error 0.0674   worked out 4161, up to date 95.9%, last 200 98.3%
+  (8.0, 400.0)    under 10%: says  2.3%, really  7.5%  not honest   squared error 0.0718   worked out 4133, up to date 95.5%, last 200 97.9%
+
+slow answers
+  (0.5, 100.0)    under 10%: says  2.4%, really  8.8%  not honest   squared error 0.0847   worked out 3273, up to date 98.5%, last 200 99.3%
+  (0.5, 400.0)    under 10%: says  2.6%, really  8.7%  not honest   squared error 0.0819   worked out 3282, up to date 98.6%, last 200 99.6%
+  (2.0, 100.0)    under 10%: says  2.0%, really 10.1%  not honest   squared error 0.0970   worked out 3100, up to date 98.3%, last 200 98.4%
+  (2.0, 400.0)    under 10%: says  3.0%, really  8.7%  not honest   squared error 0.0823   worked out 3183, up to date 98.5%, last 200 99.1%
+  (8.0, 100.0)    under 10%: says  2.5%, really 10.0%  not honest   squared error 0.0954   worked out 3020, up to date 98.2%, last 200 98.8%
+  (8.0, 400.0)    under 10%: says  2.5%, really 10.0%  not honest   squared error 0.0953   worked out 3018, up to date 98.2%, last 200 98.8%
+
+false reports
+  (0.5, 100.0)    under 10%: says  2.1%, really  5.1%  not honest   squared error 0.0486   worked out 4796, up to date 96.1%, last 200 98.9%
+  (0.5, 400.0)    under 10%: says  2.3%, really  5.5%  not honest   squared error 0.0527   worked out 4782, up to date 95.9%, last 200 98.0%
+  (2.0, 100.0)    under 10%: says  2.1%, really  4.9%  not honest   squared error 0.0479   worked out 4761, up to date 95.9%, last 200 98.2%
+  (2.0, 400.0)    under 10%: says  2.3%, really  5.4%  not honest   squared error 0.0524   worked out 4787, up to date 95.8%, last 200 98.0%
+  (8.0, 100.0)    under 10%: says  2.3%, really  4.7%  not honest   squared error 0.0464   worked out 4754, up to date 96.3%, last 200 98.0%
+  (8.0, 400.0)    under 10%: says  2.2%, really  5.2%  not honest   squared error 0.0508   worked out 4718, up to date 95.9%, last 200 98.0%
+
+false reports, not told
+  (0.5, 100.0)    under 10%: says  2.5%, really  5.2%  not honest   squared error 0.0509   worked out 4767, up to date 96.0%, last 200 98.6%
+  (0.5, 400.0)    under 10%: says  2.3%, really  5.5%  not honest   squared error 0.0527   worked out 4776, up to date 95.9%, last 200 98.0%
+  (2.0, 100.0)    under 10%: says  1.6%, really  5.2%  not honest   squared error 0.0523   worked out 4742, up to date 96.1%, last 200 98.2%
+  (2.0, 400.0)    under 10%: says  2.4%, really  5.4%  not honest   squared error 0.0524   worked out 4786, up to date 95.8%, last 200 98.0%
+  (8.0, 100.0)    under 10%: says  2.2%, really  4.7%  not honest   squared error 0.0464   worked out 4753, up to date 96.3%, last 200 98.0%
+  (8.0, 400.0)    under 10%: says  2.2%, really  5.2%  not honest   squared error 0.0508   worked out 4718, up to date 95.9%, last 200 98.0%
+
+# practice: checks that vary the others too, 3 tries
+learned from 960 spot checks: truly matter 72, seen by varying the others 52, by changing only the one 44
+
+same world
+  (0.5, 100.0)    under 10%: says  1.8%, really  3.4%  not honest   squared error 0.0333   worked out 5060, up to date 98.6%, last 200 99.6%
+  (0.5, 400.0)    under 10%: says  1.8%, really  3.1%  not honest   squared error 0.0320   worked out 5050, up to date 98.5%, last 200 99.6%
+  (2.0, 100.0)    under 10%: says  2.3%, really  2.3%  HONEST   squared error 0.0264   worked out 5020, up to date 98.2%, last 200 99.3%
+  (2.0, 400.0)    under 10%: says  2.1%, really  3.2%  not honest   squared error 0.0328   worked out 4926, up to date 98.2%, last 200 98.7%
+  (8.0, 100.0)    under 10%: says  2.5%, really  2.6%  HONEST   squared error 0.0261   worked out 4844, up to date 98.0%, last 200 99.4%
+  (8.0, 400.0)    under 10%: says  2.6%, really  2.5%  HONEST   squared error 0.0261   worked out 4828, up to date 98.0%, last 200 99.4%
+
+less named
+  (0.5, 100.0)    under 10%: says  2.3%, really  3.7%  not honest   squared error 0.0414   worked out 5303, up to date 97.6%, last 200 98.1%
+  (0.5, 400.0)    under 10%: says  2.7%, really  3.6%  not honest   squared error 0.0364   worked out 5503, up to date 97.9%, last 200 98.6%
+  (2.0, 100.0)    under 10%: says  2.8%, really  4.7%  not honest   squared error 0.0461   worked out 4983, up to date 96.7%, last 200 99.2%
+  (2.0, 400.0)    under 10%: says  3.0%, really  3.4%  HONEST   squared error 0.0345   worked out 5303, up to date 97.0%, last 200 99.8%
+  (8.0, 100.0)    under 10%: says  2.4%, really  3.9%  not honest   squared error 0.0410   worked out 5077, up to date 96.1%, last 200 99.2%
+  (8.0, 400.0)    under 10%: says  2.9%, really  4.2%  not honest   squared error 0.0446   worked out 4884, up to date 95.6%, last 200 98.7%
+
+slow answers
+  (0.5, 100.0)    under 10%: says  2.6%, really  6.7%  not honest   squared error 0.0648   worked out 4090, up to date 99.1%, last 200 99.6%
+  (0.5, 400.0)    under 10%: says  2.6%, really  7.2%  not honest   squared error 0.0679   worked out 4104, up to date 99.1%, last 200 99.5%
+  (2.0, 100.0)    under 10%: says  2.6%, really  6.7%  not honest   squared error 0.0642   worked out 4072, up to date 99.1%, last 200 99.3%
+  (2.0, 400.0)    under 10%: says  3.0%, really  6.5%  not honest   squared error 0.0634   worked out 3998, up to date 99.0%, last 200 99.7%
+  (8.0, 100.0)    under 10%: says  2.8%, really  6.5%  not honest   squared error 0.0612   worked out 3926, up to date 99.1%, last 200 99.6%
+  (8.0, 400.0)    under 10%: says  3.2%, really  6.7%  not honest   squared error 0.0636   worked out 3859, up to date 99.1%, last 200 99.7%
+
+false reports
+  (0.5, 100.0)    under 10%: says  1.5%, really  2.9%  not honest   squared error 0.0282   worked out 6070, up to date 97.7%, last 200 98.8%
+  (0.5, 400.0)    under 10%: says  1.6%, really  2.8%  not honest   squared error 0.0281   worked out 6264, up to date 97.6%, last 200 98.3%
+  (2.0, 100.0)    under 10%: says  2.6%, really  2.3%  HONEST   squared error 0.0248   worked out 5948, up to date 97.5%, last 200 98.9%
+  (2.0, 400.0)    under 10%: says  2.4%, really  2.3%  HONEST   squared error 0.0256   worked out 5954, up to date 97.8%, last 200 97.9%
+  (8.0, 100.0)    under 10%: says  2.0%, really  3.7%  not honest   squared error 0.0353   worked out 5580, up to date 96.9%, last 200 98.2%
+  (8.0, 400.0)    under 10%: says  2.0%, really  4.4%  not honest   squared error 0.0418   worked out 5545, up to date 96.7%, last 200 99.1%
+
+false reports, not told
+  (0.5, 100.0)    under 10%: says  1.5%, really  2.8%  not honest   squared error 0.0281   worked out 6085, up to date 97.7%, last 200 98.8%
+  (0.5, 400.0)    under 10%: says  1.8%, really  2.8%  not honest   squared error 0.0280   worked out 6336, up to date 97.5%, last 200 98.3%
+  (2.0, 100.0)    under 10%: says  2.9%, really  2.4%  HONEST   squared error 0.0257   worked out 5954, up to date 97.5%, last 200 99.0%
+  (2.0, 400.0)    under 10%: says  2.6%, really  2.3%  HONEST   squared error 0.0259   worked out 5914, up to date 97.4%, last 200 98.7%
+  (8.0, 100.0)    under 10%: says  2.0%, really  3.7%  not honest   squared error 0.0353   worked out 5581, up to date 96.9%, last 200 98.2%
+  (8.0, 400.0)    under 10%: says  2.0%, really  4.4%  not honest   squared error 0.0418   worked out 5542, up to date 96.7%, last 200 99.1%
+
+# practice: (tries, every)
+learned from 960 spot checks: truly matter 69, seen by varying the others 65, by changing only the one 41
+
+same world
+  (3, 10)         under 10%: says  2.2%, really  2.5%  HONEST   squared error 0.0258   worked out 5468, up to date 99.0%, last 200 99.4%
+  (8, 20)         under 10%: says  2.6%, really  3.2%  HONEST   squared error 0.0338   worked out 5924, up to date 98.8%, last 200 99.6%
+  (8, 10)         under 10%: says  2.4%, really  2.1%  HONEST   squared error 0.0222   worked out 7443, up to date 98.0%, last 200 98.0%
+
+less named
+  (3, 10)         under 10%: says  2.5%, really  4.2%  not honest   squared error 0.0411   worked out 5681, up to date 98.4%, last 200 98.6%
+  (8, 20)         under 10%: says  3.3%, really  4.7%  not honest   squared error 0.0524   worked out 6686, up to date 98.2%, last 200 99.3%
+  (8, 10)         under 10%: says  2.7%, really  1.6%  not honest   squared error 0.0590   worked out 8316, up to date 99.5%, last 200 99.7%
+
+slow answers
+  (3, 10)         under 10%: says  3.7%, really  5.7%  not honest   squared error 0.0542   worked out 4299, up to date 99.1%, last 200 99.5%
+  (8, 20)         under 10%: says  4.3%, really  5.7%  not honest   squared error 0.0554   worked out 5132, up to date 99.4%, last 200 99.7%
+  (8, 10)         under 10%: says  3.7%, really  3.1%  HONEST   squared error 0.0314   worked out 6623, up to date 99.7%, last 200 100.0%
+
+false reports
+  (3, 10)         under 10%: says  2.6%, really  2.6%  HONEST   squared error 0.0263   worked out 6541, up to date 97.3%, last 200 98.6%
+  (8, 20)         under 10%: says  3.3%, really  2.5%  not honest   squared error 0.0280   worked out 7028, up to date 97.6%, last 200 98.5%
+  (8, 10)         under 10%: says  2.7%, really  0.9%  not honest   squared error 0.0110   worked out 9032, up to date 98.5%, last 200 98.5%

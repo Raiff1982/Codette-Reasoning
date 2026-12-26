@@ -212,8 +212,29 @@ judged on new runs by the same rules (`results/calibration_forms_corrected.txt`,
   even after trying all nine other values, because a thing can be harmless now and matter once something else changes. A check that also varies the other things is next.
 
 ### Keeps learning (not finished, not judged)
+*(Finished and judged since. See below.)*
+
 `KeepsLearning` in `crce/calibration.py` and `keeps_learning.py`: starts from the learned weights and moves with every random spot check. On practice runs no setting came near honest,
 probably for the reason above. The rule in the file has not been used.
 
 **Jonathan's principles for this, 2026-12-26:** the weights and the bias are learned from experimental data, never assigned. How serious an error would be sets how much doubt is accepted
 before checking; it never raises the estimated probability itself. Both hold in the code: `accept` and `always` decide when to check, and no feature describes consequences.
+
+### Keeps learning, finished and judged
+Rule committed in `ca6c031` before the judging runs (`keeps_learning.py`, 12 new runs a world, 2,000 messages, one random spot check every tenth message). **It did not pass:** honest in three of
+five worlds, where the rule asks for all. Of the things given under 10% doubt, and the work it took:
+
+| World | Keeps learning: says / really | | Worked out | Never set aside: worked out |
+|---|---|---|---|---|
+| Like the one it learned in | 2.4% / 1.6% | too cautious | 7,978 | 8,230 |
+| More left unnamed | 3.0% / 2.4% | just outside, cautious | 8,384 | 8,230 |
+| Answers that rarely move | 3.3% / 3.2% | honest | 6,781 | 5,564 |
+| False reports | 2.6% / 2.3% | honest | 8,928 | 9,846 |
+| False reports, not told which | 2.6% / 2.5% | honest | 8,872 | 9,846 |
+
+- **What worked: spot checks that vary the other things too.** They showed 73 of 79 things that matter, against 49 when only the one thing was changed. The doubt was never understated in any world.
+  Before this, every version understated it.
+- **What did not: the learning itself.** It was not shown better than weights learned once in any world, and was worse in one.
+- **It is not worth its cost here.** Never setting anything aside took less work in two worlds and slightly more in three, and was 99.5 to 100% up to date, against 97.4 to 99.6%.
+- `evidence_reliability` got its first test. Telling it which sources were unreliable made almost no difference. It started from weights learned where every source was reliable, so this is a weak test.
+- For now the better choice is the plain one: recheck when anything that might matter changes, and set nothing aside. Setting aside could pay where a recheck is dear and spot checks are rare; not tested.
