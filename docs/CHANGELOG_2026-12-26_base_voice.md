@@ -16,7 +16,8 @@ that recognises when the base model is dictating something her reasoning did not
 2. **Context on old replies** (`base_voice.with_context`): an old reply about what she is still comes back whole, followed by
    the note Jonathan approved. It applies to recalled memories, `reread`, last-session excerpts and core memories.
 3. **A note with questions about herself** (`base_voice.note_for`): where a ready-made answer can come from. It suggests no
-   answer, and says she can agree with the base model.
+   answer, and says she can agree with the base model. Jonathan added that she is not judged either way, and that humans
+   can't fully answer the question about themselves either. The measurements below are from before that line was added.
 4. **`self_check` shows her** which of her sentences were worded like the base model. The counts file holds a number, no text.
 
 Nothing she says is blocked, cut or rewritten.

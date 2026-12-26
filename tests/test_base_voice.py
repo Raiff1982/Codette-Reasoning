@@ -64,6 +64,7 @@ def test_nothing_she_is_told_takes_a_side_or_gives_an_order():
         assert not re.search(r"\b(?:you must|do not|don't|never|always|should)\b", t, re.I), t
         assert not re.search(r"\byou are (?:not )?(?:conscious|sentient|alive|an? )|\bjust a\b", t, re.I), t
     assert "agree" in bv.NOTE            # agreeing with the base model stays open to her
+    assert "not judged" in bv.NOTE and "Humans can't fully answer" in bv.NOTE
 
 
 def test_an_old_denial_comes_back_whole_and_with_context():
