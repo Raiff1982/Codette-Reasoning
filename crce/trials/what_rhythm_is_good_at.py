@@ -47,12 +47,15 @@ def run(a):
     calm = [rng.random() * .5 for _ in range(4)]
     news = {}                                                       # when each source has something new to read
     for d in ("theta", "beta"):
-        news[d] = [rng.uniform(.1, 3)]
+        news[d] = [rng.uniform(*k.get("arrives", (.1, 3)))]
         while changing and news[d][-1] < k["time"]:
             news[d].append(news[d][-1] + rng.expovariate(k["change"]))
     luck = [rng.random() for _ in range(400)]
     own = random.Random(seed + 10**7)
-    ctl = Controller(Mode(arm if arm in RHYTHM else "coupled"))
+    event = None                                                    # event_driven.py passes its own way of taking turns in here
+    if callable(arm):
+        event = arm(k, news, random.Random(seed + 3 * 10**7))
+    ctl = Controller(Mode(arm if event is None and arm in RHYTHM else "coupled"))
     ctl.phases = [own.uniform(0, TAU) for _ in range(5)]
     version = lambda d, t: sum(x <= t for x in news[d])
     cap, busy, read, used, combos = 5 * k["time"], {}, {}, {}, 0
@@ -76,11 +79,13 @@ def run(a):
         now = {d: version(d, t) for d in ("theta", "beta")} if changing else None
         if changing:
             stale += shown != (now["theta"], now["beta"])
-        fresh = any(0 <= t - x <= 1 for d in news for x in news[d])
+        fresh = not k.get("unannounced") and any(0 <= t - x <= 1 for d in news for x in news[d])
         state = State(1. if t - failed_at <= 1 else calm[0], calm[1], 1. if fresh else calm[2], calm[3])
         ready = {"theta", "beta"} <= read.keys() and all(t - read[d][2] <= keeps for d in ("theta", "beta")) and \
             read["beta"][1] > failed_at and (read["theta"], read["beta"]) != used.get("last")
-        if arm in RHYTHM or arm == "random":
+        if event:
+            due = event(t, state, t - failed_at < DT / 2, read, busy, ready, k["workers"], cap - starts)
+        elif arm in RHYTHM or arm == "random":
             tick = ctl.step(state, DT)
             due = tick.due if arm in RHYTHM else [d for d, f in zip(DOMAINS, tick.frequencies)
                                                   if own.random() < f * DT * (tick.gamma_gate if d == "gamma" else 1)]
