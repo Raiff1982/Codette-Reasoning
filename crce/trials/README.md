@@ -126,3 +126,18 @@ on. Does it save work without leaving conclusions out of date? 300 messages, 40 
 - **When every dependency is stated, it does a small part of the work and is never out of date.** That follows from how it is built; the test confirms the code does it.
 - **Forgotten dependencies are the weak point.** Conclusions rest on each other, so one that was left out spreads. A full recheck now and then wins some of it back.
 - Here the dependencies are known. With her real answers something has to work out what each one rests on, and that has not been tried.
+
+## The Epistemic Dependency Engine (2026-12-26)
+`crce/dependencies.py`, from Jonathan's proposal. When a conclusion does not name a quarter of what it rests on, and was also shown things that do not matter, can
+the engine make up for it? 24 runs, no model (`dependency_engine.py`):
+
+| Way of working | Times worked out, tests included | Conclusions up to date |
+|---|---|---|
+| Trust what was named | 405 | 78.4% |
+| Test each unnamed thing once, add what matters | 800 | 96.1% |
+| Recheck whenever something unnamed and untested changed | 1,235 | 100% |
+| Treat everything shown as a dependency | 1,235 | 100% |
+
+- **Trusting what was named is cheap and often wrong.** Admitting "unknown" is safe, and without tests costs the same as assuming everything matters.
+- **Testing sits in between, and is not proof:** one try with one other value missed some, because a change does not always move the answer.
+- Everything a conclusion rested on had been shown to it, and nothing was worked out wrongly. Neither holds for a real model.

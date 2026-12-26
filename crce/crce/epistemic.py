@@ -74,6 +74,7 @@ class Epistemic:
         self._evidence: dict[str, list[Version]] = {}
         self._conclusions: dict[str, list[Conclusion]] = {}
         self._owners = {id(self)}
+        self._why = {}                   # answers of why_outdated(), forgotten at every change
 
     # evidence
     def learn(self, name: str, value, available_at: Optional[float] = None, true_from: Optional[str] = None) -> bool:
@@ -98,6 +99,7 @@ class Epistemic:
         if past and past[-1].text == text:
             return False
         self.tick += 1
+        self._why.clear()
         self._evidence.setdefault(name, []).append(Version(text, self.tick, now, available_at, true_from))
         return True
 
@@ -125,13 +127,16 @@ class Epistemic:
             raise ValueError("this was seen in another line of events")
         if any(n == name or name in self._under(n) for n, _ in seen.basis):
             raise ValueError(f"{name!r} would rest on itself")
+        self._why.clear()
         self._conclusions.setdefault(name, []).append(Conclusion(_same(value), seen, self.now()))
         return not self.why_outdated(name)
 
     def why_outdated(self, name: str) -> tuple:
         """What changed under a conclusion, directly or further down. Empty while it still stands."""
-        return tuple(n for n, text in self._conclusions[name][-1].seen.basis
-                     if self._text(n) != text or n in self._conclusions and self.why_outdated(n))
+        if name not in self._why:
+            self._why[name] = tuple(n for n, text in self._conclusions[name][-1].seen.basis
+                                    if self._text(n) != text or n in self._conclusions and self.why_outdated(n))
+        return self._why[name]
 
     def outdated(self) -> dict:
         return {n: why for n in self._conclusions if (why := self.why_outdated(n))}
@@ -166,9 +171,13 @@ class Epistemic:
         return b
 
     def _under(self, name) -> set:
-        out = set()
-        for n, _ in self._conclusions[name][-1].seen.basis if name in self._conclusions else ():
-            out |= {n} | self._under(n)
+        out, todo = set(), [name]
+        while todo:
+            n = todo.pop()
+            for d, _ in self._conclusions[n][-1].seen.basis if n in self._conclusions else ():
+                if d not in out:
+                    out.add(d)
+                    todo.append(d)
         return out
 
     def _text(self, name) -> str:

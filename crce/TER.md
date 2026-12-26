@@ -98,6 +98,35 @@ timestamps or sequence identifiers rather than single scalar values.
 - Related work: keeping when a fact was true apart from when it was recorded is known as *bitemporal* data, and is already used for AI
   agents' memory (e.g. arXiv:2606.09900, arXiv:2607.26520). Counting events instead of seconds is the idea of a *logical clock* (Lamport, 1978).
 
+## Epistemic Dependency Engine (EDE)
+Jonathan, 2026-12-26: *"Its responsibility would be to determine what a conclusion actually rests upon, rather than simply recording what the model says it
+rests upon."*
+
+| Dependency | His meaning |
+|---|---|
+| Direct | A conclusion relies on a particular observation |
+| Derived | A conclusion relies on another conclusion |
+| Conditional | A conclusion is valid only under a particular assumption |
+| Negative | A conclusion relies on the absence of contradictory evidence |
+| Temporal | A conclusion expires or becomes invalid after circumstances change |
+| Unknown | The system cannot confidently identify every supporting dependency |
+
+*"That last category is essential. Codette should never silently assume its dependency graph is complete."* A conclusion is current if every recorded
+dependency still has the version that was used to derive it. That establishes freshness relative to known dependencies, not correctness or
+completeness. *"An additional dependency coverage estimate could help determine when a conservative recheck is warranted."*
+
+**A first version is in `crce/dependencies.py`** (Claude with Jonathan; not connected to Codette). It never answers "complete" or "true"; the best it says is
+"no known change", with a list of what was never checked. To find what a conclusion really rests on, it changes one thing at a time and asks again. Its
+coverage estimate comes only from such tests: how often something unnamed turned out to matter, with a cautious upper bound. Before any test it says
+"not known". Results are in `trials/README.md`.
+
+What it cannot see: things that matter only in combination, values it did not try, and what a model learned in training. The last can never be listed, so for a
+language model "unknown" is never empty.
+
+Related work: recording what a belief rests on, assumptions and absence included, is the subject of *truth maintenance systems*
+([Doyle, 1979](https://ijcai.org/proceedings/1979/51); de Kleer's assumption-based version). Finding what a language model's answer rests on by taking parts of the text away is
+*context attribution* (ContextCite, arXiv:2409.00729). What might be new is joining the two with an explicit, estimated "unknown". That has not been established.
+
 ## Suggested changes (not adopted)
 1. **Let λ rise as resources run short.** The question names remaining resources; the objective has no term for them.
 2. **Add the chance that the current conclusion goes out of date.** Also in the question, not in the objective.

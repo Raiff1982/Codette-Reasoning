@@ -1,0 +1,5 @@
+way                  asked  up to date
+named                  405       78.4%
+named + doubt         1235      100.0%
+named + test           800       96.1%   unnamed things that mattered when tested: 9%
+all shown             1235      100.0%
