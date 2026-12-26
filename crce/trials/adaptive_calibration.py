@@ -53,5 +53,5 @@ if __name__ == "__main__":
         d = [b - a for a, b in zip(brier[False], brier[True])]
         b = sorted(st.fmean(rng.choices(d, k=len(d))) for _ in range(4000))
         print(f"  change in squared error {st.mean(d):+.4f} [{b[100]:+.4f}, {b[-101]:+.4f}] {'BETTER' if b[-101] < 0 else 'not shown better'}")
-    (Path(__file__).parent / "results" / "adaptive_calibration.json").write_text(json.dumps(
+    (Path(__file__).parent / "results" / "adaptive_calibration_corrected.json").write_text(json.dumps(
         {"features": FEATURES, "weights": cal.weights, "mean": cal.mean, "spread": cal.spread, "spot_checks": len(rows)}) + "\n")
