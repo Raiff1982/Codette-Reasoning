@@ -59,9 +59,10 @@ def run(seed, way, messages=1000, unnamed=.25, rules=tuple(RULES), extra=4, cali
     if check:                                       # spot checks for calibration.py: picked at random, tested with three other values each
         from crce.calibration import features
         now, rows = {**evidence, **held}, []
-        for c, n in r.sample([i for i in x._silent if i not in x._found], check):
-            v = [rule[c]([o if d == n else now[d] for d in rests[c]]) for o in r.sample([a for a in range(10) if a != now[n]], 3)]
-            rows.append((features(x, c, n), int(any(a != held[c] for a in v))))
+        left = [i for i in x._silent if i not in x._found]
+        for c, n in left if check == "all" else r.sample(left, check):
+            v = [rule[c]([o if d == n else now[d] for d in rests[c]]) != held[c] for o in r.sample([a for a in range(10) if a != now[n]], 9 if check == "all" else 3)]
+            rows.append((features(x, c, n), int(any(v[:3]))) + ((int(any(v)), int(n in rests[c]), x.stated(c, n)) if check == "all" else ()))
         return rows
     left = [(x.doubt(c, n), n in rests[c]) for c, n in x._silent if (c, n) not in x._found]
     return asked, st.mean(right), st.mean(right[-200:]), left
