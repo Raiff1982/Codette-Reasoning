@@ -91,3 +91,34 @@ def test_only_shown_things_can_be_named():
 def test_accept_is_bounded(accept):
     with pytest.raises(ValueError):
         CalibratedDoubt(Epistemic(), accept)
+
+
+def test_calibrator_learns_a_known_correction_and_needs_enough_checks():
+    import math
+    import random
+    sys.path.insert(0, str(ROOT))
+    try:
+        from crce.calibration import Calibrator
+    finally:
+        sys.path.remove(str(ROOT))
+    r = random.Random(1)
+    rows, y = [], []
+    for _ in range(4000):                              # truth is twice the stated share
+        p = r.uniform(.02, .3)
+        rows.append([math.log(p / (1 - p)), r.random()])
+        y.append(int(r.random() < 2 * p))
+    c = Calibrator().fit(rows, y)
+    for p in (.05, .1, .2):
+        assert abs(c([math.log(p / (1 - p)), .5]) - 2 * p) < .05
+    with pytest.raises(ValueError):
+        Calibrator().fit(rows[:20], y[:20])
+
+
+def test_safety_ignores_the_calibrator_too():
+    c = Epistemic()
+    for n in ("a", "b"):
+        c.learn(n, 0)
+    x = CalibratedDoubt(c, .05, calibrator=lambda row: 0.0)
+    x.conclude("safe", 1, c.look("a", "b"), ["a"], always=True)
+    c.learn("b", 1)
+    assert x.recheck("safe")

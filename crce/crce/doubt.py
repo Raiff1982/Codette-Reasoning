@@ -27,7 +27,7 @@ OWN = 10                                         # a plain choice, not measured
 
 
 class CalibratedDoubt:
-    def __init__(self, clock: Epistemic, accept: float = .05):
+    def __init__(self, clock: Epistemic, accept: float = .05, calibrator=None):
         if not math.isfinite(accept) or not 0 <= accept < 1:
             raise ValueError("accept is a share from 0 up to 1")
         self.clock, self.accept, self.deps = clock, accept, Dependencies(clock)
@@ -36,6 +36,8 @@ class CalibratedDoubt:
         self._silent: dict[tuple, int] = {}      # (conclusion, unnamed thing) -> times it changed and nothing moved
         self._found: set[tuple] = set()          # unnamed things that turned out to matter
         self._always: set[str] = set()
+        self._unclear: dict[str, int] = {}       # conclusion -> times its answer moved and the cause stayed unclear
+        self.calibrator = calibrator             # from calibration.py, already fitted; None uses the stated doubt as it is
         self._cache = None
 
     def conclude(self, name: str, value, shown: Seen, named, always: bool = False) -> bool:
@@ -69,6 +71,7 @@ class CalibratedDoubt:
                 elif len(unnamed) == 1:
                     self._found.add((name, n))
                 else:
+                    self._unclear[name] = self._unclear.get(name, 0) + (n == unnamed[0])
                     self._silent[name, n] = 0    # one of these moved it, and which is not known: start over for all of them
         if len(changed) == 1 and changed[0] in named:
             r = self._named.setdefault((name, changed[0]), [0, 0])
@@ -101,6 +104,13 @@ class CalibratedDoubt:
         """How likely it still is that this unnamed thing matters to this conclusion."""
         if (name, thing) in self._found:
             return 1.0
+        if self.calibrator:
+            from .calibration import features
+            return self.calibrator(features(self, name, thing))
+        return self.stated(name, thing)
+
+    def stated(self, name: str, thing: str) -> float:
+        """The same before calibration."""
         p, q = self.matters(), self._quiet(name, self._silent[name, thing])
         return p * q / (p * q + 1 - p) if p < 1 else 1.0
 

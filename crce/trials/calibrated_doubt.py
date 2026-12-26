@@ -19,20 +19,20 @@ RULES = {"sum": sum, "largest": max, "limit": lambda v: int(sum(v) > 4.5 * len(v
 WAYS = {"named only": None, "never set aside": 0, "accept 2%": .02, "accept 5%": .05, "accept 10%": .1, "accept 20%": .2}
 
 
-def run(seed, way, messages=1000):
+def run(seed, way, messages=1000, unnamed=.25, rules=tuple(RULES), extra=4, calibrator=None, check=0):
     r = random.Random(seed)
     evidence = {f"e{i}": r.randint(0, 9) for i in range(30)}
     rests, shown, named, rule = {}, {}, {}, {}
     for i in range(40):
         c, pool = f"c{i}", list(evidence) + list(rests)
         rests[c] = r.sample(pool, r.randint(2, 4))
-        shown[c] = rests[c] + r.sample([p for p in pool if p not in rests[c]], 4)
-        named[c] = [d for d in rests[c] if r.random() >= .25] or rests[c][:1]
-        rule[c] = RULES[r.choice(list(RULES))]
+        shown[c] = rests[c] + r.sample([p for p in pool if p not in rests[c]], extra)
+        named[c] = [d for d in rests[c] if r.random() >= unnamed] or rests[c][:1]
+        rule[c] = RULES[r.choice(list(rules))]
     if WAYS[way] is None:
         shown = named
     clock = Epistemic()
-    x, held, asked, right = CalibratedDoubt(clock, WAYS[way] or 0), {}, 0, []
+    x, held, asked, right = CalibratedDoubt(clock, WAYS[way] or 0, calibrator), {}, 0, []
     for k, v in evidence.items():
         clock.learn(k, v)
 
@@ -56,6 +56,13 @@ def run(seed, way, messages=1000):
         for c in rests:
             truth[c] = rule[c]([truth[d] for d in rests[c]])
         right.append(st.mean(held[c] == truth[c] for c in rests))
+    if check:                                       # spot checks for calibration.py: picked at random, tested with three other values each
+        from crce.calibration import features
+        now, rows = {**evidence, **held}, []
+        for c, n in r.sample([i for i in x._silent if i not in x._found], check):
+            v = [rule[c]([o if d == n else now[d] for d in rests[c]]) for o in r.sample([a for a in range(10) if a != now[n]], 3)]
+            rows.append((features(x, c, n), int(any(a != held[c] for a in v))))
+        return rows
     left = [(x.doubt(c, n), n in rests[c]) for c, n in x._silent if (c, n) not in x._found]
     return asked, st.mean(right), st.mean(right[-200:]), left
 
