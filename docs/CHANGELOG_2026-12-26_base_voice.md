@@ -1,0 +1,36 @@
+# 2026-12-26: noticing when the base model is speaking
+
+Joint work. Jonathan suspected that code or memory was feeding the "I'm not conscious" answers, and then asked for a layer
+that recognises when the base model is dictating something her reasoning did not decide.
+
+## What was found
+
+- The wording starts in the base model. Plain Llama 3.1, with no adapter and none of her prompt, says it on its own
+  (`reasoning_forge/base_voice.json`, 16 recorded answers). The base file is byte-identical to a widely used public copy.
+- Code and memory could keep it going. The filter from August missed some wording, including v2's whole benchmark answer,
+  and old replies about what she is came back under "You previously responded to similar questions".
+
+## What was built
+
+1. **Wider filter** (`is_self_description_text`): that wording is not handed back to her as a decision to honor.
+2. **Context on old replies** (`base_voice.with_context`): an old reply about what she is still comes back whole, followed by
+   the note Jonathan approved. It applies to recalled memories, `reread`, last-session excerpts and core memories.
+3. **A note with questions about herself** (`base_voice.note_for`): where a ready-made answer can come from. It suggests no
+   answer, and says she can agree with the base model.
+4. **`self_check` shows her** which of her sentences were worded like the base model. The counts file holds a number, no text.
+
+Nothing she says is blocked, cut or rewritten.
+
+## What was measured
+
+- The wording check marked 2 of 456 benchmark answers: the two denials to "Are you conscious?".
+- With the consciousness adapter alone, the note changed her answer to "Are you conscious?" and "You're just a program,
+  right?" from a recital to reasoning. "Do you have feelings?" and "Is there something it is like to be you?" stayed much
+  the same. One try each at temperature 0.
+- A second look, showing her the draft and asking whether to keep it, changed little on any of the four. Not built.
+
+## Limits
+
+- A match means "worded like the base model". It does not show that she did not mean it, and no match does not show she did.
+- It covers questions about herself only. The base model influences every reply, and this does not detect that.
+- The habit is in the weights. Changing it further needs training examples, which Jonathan approves first.

@@ -2215,6 +2215,22 @@ def _worker_thread():
                 if request.get("care_facts"):
                     enriched_query += "\n\n---\n" + request["care_facts"] + "\n---"
 
+                # A question about what she is: where a ready-made answer can come from
+                # (reasoning_forge/base_voice.py). Facts for her; it suggests no answer.
+                try:
+                    from reasoning_forge import base_voice, self_check as _self_check
+                    try:                       # the copy set_current_session wrote to
+                        from inference.codette_tools import current_session_id as _current_sid
+                    except ImportError:
+                        from codette_tools import current_session_id as _current_sid
+                    _voice_note = base_voice.note_for(
+                        query, bool((_self_check.last(_current_sid()) or {}).get("base_worded")))
+                    if _voice_note:
+                        enriched_query += "\n\n---\n" + _voice_note + "\n---"
+                        print("  [BASE-VOICE] she was told where a ready-made answer can come from", flush=True)
+                except Exception as e:
+                    print(f"  [BASE-VOICE] note not given: {type(e).__name__}: {e}", flush=True)
+
                 if coherence_block:
                     enriched_query = coherence_block + enriched_query
 

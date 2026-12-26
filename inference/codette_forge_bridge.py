@@ -248,7 +248,8 @@ class CodetteForgeBridge:
         except ImportError:
             from codette_tools import current_session_id
         self_check.record(current_session_id(), bool(result.get("self_check_ran")),
-                          result.get("lock_fixes") or [])
+                          result.get("lock_fixes") or [],
+                          base_worded=self._base_worded(result["response"]))
 
         # EthicalAnchor, observe-only (2026-10-22). Its design is "when intended output
         # differs from actual output, keep the regret". The one place that is measured
@@ -261,6 +262,16 @@ class CodetteForgeBridge:
         lens = result.get("self_check_len")
         if anchor is not None and result.get("self_check_ran") and lens and lens[0] > 0:
             anchor.observe(1.0, lens[1] / lens[0])
+
+    @staticmethod
+    def _base_worded(text: str) -> list:
+        """Her sentences worded like the base model. A fault here must not cost the record."""
+        try:
+            from reasoning_forge.base_voice import base_worded
+            return base_worded(text)
+        except Exception as e:
+            print(f"  [BASE-VOICE] not looked for: {type(e).__name__}: {e}", flush=True)
+            return []
 
     def _observe_routing(self, result: Dict, query: str) -> None:
         """Feed RoutingMetrics and SpecializationTracker from the live turn.

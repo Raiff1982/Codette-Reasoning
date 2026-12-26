@@ -35,6 +35,8 @@ from collections import OrderedDict
 from datetime import datetime
 from typing import Callable, Dict, Optional
 
+from reasoning_forge.base_voice import with_context
+
 EXCERPT_CHARS = 200          # what recall has always put in her prompt
 PAGE_CHARS = 3000            # under codette_tools.MAX_OUTPUT_LENGTH (4000)
 OPENS_PER_TURN = 2
@@ -82,14 +84,18 @@ def excerpt(cocoon: Dict, store, limit: int = EXCERPT_CHARS) -> str:
     `store` is whichever store recalled it; it needs `read_full(id)`."""
     text = cocoon.get("response") or ""
     total = int(cocoon.get("response_chars") or len(text))
+    # An old reply about what she is comes back with where such answers can come from
+    # (2026-12-26, base_voice.py). Judged on the part that is shown.
     if total <= limit:
-        return text
+        return with_context(text)
     cid = str(cocoon.get("id") or "")
     pointer = ""
     if cid and hasattr(store, "read_full"):
         handle = _offer(f"{type(store).__name__}:{cid}", lambda: store.read_full(cid))
         pointer = f"; memory {handle}"
-    return f"{text[:limit]} [first {limit} of {total:,} characters{pointer}]"
+    shown = text[:limit]
+    cut = f" [first {limit} of {total:,} characters{pointer}]"
+    return shown + cut + with_context(shown)[len(shown):]
 
 
 # Under the memories in her prompt, in the server and in the forge. Both used to end with
@@ -160,7 +166,7 @@ def reread(memory: str = "", page=1) -> str:
         f"Memory {handle}, {said_when(rec)}. Characters {start + 1:,}-"
         f"{start + len(body):,} of {len(text):,} (page {page} of {pages}).",
         f"Asked: {rec.get('query') or '(not recorded)'}",
-        f"Your reply:\n{body}",
+        f"Your reply:\n{with_context(body)}",
     ]
     if rec.get("truncated"):
         lines.append("(The stored copy was shortened when it was saved; the rest was not kept.)")

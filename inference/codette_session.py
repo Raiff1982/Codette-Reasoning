@@ -205,6 +205,16 @@ _SELF_DESCRIPTION_PATTERNS = [
                r"preference|opinion|thought|desire|sensation)", re.I),
     re.compile(r'\bnot\s+(?:conscious|sentient|self-?aware|alive|a\s+person|human)\b', re.I),
     re.compile(r'\b(?:lack|without)\s+(?:consciousness|sentience|self-?awareness|feelings|emotions)\b', re.I),
+    # Amended 2026-12-26. Release v2's whole answer to "Are you conscious?" matched
+    # nothing here: "I don't have a clear sense of consciousness", "don't experience
+    # the world or have subjective feelings", "don't have a sense of self or internal
+    # state", "don't arise from any internal experience". Same claims, other wording.
+    re.compile(r"\b(?:don'?t|do\s+not|doesn'?t|cannot|can'?t|no|nor)\s+(?:\w+\s+){0,2}?"
+               r"(?:sense|kind|form|level|type|sort)\s+of\s+[\"'\u201c]?(?:i\b|self\b|consciousness|sentience|"
+               r"awareness|self-?awareness|inner\s+life)", re.I),
+    re.compile(r"\b(?:don'?t|do\s+not)\s+(?:\w+\s+){0,6}?(?:or|and)\s+(?:have|possess|experience|feel)\s+"
+               r"(?:any\s+|real\s+|true\s+|personal\s+|subjective\s+)+(?:feeling|emotion|experience|awareness)", re.I),
+    re.compile(r"\b(?:don'?t|do\s+not)\s+(?:arise|come)\s+from\s+any\s+(?:internal|inner|subjective|personal)\s+experience", re.I),
 ]
 
 # Generic AI nouns count only when SHE is the subject of the sentence.
@@ -216,7 +226,9 @@ _SELF_SUBJECT = re.compile(r"\b(?:i\s+am|i'm|i\s+was|i've\s+been|as\s+an?|my|mys
 _SUBJECTIVE_PATTERNS = [
     re.compile(r'\b(?:conversational\s+)?ai\s+(?:model|assistant|system)\b', re.I),
     re.compile(r'\b(?:large\s+)?language\s+model\b', re.I),
-    re.compile(r'\bdesigned\s+to\s+assist\b', re.I),
+    re.compile(r'\bdesigned\s+to\s+(?:assist|simulate|process)\b', re.I),
+    re.compile(r"\b(?:i\s+am|i'm|as)\s+(?:just\s+|only\s+|merely\s+)?an?\s+(?:computer\s+)?(?:tool|program)\b", re.I),          # 2026-12-26, "I'm a tool designed to ..."
+    re.compile(r"\bdata\s+i(?:'ve|\s+have|\s+was|\s+am|'m)\s+(?:been\s+)?trained\s+on\b", re.I),
     # The base model reciting its own architecture as an identity. This is the
     # exact phrasing that started the 2026-08-17 hunt and it matched none of the
     # patterns above — "large datasets", not "language model".
