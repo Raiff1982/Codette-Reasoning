@@ -56,6 +56,46 @@ authoritative safety restriction.
 | Event-driven | New relevant information becomes available |
 | Hybrid | Information events, deadlines and adaptive scheduling |
 
+## Five kinds of time
+Jonathan, 2026-12-26: *"An hour could pass without Codette acquiring any new knowledge. Conversely, a fraction of a second could introduce evidence that
+invalidates years of stored conclusions."*
+
+$$
+\mathcal{T} = \left(t_{\mathrm{physical}}, t_{\mathrm{compute}}, t_{\mathrm{epistemic}}, t_{\mathrm{memory}}, t_{\mathrm{counterfactual}}\right)
+$$
+
+| Coordinate | Meaning |
+|---|---|
+| $\mathcal{T}$ | Proposed multidimensional temporal state |
+| $t_{\mathrm{physical}}$ | Elapsed physical or wall-clock time |
+| $t_{\mathrm{compute}}$ | Computational progress, such as reasoning steps or operations |
+| $t_{\mathrm{epistemic}}$ | Evolution of represented knowledge as evidence arrives and beliefs are revised |
+| $t_{\mathrm{memory}}$ | Temporal provenance of stored information, including origin, acquisition and revision |
+| $t_{\mathrm{counterfactual}}$ | Position or ordering within a hypothetical event sequence |
+
+The coordinates may have different units and need not advance at the same rate. Memory and counterfactual coordinates can require structured
+timestamps or sequence identifiers rather than single scalar values.
+
+### What exists today (read from the code by Claude)
+| Coordinate | In CRCE or Codette now |
+|---|---|
+| Physical | Yes: CRCE's deadline, and a timestamp on her memories |
+| Compute | Partly: CRCE counts the jobs it starts |
+| Epistemic | Partly: CRCE gives each accepted proposal a revision number. Her `belief_revision_system.py` revises beliefs, but runs in shadow and changes nothing she says |
+| Memory | One date per memory, when it was said. None of the memory files read keeps when it was true, or when and by what it was revised |
+| Counterfactual | Not found |
+
+### Suggestions (not adopted)
+- **Epistemic time can start as a counter** that moves only when evidence changes something. "Think again" then means "the counter moved since this
+  conclusion was made". CRCE's simulated hybrid already had a small version, not combining the same information twice; how much that part
+  helped was not separated.
+- **One counter is not enough to find what became invalid.** Each conclusion also needs to say which evidence it rests on.
+- **Keep the moment evidence was available apart from the moment she used it.** The gap between them is what the hypothesis is about.
+- **Counterfactual time is a branch, not a position on one line.** Each "what if" would carry its own epistemic counter, and nothing from a branch may be
+  stored as something that happened.
+- Related work: keeping when a fact was true apart from when it was recorded is known as *bitemporal* data, and is already used for AI
+  agents' memory (e.g. arXiv:2606.09900, arXiv:2607.26520). Counting events instead of seconds is the idea of a *logical clock* (Lamport, 1978).
+
 ## Suggested changes (not adopted)
 1. **Let λ rise as resources run short.** The question names remaining resources; the objective has no term for them.
 2. **Add the chance that the current conclusion goes out of date.** Also in the question, not in the objective.
