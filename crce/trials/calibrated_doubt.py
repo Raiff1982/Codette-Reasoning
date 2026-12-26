@@ -28,7 +28,17 @@ class Fresh:
         return self.make()
 
 
-def run(seed, way, messages=1000, unnamed=.25, rules=tuple(RULES), extra=4, calibrator=None, check=0, false=0.0, every=0, know=True):
+def shows(rule, rests, n, r, tries=3):
+    """A spot check that also varies the other things: does changing n ever move the answer? Stops when it does. -> (it did, workings-out used)"""
+    for i in range(tries):
+        other = {d: r.randint(0, 9) for d in rests}
+        a, b = r.sample(range(10), 2)
+        if rule([a if d == n else other[d] for d in rests]) != rule([b if d == n else other[d] for d in rests]):
+            return True, 2 * i + 2
+    return False, 2 * tries
+
+
+def run(seed, way, messages=1000, unnamed=.25, rules=tuple(RULES), extra=4, calibrator=None, check=0, false=0.0, every=0, know=True, vary=0):
     r = random.Random(seed)
     evidence = {f"e{i}": r.randint(0, 9) for i in range(30)}
     rests, shown, named, rule = {}, {}, {}, {}
@@ -68,9 +78,11 @@ def run(seed, way, messages=1000, unnamed=.25, rules=tuple(RULES), extra=4, cali
                     think(c)
         if every and m % every == every - 1 and x.untested():      # a spot check, picked at random: three other values of the real thing
             c, n = r3.choice(x.untested())
-            now, asked = {**evidence, **held}, asked + 3
+            now = {**evidence, **held}
             base = rule[c]([now[d] for d in rests[c]])
-            x.checked(c, n, any(rule[c]([o if d == n else now[d] for d in rests[c]]) != base for o in r3.sample([a for a in range(10) if a != now[n]], 3)))
+            moved, cost = shows(rule[c], rests[c], n, r3, vary) if vary else (None, 3)
+            asked += cost
+            x.checked(c, n, moved if vary else any(rule[c]([o if d == n else now[d] for d in rests[c]]) != base for o in r3.sample([a for a in range(10) if a != now[n]], 3)))
         truth = dict(evidence)
         for c in rests:
             truth[c] = rule[c]([truth[d] for d in rests[c]])
@@ -83,7 +95,7 @@ def run(seed, way, messages=1000, unnamed=.25, rules=tuple(RULES), extra=4, cali
             base = rule[c]([now[d] for d in rests[c]])          # worked out afresh. Until 2026-12-26 this was held[c], which can be out of date,
             # and then harmless things looked as if they mattered
             v = [rule[c]([o if d == n else now[d] for d in rests[c]]) != base for o in r.sample([a for a in range(10) if a != now[n]], 9 if check == "all" else 3)]
-            rows.append((features(x, c, n), int(any(v[:3]))) + ((int(any(v)), int(n in rests[c]), x.stated(c, n)) if check == "all" else ()))
+            rows.append((features(x, c, n), int(any(v[:3]))) + ((int(any(v)), int(n in rests[c]), x.stated(c, n), int(shows(rule[c], rests[c], n, r3, vary or 3)[0])) if check == "all" else ()))
         return rows
     left = [(x.doubt(c, n), n in rests[c]) for c, n in x._silent if (c, n) not in x._found]
     return asked, st.mean(right), st.mean(right[-200:]), left

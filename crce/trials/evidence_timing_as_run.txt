@@ -1,0 +1,22 @@
+import sys,json,time
+S='/tmp/claude-0/s/920124671885/scratchpad/crce/trial/';sys.path[:0]=['/home/user/Codette-Reasoning/crce/trials',S]
+from model import Model;import evidence_timing as T
+a,b,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3];V=['newton','philosophy','multi_perspective']
+M=Model(V);t=time.time();G={};R={};want={}
+def step(k,x=None):
+    try:want[k]=G[k].send(x)
+    except StopIteration as e:want.pop(k,None);R[k]=e.value
+for s in range(a,b):
+    p=T.problem(s)
+    for w in T.WHEN:G[s,w]=T.steps(p[0],p[1],w);step((s,w))
+for v in V:                                          # one voice at a time for all problems: far fewer changes of voice
+    while any(q[0]==v for q in want.values()):
+        k=next(k for k in want if want[k][0]==v);step(k,M.ask(*want[k])[0])
+    print('T',v,round(time.time()-t),'s',flush=True)
+with open(out,'w') as f:
+    for s in range(a,b):
+        x,fix,new,old=T.problem(s);r={'seed':s,'problem':x,'fix':fix,'right':new,'outdated':old}
+        for w in T.WHEN:
+            o,n=R[s,w];r[w]={'notes':n,**{q:{'text':o[q],'says':T.number(o[q]),'right':T.number(o[q])==new,'outdated':T.number(o[q])==old} for q in o}}
+        f.write(json.dumps(r)+'\n');print('T',s,new,{w:{q:('ok' if r[w][q]['right'] else 'old' if r[w][q]['outdated'] else r[w][q]['text'][:20] if r[w][q]['says'] is None else r[w][q]['says']) for q in T.LAST} for w in T.WHEN},flush=True)
+print('T DONE',round(time.time()-t))

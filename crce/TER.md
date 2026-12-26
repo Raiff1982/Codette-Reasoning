@@ -122,7 +122,7 @@ coverage estimate comes only from such tests: how often something unnamed turned
 
 **Calibrated doubt** (Jonathan's name) *"determines how thoroughly to investigate unknown dependencies."* A first version is in `crce/doubt.py`: every recheck
 doubles as a test, so doubt falls only with experience, and for conclusions marked as safety nothing is ever set aside. In simulation its doubt is
-about twice too confident, so it is not calibrated yet; see `trials/README.md`.
+about twice too confident. Later versions stopped understating the doubt but were not worth their cost; see `trials/README.md`.
 
 What it cannot see: things that matter only in combination, values it did not try, and what a model learned in training. The last can never be listed, so for a
 language model "unknown" is never empty.
@@ -154,3 +154,10 @@ Weighing a computation's benefit against its cost is **not new**. Found so far, 
 
 One search found no use of the name "Temporal Epistemic Regulation". What might be new is applying it to several reasoning voices sharing one model with
 safety outside the score. That has not been established.
+
+## Is it worth verifying? (Jonathan's rule, 2026-12-26)
+$$V = (r_{\mathrm{before}} - \mathbb{E}[r_{\mathrm{after}}])\,C_{\mathrm{error}} - C_{\mathrm{verify}}$$
+
+Safety first: if safety requires verification, verify, whatever $V$ is. Otherwise verify when $V > 0$, and defer when not. It separates how uncertain a conclusion is, how much an error
+would matter, how much checking would help, and what checking costs. The general idea is known as the value of information. In simulation it beat rechecking everything once
+the high end of the risk was used and deferred risks were carried forward; see `trials/README.md`. Code: `crce/verification.py`.

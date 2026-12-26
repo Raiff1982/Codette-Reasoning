@@ -1,0 +1,36 @@
+learned from 960 spot checks: truly matter 79, seen by varying the others 73, by changing only the one 49
+
+same world
+  never set aside under 10%: says  1.3%, really  3.2%  not honest, understates   squared error 0.0365   worked out 8230, up to date 100.0%, last 200 100.0%
+  as stated       under 10%: says  3.3%, really  1.5%  not honest, careful   squared error 0.0180   worked out 7862, up to date 99.3%, last 200 99.1%
+  learned once    under 10%: says  3.0%, really  1.9%  not honest, careful   squared error 0.0217   worked out 7820, up to date 99.3%, last 200 99.8%
+  keeps learning  under 10%: says  2.4%, really  1.6%  not honest, careful   squared error 0.0182   worked out 7978, up to date 98.9%, last 200 99.0%
+  keeps learning against learned once: -0.0036 [-0.0094, +0.0021] no difference shown
+
+less named
+  never set aside under 10%: says  1.5%, really  3.5%  not honest, understates   squared error 0.0533   worked out 8230, up to date 100.0%, last 200 100.0%
+  as stated       under 10%: says  3.5%, really  1.7%  not honest, careful   squared error 0.0252   worked out 8158, up to date 99.4%, last 200 99.5%
+  learned once    under 10%: says  2.5%, really  3.3%  not honest, understates   squared error 0.0358   worked out 7747, up to date 98.9%, last 200 99.3%
+  keeps learning  under 10%: says  3.0%, really  2.4%  not honest, careful   squared error 0.0325   worked out 8384, up to date 98.7%, last 200 99.0%
+  keeps learning against learned once: -0.0033 [-0.0100, +0.0029] no difference shown
+
+slow answers
+  never set aside under 10%: says  3.2%, really  7.1%  not honest, understates   squared error 0.0747   worked out 5564, up to date 100.0%, last 200 100.0%
+  as stated       under 10%: says  5.1%, really  2.4%  not honest, careful   squared error 0.0348   worked out 7256, up to date 99.7%, last 200 100.0%
+  learned once    under 10%: says  4.2%, really  3.4%  not honest, careful   squared error 0.0366   worked out 7005, up to date 99.8%, last 200 99.8%
+  keeps learning  under 10%: says  3.3%, really  3.2%  HONEST, careful   squared error 0.0340   worked out 6781, up to date 99.6%, last 200 99.5%
+  keeps learning against learned once: -0.0026 [-0.0101, +0.0052] no difference shown
+
+false reports
+  never set aside under 10%: says  1.6%, really  2.5%  not honest, understates   squared error 0.0368   worked out 9846, up to date 99.5%, last 200 99.2%
+  as stated       under 10%: says  3.6%, really  1.7%  not honest, careful   squared error 0.0233   worked out 8832, up to date 98.1%, last 200 97.9%
+  learned once    under 10%: says  3.1%, really  2.3%  not honest, careful   squared error 0.0240   worked out 8649, up to date 98.7%, last 200 98.8%
+  keeps learning  under 10%: says  2.6%, really  2.3%  HONEST, careful   squared error 0.0322   worked out 8928, up to date 97.6%, last 200 98.1%
+  keeps learning against learned once: +0.0081 [-0.0024, +0.0199] no difference shown
+
+false reports, not told
+  never set aside under 10%: says  1.6%, really  2.5%  not honest, understates   squared error 0.0368   worked out 9846, up to date 99.5%, last 200 99.2%
+  as stated       under 10%: says  3.6%, really  1.7%  not honest, careful   squared error 0.0233   worked out 8832, up to date 98.1%, last 200 97.9%
+  learned once    under 10%: says  3.1%, really  2.3%  not honest, careful   squared error 0.0240   worked out 8649, up to date 98.7%, last 200 98.8%
+  keeps learning  under 10%: says  2.6%, really  2.5%  HONEST, careful   squared error 0.0340   worked out 8872, up to date 97.4%, last 200 97.4%
+  keeps learning against learned once: +0.0099 [+0.0004, +0.0217] WORSE
