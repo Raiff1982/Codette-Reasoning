@@ -238,3 +238,23 @@ five worlds, where the rule asks for all. Of the things given under 10% doubt, a
 - **It is not worth its cost here.** Never setting anything aside took less work in two worlds and slightly more in three, and was 99.5 to 100% up to date, against 97.4 to 99.6%.
 - `evidence_reliability` got its first test. Telling it which sources were unreliable made almost no difference. It started from weights learned where every source was reliable, so this is a weak test.
 - For now the better choice is the plain one: recheck when anything that might matter changes, and set nothing aside. Setting aside could pay where a recheck is dear and spot checks are rare; not tested.
+
+### Is it worth verifying? Jonathan's rule
+`verification_value = (risk_before - expected_risk_after) * error_cost - verification_cost`, with safety checked first and never weighed (`crce/verification.py`). Each step uses one
+conclusion and asks whether to work it out again first. Total cost = rechecks + the cost of wrong uses. Rule for judging committed in `af65d14` before the judging runs
+(`worth_verifying.py`, 24 new runs a world). Average total, lower is better:
+
+| What errors cost | Recheck if anything that might matter changed | Rule as written | Rule with changes | Perfect knowledge |
+|---|---|---|---|---|
+| A lot (10 to 100 rechecks) | 1,260 | 1,722 | **1,230** | 576 |
+| Little (0.3 to 3) | 1,260 | 1,086 | **899** | 722 |
+| Mixed (0.1 to 100) | 1,260 | 1,333 | **1,009** | 592 |
+| Mixed, and misjudged up to 4 times | 1,260 | 1,379 | **1,055** | 592 |
+
+- **With changes, it passed:** cheaper in all four worlds, by 20% in "mixed" (97.5% interval 229 to 271 lower). The first thing here to beat plain rechecking.
+- **As written, it did not:** no difference shown in "mixed", and dearer where errors cost a lot and where costs were misjudged. The formula is the same in both. What fails is trusting our risk estimate, which understates.
+- The changes are the assistant's: use the high end of the risk, and carry deferred risks forward. The first did most of the work; the second helped most where errors are cheap or costs misjudged.
+- One fixed threshold for everything (5%) was worse than plain rechecking in three worlds of four. How much an error matters has to come in, and only here, not in the probability.
+- No safety conclusion was used wrong, in any way of deciding. That was built in (they are always rechecked) and holds only because everything that matters had been shown.
+- It saves by accepting errors that cost little: about 206 wrong uses in 2,000 in "mixed", against none.
+- Not tested: conclusions resting on other conclusions, rechecks that can themselves be wrong, things that matter but were never shown, and her real voices.

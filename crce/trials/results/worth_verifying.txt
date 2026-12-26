@@ -1,0 +1,44 @@
+
+errors costly          total  rechecks  wrong uses  their cost  unsafe   against anything possible
+  never                53311       127      1289.5       53184       0   +52051 [+49085, +55161] DEARER
+  named only            7476       725       171.5        6750       0   +6216 [+5404, +7023] DEARER
+  anything possible     1260      1260         0.0           0       0   +0 [+0, +0] 
+  risk over 5%          3742       870        70.1        2872       0   +2482 [+1780, +3246] DEARER
+  as written            1722       995        31.0         727       0   +462 [+205, +782] DEARER
+  with changes          1230      1209         1.3          22       0   -29 [-42, -15] CHEAPER
+  high end only         1220      1186         2.1          34       0   -39 [-60, -13] CHEAPER
+  carried only          1437      1072        16.1         366       0   +178 [+52, +335] DEARER
+  perfect knowledge      576       576         0.0           0       0   -683 [-703, -662] CHEAPER
+
+errors cheap           total  rechecks  wrong uses  their cost  unsafe   against anything possible
+  never                 1722       127      1289.5        1596       0   +463 [+374, +555] DEARER
+  named only             928       725       171.5         203       0   -332 [-354, -310] CHEAPER
+  anything possible     1260      1260         0.0           0       0   +0 [+0, +0] 
+  risk over 5%           956       870        70.1          86       0   -303 [-321, -285] CHEAPER
+  as written            1086       331       879.0         755       0   -173 [-218, -127] CHEAPER
+  with changes           899       684       274.9         215       0   -361 [-375, -347] CHEAPER
+  high end only          952       439       710.7         513       0   -308 [-336, -279] CHEAPER
+  carried only           925       590       386.7         335       0   -335 [-358, -312] CHEAPER
+  perfect knowledge      722       363       608.4         359       0   -538 [-571, -503] CHEAPER
+
+mixed                  total  rechecks  wrong uses  their cost  unsafe   against anything possible
+  never                20373       127      1289.5       20246       0   +19113 [+16656, +21732] DEARER
+  named only            3048       725       171.5        2322       0   +1788 [+1353, +2270] DEARER
+  anything possible     1260      1260         0.0           0       0   +0 [+0, +0] 
+  risk over 5%          1913       870        70.1        1043       0   +653 [+345, +1070] DEARER
+  as written            1333       624       486.6         709       0   +73 [-80, +255] 
+  with changes          1009       878       206.2         131       0   -250 [-271, -229] CHEAPER
+  high end only         1007       748       406.2         259       0   -253 [-283, -221] CHEAPER
+  carried only          1181       756       275.0         425       0   -79 [-167, +16] 
+  perfect knowledge      592       445       370.3         146       0   -668 [-690, -645] CHEAPER
+
+misjudged              total  rechecks  wrong uses  their cost  unsafe   against anything possible
+  never                20373       127      1289.5       20246       0   +19113 [+16681, +21725] DEARER
+  named only            3048       725       171.5        2322       0   +1788 [+1366, +2278] DEARER
+  anything possible     1260      1260         0.0           0       0   +0 [+0, +0] 
+  risk over 5%          1913       870        70.1        1043       0   +653 [+339, +1075] DEARER
+  as written            1379       627       496.0         752       0   +120 [+16, +228] DEARER
+  with changes          1055       870       211.3         185       0   -205 [-230, -175] CHEAPER
+  high end only         1116       734       421.7         382       0   -144 [-186, -91] CHEAPER
+  carried only          1217       761       281.8         456       0   -42 [-106, +32] 
+  perfect knowledge      592       445       370.3         146       0   -668 [-691, -645] CHEAPER
