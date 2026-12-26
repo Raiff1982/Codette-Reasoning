@@ -7,6 +7,7 @@ which one changed; the ways differ only in whether the notes she is given were r
   redo everything    both voices redo their part every time
   what she named     a voice redoes the part if a fact she named has changed since
   the rule           crce/verification.py with both changes: the risk from crce/doubt.py (high end), deferred risks carried. A redo costs 1 and a wrong part 10
+(A practice run of 6 steps had Philosophy wrong in 4 of 6 without showing any work, so both voices are now asked for the calculation first.)
 All start with both parts done, and nothing learned. Notes are steady (temperature 0) and depend only on the facts, so they are written once and shared.
 
 THE RULE FOR JUDGING, committed before the test runs (2026-12-26): two jobs, 24 corrections each, 48 in all. The rule "works" if all three hold: it is right more
@@ -55,7 +56,7 @@ def listed(job, facts):
 
 
 def part_words(job, part, facts):
-    return listed(job, facts) + f"\n\nWork out only this: {JOBS[job][part][1]}. Be brief.\nEnd with two lines: \"Facts used: \" and the numbers of the facts you used, then \"Answer: \" and the number."
+    return listed(job, facts) + f"\n\nWork out only this: {JOBS[job][part][1]}. Write out the calculation first, briefly.\nEnd with two lines: \"Facts used: \" and the numbers of the facts you used, then \"Answer: \" and the number."
 
 
 def last_words(job, facts, change, notes):
