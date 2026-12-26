@@ -1,0 +1,7 @@
+import sys,json,time
+S='/tmp/claude-0/s/920124671885/scratchpad/crce/trial/';sys.path[:0]=['/home/user/Codette-Reasoning/crce/trials',S]
+from model import Model;import who_redoes as W
+seeds,steps,out=json.loads(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
+M=Model(['newton','philosophy','multi_perspective']);t=time.time()
+rows,redone=W.trial(lambda v,w,n:M.ask(v,w,n)[0],seeds,steps,say=lambda *a:print('T',*a,round(time.time()-t),'s',flush=True))
+json.dump({'rows':rows,'redone':redone},open(out,'w'),indent=1);W.report(rows,redone);print('T DONE',round(time.time()-t))
