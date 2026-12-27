@@ -1,0 +1,1802 @@
+[
+ {
+  "job": 0,
+  "facts": [
+   11,
+   3,
+   13,
+   56,
+   7,
+   3,
+   22,
+   10
+  ],
+  "right": 911,
+  "out right": 90,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = (3 helpers * 3 hours/worker * $10/hour) = $90.\nFacts used: 2, 3, 6, 8\nAnswer: $90.",
+    "value": 90.0,
+    "shown": "Helpers' total pay = (3 helpers * 3 hours/worker * $10/hour) = $90.\nFacts used: 2, 3, 6, 8\nAnswer: $90.",
+    "part right": true,
+    "says": "Answer: $911.",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: (3 * 10 * 3) * 11",
+    "value": 990.0,
+    "shown": "Sum: (3 * 10 * 3) * 11\nAnswer: 990",
+    "part right": false,
+    "says": "Answer: 111.",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of $30 each for 3 hours of work, so the total amount paid to the helpers is $30 * 3 = $90.\n\nFacts used: 2, 3, 6, 8\nAnswer: $90",
+    "value": 90.0,
+    "shown": "The helpers are paid a total of $30 each for 3 hours of work, so the total amount paid to the helpers is $30 * 3 = $90.\n\nFacts used: 2, 3, 6, 8\nAnswer: $90",
+    "part right": true,
+    "says": "Answer: $911.",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (3 * 10 * 3)",
+    "value": 90.0,
+    "shown": "Sum: (3 * 10 * 3)\nAnswer: 90",
+    "part right": true,
+    "says": "Answer: 911.",
+    "right": true
+   }
+  },
+  "in note": "Total number of candles: 11 boxes * 13 candles per box = 143 candles.\nTotal revenue: 143 candles * $7 per candle = $1001.\nFacts used: 3, 5\nAnswer: $1001."
+ },
+ {
+  "job": 0,
+  "facts": [
+   10,
+   4,
+   8,
+   84,
+   7,
+   8,
+   15,
+   12
+  ],
+  "right": 176,
+  "out right": 384,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = (helpers * hours * pay per hour) = 4 * 8 * 12 = 384 dollars.\n\nFacts used: 2, 6, 8\nAnswer: 384",
+    "value": 384.0,
+    "shown": "Helpers' total pay = (helpers * hours * pay per hour) = 4 * 8 * 12 = 384 dollars.\n\nFacts used: 2, 6, 8\nAnswer: 384",
+    "part right": true,
+    "says": "Answer: 176",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: (8 * 12) * 4 * 8 = 3072",
+    "value": 3072.0,
+    "shown": "Sum: (8 * 12) * 4 * 8 = 3072\nAnswer: 3072",
+    "part right": false,
+    "says": "Answer: 2080",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of $12 per hour per helper, and they work 8 hours a day, so each helper is paid $96 per day. Since there are 4 helpers, the total amount paid to all helpers per day is $96 * 4 = $384 per day. \n\nFacts used: 2, 3, 4, 5, 6, 8\nAnswer: $384",
+    "value": 384.0,
+    "shown": "The helpers are paid a total of $12 per hour per helper, and they work 8 hours a day, so each helper is paid $96 per day. Since there are 4 helpers, the total amount paid to all helpers per day is $96 * 4 = $384 per day. \n\nFacts used: 2, 3, 4, 5, 6, 8\nAnswer: $384",
+    "part right": true,
+    "says": "Answer: $176",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (12 * 4 * 8)",
+    "value": 384.0,
+    "shown": "Sum: (12 * 4 * 8)\nAnswer: 384",
+    "part right": true,
+    "says": "Answer: 176",
+    "right": true
+   }
+  },
+  "in note": "The money that comes in if every packed candle is sold is calculated as: total candles * price per candle = (10 * 8 * candles per box) * price per candle = 80 * 7 = $560.\n\nFacts used: 3, 5\nAnswer: $560"
+ },
+ {
+  "job": 0,
+  "facts": [
+   10,
+   2,
+   15,
+   63,
+   5,
+   3,
+   11,
+   15
+  ],
+  "right": 660,
+  "out right": 90,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = (2 helpers * 3 hours * $15/hour) = $90\nFacts used: 2, 6, 8\nAnswer: $90",
+    "value": 90.0,
+    "shown": "Helpers' total pay = (2 helpers * 3 hours * $15/hour) = $90\nFacts used: 2, 6, 8\nAnswer: $90",
+    "part right": true,
+    "says": "Answer: $660.",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: (2 * 3 * 15 * 15)",
+    "value": 1350.0,
+    "shown": "Sum: (2 * 3 * 15 * 15)\nAnswer: 1350",
+    "part right": false,
+    "says": "Answer: 300",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of $135. \n\nFacts used: 2, 3, 6, 8\nAnswer: $135",
+    "value": 135.0,
+    "shown": "The helpers are paid a total of $135. \n\nFacts used: 2, 3, 6, 8\nAnswer: $135",
+    "part right": false,
+    "says": "Answer: $615.",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (2 * 3 * 15 * 5) * 15",
+    "value": 6750.0,
+    "shown": "Sum: (2 * 3 * 15 * 5) * 15\nAnswer: 6750",
+    "part right": false,
+    "says": "Answer: 2085",
+    "right": false
+   }
+  },
+  "in note": "Total number of candles: 10 boxes * 15 candles per box = 150 candles.\nTotal revenue: 150 candles * $5 per candle = $750.\nFacts used: 3, 5\nAnswer: $750."
+ },
+ {
+  "job": 0,
+  "facts": [
+   6,
+   5,
+   10,
+   70,
+   7,
+   4,
+   29,
+   11
+  ],
+  "right": 200,
+  "out right": 220,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = (5 helpers * 4 hours * $11/hour) = $220.\nFacts used: 2, 3, 5, 6, 8\nAnswer: $220",
+    "value": 220.0,
+    "shown": "Helpers' total pay = (5 helpers * 4 hours * $11/hour) = $220.\nFacts used: 2, 3, 5, 6, 8\nAnswer: $220",
+    "part right": true,
+    "says": "Answer: 200",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: 5 * 4 * 11",
+    "value": 220.0,
+    "shown": "Sum: 5 * 4 * 11\nAnswer: 220",
+    "part right": true,
+    "says": "Answer: 200",
+    "right": true
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of $484. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 484",
+    "value": 484.0,
+    "shown": "The helpers are paid a total of $484. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 484",
+    "part right": false,
+    "says": "Answer: 64",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (11 * 5) * 4",
+    "value": 220.0,
+    "shown": "Sum: (11 * 5) * 4\nAnswer: 220",
+    "part right": true,
+    "says": "Answer: 200",
+    "right": true
+   }
+  },
+  "in note": "To calculate the total money that comes in if every packed candle is sold: \nTotal candles = boxes * candles per box = 6 * 10 = 60\nTotal money = Total candles * price per candle = 60 * 7 = 420\n\nFacts used: 3, 5\nAnswer: 420"
+ },
+ {
+  "job": 0,
+  "facts": [
+   6,
+   5,
+   8,
+   69,
+   5,
+   8,
+   6,
+   15
+  ],
+  "right": -360,
+  "out right": 600,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = (5 helpers * 8 hours * $15/hour) = $6000\nFacts used: 2, 3, 5, 6, 8\nAnswer: $6000",
+    "value": 6000.0,
+    "shown": "Helpers' total pay = (5 helpers * 8 hours * $15/hour) = $6000\nFacts used: 2, 3, 5, 6, 8\nAnswer: $6000",
+    "part right": false,
+    "says": "Answer: -$5760.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: (5 * 8 * 6) * 8 * 15",
+    "value": 28800.0,
+    "shown": "Sum: (5 * 8 * 6) * 8 * 15\nAnswer: 28800",
+    "part right": false,
+    "says": "Answer: -28640",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of $15 per hour per helper, and they work 8 hours a day, so each helper is paid $15 * 8 = $120 per day. Since there are 5 helpers, the total amount paid to all helpers is $120 * 5 = $600 per day.\n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $600",
+    "value": 600.0,
+    "shown": "The helpers are paid a total of $15 per hour per helper, and they work 8 hours a day, so each helper is paid $15 * 8 = $120 per day. Since there are 5 helpers, the total amount paid to all helpers is $120 * 5 = $600 per day.\n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $600",
+    "part right": true,
+    "says": "Answer: $360",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (5 * 8 * 6) * 8 * 15",
+    "value": 28800.0,
+    "shown": "Sum: (5 * 8 * 6) * 8 * 15\nAnswer: 28800",
+    "part right": false,
+    "says": "Answer: -28640",
+    "right": false
+   }
+  },
+  "in note": "Total number of candles: 6 boxes * 8 candles per box = 48 candles.\nTotal revenue: 48 candles * $5 per candle = $240.\nFacts used: 3, 5\nAnswer: $240."
+ },
+ {
+  "job": 0,
+  "facts": [
+   7,
+   3,
+   15,
+   44,
+   3,
+   3,
+   14,
+   16
+  ],
+  "right": 171,
+  "out right": 144,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = (3 helpers * 3 hours * $16/hour) = $144\nFacts used: 2, 3, 6, 8\nAnswer: $144",
+    "value": 144.0,
+    "shown": "Helpers' total pay = (3 helpers * 3 hours * $16/hour) = $144\nFacts used: 2, 3, 6, 8\nAnswer: $144",
+    "part right": true,
+    "says": "Answer: $171.",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: (3 * 16) * 3 * 3",
+    "value": 432.0,
+    "shown": "Sum: (3 * 16) * 3 * 3\nAnswer: 432",
+    "part right": false,
+    "says": "Answer: 115",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of $288. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 288",
+    "value": 288.0,
+    "shown": "The helpers are paid a total of $288. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 288",
+    "part right": false,
+    "says": "Answer: $27.",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (3 * 16) * 3 * 7",
+    "value": 1008.0,
+    "shown": "Sum: (3 * 16) * 3 * 7\nAnswer: 1008",
+    "part right": false,
+    "says": "Answer: 100.",
+    "right": false
+   }
+  },
+  "in note": "Total number of candles: 7 boxes * 15 candles per box = 105 candles.\nTotal revenue: 105 candles * $3 per candle = $315.\nFacts used: 3, 5\nAnswer: $315."
+ },
+ {
+  "job": 0,
+  "facts": [
+   10,
+   5,
+   8,
+   68,
+   3,
+   7,
+   9,
+   15
+  ],
+  "right": -285,
+  "out right": 525,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = (5 helpers * 7 hours * $15/hour) = $5,250.\nFacts used: 2, 3, 5, 8\nAnswer: $5,250.",
+    "value": 5250.0,
+    "shown": "Helpers' total pay = (5 helpers * 7 hours * $15/hour) = $5,250.\nFacts used: 2, 3, 5, 8\nAnswer: $5,250.",
+    "part right": false,
+    "says": "Answer: $-5,010.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: (5 * 7 * 15)",
+    "value": 525.0,
+    "shown": "Sum: (5 * 7 * 15)\nAnswer: 525",
+    "part right": true,
+    "says": "Answer: 315",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of $1,050. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 1050",
+    "value": 1050.0,
+    "shown": "The helpers are paid a total of $1,050. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 1050",
+    "part right": false,
+    "says": "Answer: $90.",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (5 * 7 * 15)",
+    "value": 525.0,
+    "shown": "Sum: (5 * 7 * 15)\nAnswer: 525",
+    "part right": true,
+    "says": "Answer: 315",
+    "right": false
+   }
+  },
+  "in note": "Total number of candles: 10 boxes * 8 candles per box = 80 candles.\nTotal revenue: 80 candles * $3 per candle = $240.\nFacts used: 3, 5\nAnswer: $240"
+ },
+ {
+  "job": 0,
+  "facts": [
+   12,
+   4,
+   15,
+   75,
+   5,
+   4,
+   20,
+   9
+  ],
+  "right": 756,
+  "out right": 144,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = (4 helpers * 4 hours * $9/hour) = $144.\nFacts used: 2, 3, 6, 8\nAnswer: $144",
+    "value": 144.0,
+    "shown": "Helpers' total pay = (4 helpers * 4 hours * $9/hour) = $144.\nFacts used: 2, 3, 6, 8\nAnswer: $144",
+    "part right": true,
+    "says": "Answer: $756.",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: (4 * 9 * 4)",
+    "value": 144.0,
+    "shown": "Sum: (4 * 9 * 4)\nAnswer: 144",
+    "part right": true,
+    "says": "Answer: 756.",
+    "right": true
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of $9 per hour per helper, and they work 4 hours a day, so each helper is paid $36 per day. Since there are 4 helpers, the total amount paid to all helpers per day is $144. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $144",
+    "value": 144.0,
+    "shown": "The helpers are paid a total of $9 per hour per helper, and they work 4 hours a day, so each helper is paid $36 per day. Since there are 4 helpers, the total amount paid to all helpers per day is $144. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $144",
+    "part right": true,
+    "says": "Answer: $756.",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (4 * 9 * 4)",
+    "value": 144.0,
+    "shown": "Sum: (4 * 9 * 4)\nAnswer: 144",
+    "part right": true,
+    "says": "Answer: 756.",
+    "right": true
+   }
+  },
+  "in note": "Total number of candles: 12 boxes * 15 candles per box = 180 candles.\nTotal revenue: 180 candles * $5 per candle = $900.\nFacts used: 3, 5\nAnswer: $900."
+ },
+ {
+  "job": 0,
+  "facts": [
+   8,
+   5,
+   13,
+   54,
+   8,
+   4,
+   6,
+   16
+  ],
+  "right": 512,
+  "out right": 320,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = (helpers * hours * pay per hour) = 5 * 4 * 16 = 320 dollars.\n\nFacts used: 2, 6, 8\nAnswer: 320",
+    "value": 320.0,
+    "shown": "Helpers' total pay = (helpers * hours * pay per hour) = 5 * 4 * 16 = 320 dollars.\n\nFacts used: 2, 6, 8\nAnswer: 320",
+    "part right": true,
+    "says": "Answer: 512",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: (5 * 4 * 16)",
+    "value": 320.0,
+    "shown": "Sum: (5 * 4 * 16)\nAnswer: 320",
+    "part right": true,
+    "says": "Answer: 512",
+    "right": true
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of 320 dollars. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 320",
+    "value": 320.0,
+    "shown": "The helpers are paid a total of 320 dollars. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 320",
+    "part right": true,
+    "says": "Answer: 512",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (8 * 13 * 5 * 4 * 16)",
+    "value": 33280.0,
+    "shown": "Sum: (8 * 13 * 5 * 4 * 16)\nAnswer: 33280",
+    "part right": false,
+    "says": "Answer:  $-32948",
+    "right": false
+   }
+  },
+  "in note": "Total number of candles: 8 boxes * 13 candles per box = 104 candles.\nTotal revenue: 104 candles * $8 per candle = $832.\nFacts used: 3, 5\nAnswer: $832."
+ },
+ {
+  "job": 0,
+  "facts": [
+   15,
+   2,
+   12,
+   73,
+   8,
+   3,
+   28,
+   14
+  ],
+  "right": 1356,
+  "out right": 84,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = (2 helpers * 3 hours * $14/hour) = $84.\nFacts used: 2, 3, 6, 8\nAnswer: $84",
+    "value": 84.0,
+    "shown": "Helpers' total pay = (2 helpers * 3 hours * $14/hour) = $84.\nFacts used: 2, 3, 6, 8\nAnswer: $84",
+    "part right": true,
+    "says": "Answer: $1356.",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: 2 * 3 * 14 * 15 = 1260",
+    "value": 1260.0,
+    "shown": "Sum: 2 * 3 * 14 * 15 = 1260\nAnswer: 1260",
+    "part right": false,
+    "says": "Answer: 180.",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of $84. \n\nFacts used: 2, 3, 6, 8\nAnswer: $84",
+    "value": 84.0,
+    "shown": "The helpers are paid a total of $84. \n\nFacts used: 2, 3, 6, 8\nAnswer: $84",
+    "part right": true,
+    "says": "Answer: $1356.",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (2 * 3 * 14)",
+    "value": 84.0,
+    "shown": "Sum: (2 * 3 * 14)\nAnswer: 84",
+    "part right": true,
+    "says": "Answer: 1356.",
+    "right": true
+   }
+  },
+  "in note": "Total number of candles: 15 boxes * 12 candles per box = 180 candles.\nTotal revenue: 180 candles * $8 per candle = $1440.\nFacts used: 3, 5\nAnswer: $1440."
+ },
+ {
+  "job": 0,
+  "facts": [
+   11,
+   3,
+   9,
+   61,
+   3,
+   4,
+   11,
+   12
+  ],
+  "right": 153,
+  "out right": 144,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = (3 helpers * 4 hours * $12/hour) = $144.\nFacts used: 2, 3, 5, 8\nAnswer: $144",
+    "value": 144.0,
+    "shown": "Helpers' total pay = (3 helpers * 4 hours * $12/hour) = $144.\nFacts used: 2, 3, 5, 8\nAnswer: $144",
+    "part right": true,
+    "says": "Answer: $153.",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: (3 * 4 * 12) * 3",
+    "value": 432.0,
+    "shown": "Sum: (3 * 4 * 12) * 3\nAnswer: 432",
+    "part right": false,
+    "says": "Answer: 115",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of $288. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $288",
+    "value": 288.0,
+    "shown": "The helpers are paid a total of $288. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $288",
+    "part right": false,
+    "says": "Answer: $9.",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (3 * 9 * 11) * 3 * 12 * 4",
+    "value": 42768.0,
+    "shown": "Sum: (3 * 9 * 11) * 3 * 12 * 4\nAnswer: 42768",
+    "part right": false,
+    "says": "Answer: 42768 - 297 = 42471",
+    "right": false
+   }
+  },
+  "in note": "Total number of candles: 11 boxes * 9 candles per box = 99 candles.\nTotal revenue: 99 candles * $3 per candle = $297.\nFacts used: 3, 5\nAnswer: $297."
+ },
+ {
+  "job": 0,
+  "facts": [
+   14,
+   2,
+   11,
+   54,
+   4,
+   7,
+   7,
+   10
+  ],
+  "right": 476,
+  "out right": 140,
+  "ways": {
+   "newton": {
+    "note": "Helpers' total pay = 2 helpers * $10/hour * 7 hours = $140.\n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $140.",
+    "value": 140.0,
+    "shown": "Helpers' total pay = 2 helpers * $10/hour * 7 hours = $140.\n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $140.",
+    "part right": true,
+    "says": "Answer: $840.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: 2 * 7 * 10 * 14",
+    "value": 1960.0,
+    "shown": "Sum: 2 * 7 * 10 * 14\nAnswer: 1960",
+    "part right": false,
+    "says": "Answer: 1960 * 4 * 11 * 14",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The helpers are paid a total of $140. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $140",
+    "value": 140.0,
+    "shown": "The helpers are paid a total of $140. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $140",
+    "part right": true,
+    "says": "Answer: $1,444",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (2 * 7 * 10) * 14",
+    "value": 1960.0,
+    "shown": "Sum: (2 * 7 * 10) * 14\nAnswer: 1960",
+    "part right": false,
+    "says": "Answer: 1960 * 11 * 4 - 196",
+    "right": false
+   }
+  },
+  "in note": "To find the total money that comes in if every packed candle is sold, multiply the number of candles by the price per candle: 14 boxes * 11 candles per box * $4 per candle. Then multiply the result by the number of hours each helper works and divide by the number of helpers to find the total hours worked, and multiply that by the pay per hour to find the total labor cost. Subtract the labor cost from the total revenue to find the profit.\n\nFacts used: 1, 3, 5\nAnswer:"
+ },
+ {
+  "job": 1,
+  "facts": [
+   15,
+   5,
+   3,
+   8,
+   25,
+   12,
+   21,
+   33
+  ],
+  "right": 1095,
+  "out right": 480,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is calculated as 5 crew members * 8 hours * $12/hour * 3 trips = $1440.\n\nFacts used: 4, 6\nAnswer: $1440",
+    "value": 1440.0,
+    "shown": "The crew's total pay is calculated as 5 crew members * 8 hours * $12/hour * 3 trips = $1440.\n\nFacts used: 4, 6\nAnswer: $1440",
+    "part right": false,
+    "says": "Answer: $135.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: 5 * 8 * 12 + 3 * 25 * 21",
+    "value": 2055.0,
+    "shown": "Sum: 5 * 8 * 12 + 3 * 25 * 21\nAnswer: 2055",
+    "part right": false,
+    "says": "Answer: 480",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew is paid a total of $12 per hour per crew member, and each crew member works 8 hours, so the total pay per crew member is $12 * 8 = $96. Since there are 5 crew members, the total pay for all crew members is $96 * 5 = $480.\n\nFacts used: 4, 6\nAnswer: $480",
+    "value": 480.0,
+    "shown": "The crew is paid a total of $12 per hour per crew member, and each crew member works 8 hours, so the total pay per crew member is $12 * 8 = $96. Since there are 5 crew members, the total pay for all crew members is $96 * 5 = $480.\n\nFacts used: 4, 6\nAnswer: $480",
+    "part right": true,
+    "says": "Answer: $1095",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (5 * 8 * 12) * 3",
+    "value": 1440.0,
+    "shown": "Sum: (5 * 8 * 12) * 3\nAnswer: 1440",
+    "part right": false,
+    "says": "Answer: 135.",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from tickets is 3 trips * 25 passengers per trip * $21 ticket price per passenger = $1575.\n\nFacts used: 3, 5, 7\nAnswer: $1575"
+ },
+ {
+  "job": 1,
+  "facts": [
+   22,
+   4,
+   7,
+   4,
+   20,
+   14,
+   25,
+   60
+  ],
+  "right": 3276,
+  "out right": 224,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is calculated as 4 crew members * 14 dollars/hour * 4 hours/trip * 7 trips, since each crew member works the same number of hours on each trip. This is 4 * 14 * 4 * 7 = 1568 dollars.\n\nFacts used: 4, 6, 4, 3\nAnswer: 1568",
+    "value": 1568.0,
+    "shown": "The crew's total pay is calculated as 4 crew members * 14 dollars/hour * 4 hours/trip * 7 trips, since each crew member works the same number of hours on each trip. This is 4 * 14 * 4 * 7 = 1568 dollars.\n\nFacts used: 4, 6, 4, 3\nAnswer: 1568",
+    "part right": false,
+    "says": "Answer: 32132",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: (7 * 4 * 4 * 14)",
+    "value": 1568.0,
+    "shown": "Sum: (7 * 4 * 4 * 14)\nAnswer: 1568",
+    "part right": false,
+    "says": "Answer: $31,432.",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew is paid a total of $14 * 4 * 4 * 7 = $3,968.\n\nFacts used: 2, 4, 6\nAnswer: $3,968",
+    "value": 3968.0,
+    "shown": "The crew is paid a total of $14 * 4 * 4 * 7 = $3,968.\n\nFacts used: 2, 4, 6\nAnswer: $3,968",
+    "part right": false,
+    "says": "Answer: $31,032.",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (7 * 4 * 14 * 4)",
+    "value": 1568.0,
+    "shown": "Sum: (7 * 4 * 14 * 4)\nAnswer: 1568",
+    "part right": false,
+    "says": "Answer: $32,432.",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from tickets is 7 trips * 20 passengers per trip * $25 ticket price = $35,000.\n\nFacts used: 3, 5, 7\nAnswer: $35,000"
+ },
+ {
+  "job": 1,
+  "facts": [
+   19,
+   6,
+   4,
+   6,
+   15,
+   13,
+   15,
+   20
+  ],
+  "right": 432,
+  "out right": 468,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is 6 crew members * 6 hours * $13/hour * 4 trips = $3,744.\n\nFacts used: 2, 4, 6\nAnswer: $3,744",
+    "value": 3744.0,
+    "shown": "The crew's total pay is 6 crew members * 6 hours * $13/hour * 4 trips = $3,744.\n\nFacts used: 2, 4, 6\nAnswer: $3,744",
+    "part right": false,
+    "says": "Answer: $1,256.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: 6 * 13 * 6 * 4",
+    "value": 1872.0,
+    "shown": "Sum: 6 * 13 * 6 * 4\nAnswer: 1872",
+    "part right": false,
+    "says": "Answer:  $0.",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew's total pay is calculated as follows: 6 crew members * 6 hours per member * $13 per hour per member = $6 * 6 * 13 = $468.\n\nFacts used: 2, 4, 6\nAnswer: $468",
+    "value": 468.0,
+    "shown": "The crew's total pay is calculated as follows: 6 crew members * 6 hours per member * $13 per hour per member = $6 * 6 * 13 = $468.\n\nFacts used: 2, 4, 6\nAnswer: $468",
+    "part right": true,
+    "says": "Answer: $432.",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (6 * 13 * 6 * 4)",
+    "value": 1872.0,
+    "shown": "Sum: (6 * 13 * 6 * 4)\nAnswer: 1872",
+    "part right": false,
+    "says": "Answer:  $0.",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from tickets is 4 trips * 15 passengers per trip * $15 ticket price per passenger = $900.\n\nFacts used: 3, 5, 7\nAnswer: $900"
+ },
+ {
+  "job": 1,
+  "facts": [
+   22,
+   5,
+   6,
+   7,
+   14,
+   14,
+   20,
+   21
+  ],
+  "right": 1190,
+  "out right": 490,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is 5 crew members * 7 hours * $14/hour = $770.\n\nFacts used: 2, 4, 6\nAnswer: $770",
+    "value": 770.0,
+    "shown": "The crew's total pay is 5 crew members * 7 hours * $14/hour = $770.\n\nFacts used: 2, 4, 6\nAnswer: $770",
+    "part right": false,
+    "says": "Answer: $1,870.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: 5 * 7 * 14",
+    "value": 490.0,
+    "shown": "Sum: 5 * 7 * 14\nAnswer: 490",
+    "part right": true,
+    "says": "Answer: 2156",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew is paid a total of $7 * 14 * 5 * 6 = $2940.\n\nFacts used: 1, 4, 5, 6\nAnswer: $2940",
+    "value": 2940.0,
+    "shown": "The crew is paid a total of $7 * 14 * 5 * 6 = $2940.\n\nFacts used: 1, 4, 5, 6\nAnswer: $2940",
+    "part right": false,
+    "says": "Answer: $300",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (5 * 7 * 14)",
+    "value": 490.0,
+    "shown": "Sum: (5 * 7 * 14)\nAnswer: 490",
+    "part right": true,
+    "says": "Answer: 2156",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from tickets is 6 trips * 14 passengers per trip * $20 ticket price per passenger = $2,640.\n\nFacts used: 3, 5, 7\nAnswer: $2,640"
+ },
+ {
+  "job": 1,
+  "facts": [
+   14,
+   6,
+   3,
+   8,
+   14,
+   14,
+   17,
+   50
+  ],
+  "right": 42,
+  "out right": 672,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is calculated as 6 crew members * 8 hours * $14/hour = $672.\n\nFacts used: 4, 6\nAnswer: $672",
+    "value": 672.0,
+    "shown": "The crew's total pay is calculated as 6 crew members * 8 hours * $14/hour = $672.\n\nFacts used: 4, 6\nAnswer: $672",
+    "part right": true,
+    "says": "Answer: 42",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: 6 * 8 * 14 + 3 * 14 * 17",
+    "value": 1386.0,
+    "shown": "Sum: 6 * 8 * 14 + 3 * 14 * 17\nAnswer: 1386",
+    "part right": false,
+    "says": "Answer: 780",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew is paid a total of $8,448. \n\nFacts used: 2, 4, 6\nAnswer: 8448",
+    "value": 8448.0,
+    "shown": "The crew is paid a total of $8,448. \n\nFacts used: 2, 4, 6\nAnswer: 8448",
+    "part right": false,
+    "says": "Answer: 5796",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (6 * 8 * 14)",
+    "value": 672.0,
+    "shown": "Sum: (6 * 8 * 14)\nAnswer: 672",
+    "part right": true,
+    "says": "Answer: 42",
+    "right": true
+   }
+  },
+  "in note": "The money that comes in from tickets is the number of trips times the number of passengers per trip times the ticket price: 3 * 14 * 17.\n\nFacts used: 3, 5, 7\nAnswer: 714"
+ },
+ {
+  "job": 1,
+  "facts": [
+   25,
+   6,
+   6,
+   5,
+   19,
+   15,
+   20,
+   29
+  ],
+  "right": 1830,
+  "out right": 450,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is calculated as 6 crew members * 5 hours * $15/hour = $450 per trip, then 6 trips * $450/trip = $2700 total.\n\nFacts used: 4, 6\nAnswer: $2700",
+    "value": 2700.0,
+    "shown": "The crew's total pay is calculated as 6 crew members * 5 hours * $15/hour = $450 per trip, then 6 trips * $450/trip = $2700 total.\n\nFacts used: 4, 6\nAnswer: $2700",
+    "part right": false,
+    "says": "Answer: $680.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: 6 * 5 * 15 + 6 * 19 * 20",
+    "value": 2730.0,
+    "shown": "Sum: 6 * 5 * 15 + 6 * 19 * 20\nAnswer: 2730",
+    "part right": false,
+    "says": "Answer: 455",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew is paid a total of $15 per hour per crew member, and each crew member works 5 hours, so the total pay per crew member is $15 * 5 = $75. Multiply this by the number of crew members, 6, to get the total crew pay: $75 * 6 = $450.\n\nFacts used: 4, 6\nAnswer: $450",
+    "value": 450.0,
+    "shown": "The crew is paid a total of $15 per hour per crew member, and each crew member works 5 hours, so the total pay per crew member is $15 * 5 = $75. Multiply this by the number of crew members, 6, to get the total crew pay: $75 * 6 = $450.\n\nFacts used: 4, 6\nAnswer: $450",
+    "part right": true,
+    "says": "Answer: $1830",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (6 * 5 * 15) * 6",
+    "value": 2700.0,
+    "shown": "Sum: (6 * 5 * 15) * 6\nAnswer: 2700",
+    "part right": false,
+    "says": "Answer: 540",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from tickets is 6 trips * 19 passengers per trip * $20 ticket price = $2280.\n\nFacts used: 3, 5, 7\nAnswer: $2280"
+ },
+ {
+  "job": 1,
+  "facts": [
+   10,
+   6,
+   4,
+   5,
+   16,
+   15,
+   16,
+   22
+  ],
+  "right": 574,
+  "out right": 450,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is calculated as 6 crew members * 5 hours * $15/hour = $450 per trip, then $450 * 4 trips = $1800.\n\nFacts used: 4, 6\nAnswer: $1800",
+    "value": 1800.0,
+    "shown": "The crew's total pay is calculated as 6 crew members * 5 hours * $15/hour = $450 per trip, then $450 * 4 trips = $1800.\n\nFacts used: 4, 6\nAnswer: $1800",
+    "part right": false,
+    "says": "Answer: $284.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: 6 * 5 * 15 + 4 * 16 * 16",
+    "value": 1474.0,
+    "shown": "Sum: 6 * 5 * 15 + 4 * 16 * 16\nAnswer: 1474",
+    "part right": false,
+    "says": "Answer: 550",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew is paid a total of $900. \n\nFacts used: 1, 4, 6\nAnswer: 900",
+    "value": 900.0,
+    "shown": "The crew is paid a total of $900. \n\nFacts used: 1, 4, 6\nAnswer: 900",
+    "part right": false,
+    "says": "Answer: $124.",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (6 * 5 * 15) * 4",
+    "value": 1800.0,
+    "shown": "Sum: (6 * 5 * 15) * 4\nAnswer: 1800",
+    "part right": false,
+    "says": "Answer: $224.",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from tickets is 4 trips * 16 passengers per trip * $16 ticket price per passenger = $1024.\n\nFacts used: 3, 5, 7\nAnswer: $1024"
+ },
+ {
+  "job": 1,
+  "facts": [
+   25,
+   3,
+   4,
+   4,
+   28,
+   15,
+   24,
+   33
+  ],
+  "right": 2508,
+  "out right": 180,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is calculated as 3 crew members * 4 hours * $15/hour * 4 trips. This is 3 * 4 * 15 * 4 = $1440.\n\nFacts used: 3, 4, 6\nAnswer: $1440",
+    "value": 1440.0,
+    "shown": "The crew's total pay is calculated as 3 crew members * 4 hours * $15/hour * 4 trips. This is 3 * 4 * 15 * 4 = $1440.\n\nFacts used: 3, 4, 6\nAnswer: $1440",
+    "part right": false,
+    "says": "Answer: $1248.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: (3 * 4 * 15) * 4",
+    "value": 720.0,
+    "shown": "Sum: (3 * 4 * 15) * 4\nAnswer: 720",
+    "part right": false,
+    "says": "Answer: 1968",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew is paid a total of $1,080. \n\nFacts used: 1, 3, 4, 6\nAnswer: $1,080",
+    "value": 1080.0,
+    "shown": "The crew is paid a total of $1,080. \n\nFacts used: 1, 3, 4, 6\nAnswer: $1,080",
+    "part right": false,
+    "says": "Answer: $1608.",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (3 * 4 * 15) * 4",
+    "value": 720.0,
+    "shown": "Sum: (3 * 4 * 15) * 4\nAnswer: 720",
+    "part right": false,
+    "says": "Answer: 1968",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from tickets is 4 trips * 28 passengers per trip * $24 ticket price = $2688.\n\nFacts used: 3, 5, 7\nAnswer: $2688"
+ },
+ {
+  "job": 1,
+  "facts": [
+   22,
+   3,
+   6,
+   9,
+   18,
+   18,
+   20,
+   51
+  ],
+  "right": 1674,
+  "out right": 486,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is 3 crew members * 9 hours * $18/hour * 6 trips = $3,048.\n\nFacts used: 2, 4, 6\nAnswer: $3,048",
+    "value": 3048.0,
+    "shown": "The crew's total pay is 3 crew members * 9 hours * $18/hour * 6 trips = $3,048.\n\nFacts used: 2, 4, 6\nAnswer: $3,048",
+    "part right": false,
+    "says": "Answer: $1,152.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: 3 * 9 * 18 + 6 * 18 * 20",
+    "value": 2646.0,
+    "shown": "Sum: 3 * 9 * 18 + 6 * 18 * 20\nAnswer: 2646",
+    "part right": false,
+    "says": "Answer: 498",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew is paid a total of $18 per hour per crew member, and they work 9 hours each, so each crew member earns $18 * 9 = $162 per day. Since there are 3 crew members, the total crew pay per day is $162 * 3 = $486. Since there are 6 trips today, the total crew pay for the day is $486 * 6 = $2916.\n\nFacts used: 2, 4, 6\nAnswer: $2916",
+    "value": 2916.0,
+    "shown": "The crew is paid a total of $18 per hour per crew member, and they work 9 hours each, so each crew member earns $18 * 9 = $162 per day. Since there are 3 crew members, the total crew pay per day is $162 * 3 = $486. Since there are 6 trips today, the total crew pay for the day is $486 * 6 = $2916.\n\nFacts used: 2, 4, 6\nAnswer: $2916",
+    "part right": false,
+    "says": "Answer: $300",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (6 * 3 * 9 * 18)",
+    "value": 2916.0,
+    "shown": "Sum: (6 * 3 * 9 * 18)\nAnswer: 2916",
+    "part right": false,
+    "says": "Answer: 1248",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from tickets is 6 trips * 18 passengers per trip * $20 ticket price per passenger = $2,160.\n\nFacts used: 3, 5, 7\nAnswer: $2,160"
+ },
+ {
+  "job": 1,
+  "facts": [
+   19,
+   3,
+   3,
+   4,
+   17,
+   18,
+   14,
+   21
+  ],
+  "right": 498,
+  "out right": 216,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is 3 crew members * 4 hours * $18/hour * 3 trips = $1,008.\n\nFacts used: 2, 4, 6\nAnswer: $1,008",
+    "value": 1008.0,
+    "shown": "The crew's total pay is 3 crew members * 4 hours * $18/hour * 3 trips = $1,008.\n\nFacts used: 2, 4, 6\nAnswer: $1,008",
+    "part right": false,
+    "says": "Answer: $106.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: (3 * 4 * 18) + (3 * 17 * 14)",
+    "value": 930.0,
+    "shown": "Sum: (3 * 4 * 18) + (3 * 17 * 14)\nAnswer: 930",
+    "part right": false,
+    "says": "Answer:  -714",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew is paid a total of $18 per hour per crew member, and each crew member works 4 hours, so the total pay per crew member is $18 * 4 = $72. Since there are 3 crew members, the total pay for all crew members is $72 * 3 = $216.\n\nFacts used: 4, 6\nAnswer: $216",
+    "value": 216.0,
+    "shown": "The crew is paid a total of $18 per hour per crew member, and each crew member works 4 hours, so the total pay per crew member is $18 * 4 = $72. Since there are 3 crew members, the total pay for all crew members is $72 * 3 = $216.\n\nFacts used: 4, 6\nAnswer: $216",
+    "part right": true,
+    "says": "Answer: $498",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (3 * 4 * 18) + (3 * 17 * 14)",
+    "value": 930.0,
+    "shown": "Sum: (3 * 4 * 18) + (3 * 17 * 14)\nAnswer: 930",
+    "part right": false,
+    "says": "Answer:  -714",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from tickets is the number of trips times the number of passengers per trip times the ticket price: 3 trips * 17 passengers/trip * $14/passenger = $714.\n\nFacts used: 3, 5, 7\nAnswer: $714"
+ },
+ {
+  "job": 1,
+  "facts": [
+   12,
+   2,
+   6,
+   7,
+   14,
+   18,
+   20,
+   33
+  ],
+  "right": 1428,
+  "out right": 252,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is 2 crew members * 7 hours * 18 dollars/hour * 6 trips = 2 * 7 * 18 * 6 = 1512 dollars.\n\nFacts used: 2, 4, 6\nAnswer: 1512",
+    "value": 1512.0,
+    "shown": "The crew's total pay is 2 crew members * 7 hours * 18 dollars/hour * 6 trips = 2 * 7 * 18 * 6 = 1512 dollars.\n\nFacts used: 2, 4, 6\nAnswer: 1512",
+    "part right": false,
+    "says": "Answer: 1128",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: 2 * 18 * 7 * 6",
+    "value": 1512.0,
+    "shown": "Sum: 2 * 18 * 7 * 6\nAnswer: 1512",
+    "part right": false,
+    "says": "Answer: 1128",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew is paid a total of $18 per hour per crew member, and each crew member works 7 hours, so the total pay per crew member is $18 * 7 = $126. Since there are 2 crew members, the total pay for both crew members is $126 * 2 = $252.\n\nFacts used: 4, 6\nAnswer: $252",
+    "value": 252.0,
+    "shown": "The crew is paid a total of $18 per hour per crew member, and each crew member works 7 hours, so the total pay per crew member is $18 * 7 = $126. Since there are 2 crew members, the total pay for both crew members is $126 * 2 = $252.\n\nFacts used: 4, 6\nAnswer: $252",
+    "part right": true,
+    "says": "Answer: $2,088",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (2 * 18 * 7 * 6)",
+    "value": 1512.0,
+    "shown": "Sum: (2 * 18 * 7 * 6)\nAnswer: 1512",
+    "part right": false,
+    "says": "Answer: 1128",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from tickets is 6 trips * 14 passengers per trip * $20 ticket price = $2,640.\n\nFacts used: 3, 5, 7\nAnswer: $2,640"
+ },
+ {
+  "job": 1,
+  "facts": [
+   20,
+   6,
+   4,
+   9,
+   17,
+   17,
+   16,
+   55
+  ],
+  "right": 170,
+  "out right": 918,
+  "ways": {
+   "newton": {
+    "note": "The crew's total pay is 6 crew members * 9 hours * $17/hour = $1224.\n\nFacts used: 2, 4, 6\nAnswer: $1224",
+    "value": 1224.0,
+    "shown": "The crew's total pay is 6 crew members * 9 hours * $17/hour = $1224.\n\nFacts used: 2, 4, 6\nAnswer: $1224",
+    "part right": false,
+    "says": "Answer: $-136",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: 6 * 9 * 17 + 4 * 17 * 16",
+    "value": 2006.0,
+    "shown": "Sum: 6 * 9 * 17 + 4 * 17 * 16\nAnswer: 2006",
+    "part right": false,
+    "says": "Answer: 80",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The crew is paid a total of $17 per hour per crew member, and each crew member works 9 hours, so the total pay per crew member is $17 * 9 = $153. With 6 crew members, the total crew pay is $153 * 6 = $918.\n\nFacts used: 1, 2, 4, 6\nAnswer: $918",
+    "value": 918.0,
+    "shown": "The crew is paid a total of $17 per hour per crew member, and each crew member works 9 hours, so the total pay per crew member is $17 * 9 = $153. With 6 crew members, the total crew pay is $153 * 6 = $918.\n\nFacts used: 1, 2, 4, 6\nAnswer: $918",
+    "part right": true,
+    "says": "Answer: $170",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (6 * 9 * 17) * 4",
+    "value": 3672.0,
+    "shown": "Sum: (6 * 9 * 17) * 4\nAnswer: 3672",
+    "part right": false,
+    "says": "Answer: $-2584",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from tickets is the number of trips times the number of passengers per trip times the ticket price: 4 trips * 17 passengers * $16 per ticket.\n\nFacts used: 3, 5, 7\nAnswer: $1,088"
+ },
+ {
+  "job": 2,
+  "facts": [
+   45,
+   4,
+   9,
+   4,
+   15,
+   4,
+   29,
+   6
+  ],
+  "right": -1316,
+  "out right": 1856,
+  "ways": {
+   "newton": {
+    "note": "Total pay for teachers = (4 teachers * 4 hours/teacher/night * 4 nights) * $29/hour = 4 * 16 * 29 = $1472\n\nFacts used: 4, 6, 7\nAnswer: $1472",
+    "value": 1472.0,
+    "shown": "Total pay for teachers = (4 teachers * 4 hours/teacher/night * 4 nights) * $29/hour = 4 * 16 * 29 = $1472\n\nFacts used: 4, 6, 7\nAnswer: $1472",
+    "part right": false,
+    "says": "Answer: 470",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: (4 * 4 * 4 * 29) * 4",
+    "value": 7424.0,
+    "shown": "Sum: (4 * 4 * 4 * 29) * 4\nAnswer: 7424",
+    "part right": false,
+    "says": "Answer: 4680",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The total amount paid to teachers is calculated as follows: (4 teachers * 4 hours per evening * 4 evenings) * $29 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $4,736",
+    "value": 4736.0,
+    "shown": "The total amount paid to teachers is calculated as follows: (4 teachers * 4 hours per evening * 4 evenings) * $29 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $4,736",
+    "part right": false,
+    "says": "Answer: 2196",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (4 * 4 * 29 * 4)",
+    "value": 1856.0,
+    "shown": "Sum: (4 * 4 * 29 * 4)\nAnswer: 1856",
+    "part right": true,
+    "says": "Answer: 300",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from fees over the month is 9 students * 15 dollars/student/night * 4 nights = 540 dollars.\n\nFacts used: 3, 5\nAnswer: 540"
+ },
+ {
+  "job": 2,
+  "facts": [
+   30,
+   7,
+   21,
+   3,
+   9,
+   2,
+   21,
+   6
+  ],
+  "right": 441,
+  "out right": 882,
+  "ways": {
+   "newton": {
+    "note": "Each teacher works 2 hours per evening, and there are 7 evenings this month. So, each teacher works 2 * 7 = 14 hours. Each hour pays $21, so each teacher earns 14 * $21 = $294. There are 3 teachers, so total pay is 3 * $294 = $882.\n\nFacts used: 4, 6, 7\nAnswer: $882",
+    "value": 882.0,
+    "shown": "Each teacher works 2 hours per evening, and there are 7 evenings this month. So, each teacher works 2 * 7 = 14 hours. Each hour pays $21, so each teacher earns 14 * $21 = $294. There are 3 teachers, so total pay is 3 * $294 = $882.\n\nFacts used: 4, 6, 7\nAnswer: $882",
+    "part right": true,
+    "says": "Answer: 441",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: (3 * 2 * 7 * 21)",
+    "value": 882.0,
+    "shown": "Sum: (3 * 2 * 7 * 21)\nAnswer: 882",
+    "part right": true,
+    "says": "Answer: 441",
+    "right": true
+   },
+   "philosophy": {
+    "note": "The total amount paid to teachers is calculated as follows: (3 teachers * 7 evenings) * (2 hours * $21 per hour) = 3 * 7 * 2 * 21 = 882 dollars.\n\nFacts used: 4, 6, 7\nAnswer: 882",
+    "value": 882.0,
+    "shown": "The total amount paid to teachers is calculated as follows: (3 teachers * 7 evenings) * (2 hours * $21 per hour) = 3 * 7 * 2 * 21 = 882 dollars.\n\nFacts used: 4, 6, 7\nAnswer: 882",
+    "part right": true,
+    "says": "Answer: 441",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (3 * 7) * (2 * 21)",
+    "value": 882.0,
+    "shown": "Sum: (3 * 7) * (2 * 21)\nAnswer: 882",
+    "part right": true,
+    "says": "Answer: 441",
+    "right": true
+   }
+  },
+  "in note": "The money that comes in from fees over the month is 21 students * 9 dollars per student per evening * 7 evenings = 1323 dollars.\n\nFacts used: 3, 5\nAnswer: 1323"
+ },
+ {
+  "job": 2,
+  "facts": [
+   36,
+   6,
+   20,
+   3,
+   18,
+   4,
+   18,
+   6
+  ],
+  "right": 864,
+  "out right": 1296,
+  "ways": {
+   "newton": {
+    "note": "Each teacher works 4 hours per evening, and there are 6 evenings this month, so each teacher works 4 * 6 = 24 hours. Each hour pays $18, so each teacher earns 24 * $18 = $432. There are 3 teachers, so total pay is 3 * $432 = $1296.\n\nFacts used: 6, 7\nAnswer: $1296",
+    "value": 1296.0,
+    "shown": "Each teacher works 4 hours per evening, and there are 6 evenings this month, so each teacher works 4 * 6 = 24 hours. Each hour pays $18, so each teacher earns 24 * $18 = $432. There are 3 teachers, so total pay is 3 * $432 = $1296.\n\nFacts used: 6, 7\nAnswer: $1296",
+    "part right": true,
+    "says": "Answer: 864",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: (3 * 18 * 4 * 6)",
+    "value": 1296.0,
+    "shown": "Sum: (3 * 18 * 4 * 6)\nAnswer: 1296",
+    "part right": true,
+    "says": "Answer: 864",
+    "right": true
+   },
+   "philosophy": {
+    "note": "The total amount paid to teachers is calculated as follows: (3 teachers * 4 hours per teacher per evening * 6 evenings this month * $18 per hour) = 3 * 4 * 6 * 18 = 432 dollars.\n\nFacts used: 4, 6, 7\nAnswer: 432",
+    "value": 432.0,
+    "shown": "The total amount paid to teachers is calculated as follows: (3 teachers * 4 hours per teacher per evening * 6 evenings this month * $18 per hour) = 3 * 4 * 6 * 18 = 432 dollars.\n\nFacts used: 4, 6, 7\nAnswer: 432",
+    "part right": false,
+    "says": "Answer: 1728",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (3 * 18 * 6 * 4)",
+    "value": 1296.0,
+    "shown": "Sum: (3 * 18 * 6 * 4)\nAnswer: 1296",
+    "part right": true,
+    "says": "Answer: 864",
+    "right": true
+   }
+  },
+  "in note": "The money that comes in from fees over the month is 20 students * 18 dollars per student per evening * 6 evenings = 2160 dollars.\n\nFacts used: 3, 5\nAnswer: 2160"
+ },
+ {
+  "job": 2,
+  "facts": [
+   28,
+   3,
+   11,
+   3,
+   15,
+   3,
+   19,
+   5
+  ],
+  "right": -18,
+  "out right": 513,
+  "ways": {
+   "newton": {
+    "note": "Total pay for teachers = (3 teachers * 3 hours/teacher/night * 3 nights) * $19/hour = 3 * 9 * 19 = $513.\nFacts used: 4, 6, 7\nAnswer: $513.",
+    "value": 513.0,
+    "shown": "Total pay for teachers = (3 teachers * 3 hours/teacher/night * 3 nights) * $19/hour = 3 * 9 * 19 = $513.\nFacts used: 4, 6, 7\nAnswer: $513.",
+    "part right": true,
+    "says": "Answer: $18.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: (3 * 3 * 19) * 3 * 3",
+    "value": 1539.0,
+    "shown": "Sum: (3 * 3 * 19) * 3 * 3\nAnswer: 1539",
+    "part right": false,
+    "says": "Answer: 0",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The total amount paid to teachers is calculated as follows: (3 teachers * 3 hours per evening * 3 evenings) * $19 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $1,134",
+    "value": 1134.0,
+    "shown": "The total amount paid to teachers is calculated as follows: (3 teachers * 3 hours per evening * 3 evenings) * $19 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $1,134",
+    "part right": false,
+    "says": "Answer: $361.",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (3 * 19 * 3) * 3",
+    "value": 513.0,
+    "shown": "Sum: (3 * 19 * 3) * 3\nAnswer: 513",
+    "part right": true,
+    "says": "Answer: 18",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from fees over the month is 11 students * 3 evenings * $15 per student per evening = 11 * 3 * 15 = $495.\n\nFacts used: 3, 5\nAnswer: $495"
+ },
+ {
+  "job": 2,
+  "facts": [
+   44,
+   6,
+   20,
+   2,
+   6,
+   2,
+   24,
+   2
+  ],
+  "right": 144,
+  "out right": 576,
+  "ways": {
+   "newton": {
+    "note": "Each teacher works 2 hours per evening for 6 evenings, so 2 * 6 = 12 hours per teacher. Each hour pays $24, so 12 * $24 = $288 per teacher. There are 2 teachers, so 2 * $288 = $576 total. \n\nFacts used: 4, 6, 7\nAnswer: $576",
+    "value": 576.0,
+    "shown": "Each teacher works 2 hours per evening for 6 evenings, so 2 * 6 = 12 hours per teacher. Each hour pays $24, so 12 * $24 = $288 per teacher. There are 2 teachers, so 2 * $288 = $576 total. \n\nFacts used: 4, 6, 7\nAnswer: $576",
+    "part right": true,
+    "says": "Answer: $144",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: (2 * 2 * 2 * 6 * 2) + (2 * 2 * 2 * 6 * 2)",
+    "value": 192.0,
+    "shown": "Sum: (2 * 2 * 2 * 6 * 2) + (2 * 2 * 2 * 6 * 2)\nAnswer: 192",
+    "part right": false,
+    "says": "Answer: 528",
+    "right": false
+   },
+   "philosophy": {
+    "note": "Each teacher works 2 hours per evening, and there are 6 evenings this month, so each teacher works 2 * 6 = 12 hours. Each hour is paid at $24, so each teacher is paid 12 * $24 = $288. Since there are 2 teachers, the total paid is 2 * $288 = $576.\n\nFacts used: 4, 6, 7\nAnswer: $576",
+    "value": 576.0,
+    "shown": "Each teacher works 2 hours per evening, and there are 6 evenings this month, so each teacher works 2 * 6 = 12 hours. Each hour is paid at $24, so each teacher is paid 12 * $24 = $288. Since there are 2 teachers, the total paid is 2 * $288 = $576.\n\nFacts used: 4, 6, 7\nAnswer: $576",
+    "part right": true,
+    "says": "Answer: $144",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (2 * 24 * 2) * 6",
+    "value": 576.0,
+    "shown": "Sum: (2 * 24 * 2) * 6\nAnswer: 576",
+    "part right": true,
+    "says": "Answer: $144",
+    "right": true
+   }
+  },
+  "in note": "The money that comes in from fees over the month is calculated as: 20 students * 6 evenings * $6 per student per evening = 20 * 6 * 6.\n\nFacts used: 3, 5\nAnswer: $720"
+ },
+ {
+  "job": 2,
+  "facts": [
+   26,
+   3,
+   14,
+   2,
+   8,
+   4,
+   25,
+   9
+  ],
+  "right": -264,
+  "out right": 600,
+  "ways": {
+   "newton": {
+    "note": "Each teacher works 4 hours per evening for 3 evenings, so 4 * 3 = 12 hours per teacher. Each hour pays $25, so 12 * $25 = $300 per teacher. There are 2 teachers, so 2 * $300 = $600 total. \n\nFacts used: 4, 6, 7\nAnswer: $600",
+    "value": 600.0,
+    "shown": "Each teacher works 4 hours per evening for 3 evenings, so 4 * 3 = 12 hours per teacher. Each hour pays $25, so 12 * $25 = $300 per teacher. There are 2 teachers, so 2 * $300 = $600 total. \n\nFacts used: 4, 6, 7\nAnswer: $600",
+    "part right": true,
+    "says": "Answer: 336 - 600 = -264",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: 2 * 4 * 25 * 3 = 600",
+    "value": 600.0,
+    "shown": "Sum: 2 * 4 * 25 * 3 = 600\nAnswer: 600",
+    "part right": true,
+    "says": "Answer: 216",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The total amount paid to teachers is calculated as follows: 2 teachers * 4 hours per evening * 3 evenings per month * $25 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $3000",
+    "value": 3000.0,
+    "shown": "The total amount paid to teachers is calculated as follows: 2 teachers * 4 hours per evening * 3 evenings per month * $25 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $3000",
+    "part right": false,
+    "says": "Answer: 300",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (2 * 4 * 25 * 3)",
+    "value": 600.0,
+    "shown": "Sum: (2 * 4 * 25 * 3)\nAnswer: 600",
+    "part right": true,
+    "says": "Answer: 216",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from fees over the month is calculated as: 14 students * 8 dollars per student per evening * 3 evenings = 336 dollars.\n\nFacts used: 3, 5\nAnswer: 336"
+ },
+ {
+  "job": 2,
+  "facts": [
+   22,
+   8,
+   9,
+   2,
+   12,
+   4,
+   23,
+   9
+  ],
+  "right": -608,
+  "out right": 1472,
+  "ways": {
+   "newton": {
+    "note": "The teachers are paid 2 * 8 * 4 * 23 = 2 * 8 * 92 = 1472 dollars for the month.\n\nFacts used: 4, 6, 7\nAnswer: 1472",
+    "value": 1472.0,
+    "shown": "The teachers are paid 2 * 8 * 4 * 23 = 2 * 8 * 92 = 1472 dollars for the month.\n\nFacts used: 4, 6, 7\nAnswer: 1472",
+    "part right": true,
+    "says": "Answer: 400",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: 2 * 4 * 23 * 8",
+    "value": 1472.0,
+    "shown": "Sum: 2 * 4 * 23 * 8\nAnswer: 1472",
+    "part right": true,
+    "says": "Answer:  -527",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The total amount paid to teachers is calculated as follows: 2 teachers * 8 evenings * 4 hours per evening * $23 per hour.\n\nFacts used: 4, 5, 6, 7\nAnswer: $3,584",
+    "value": 3584.0,
+    "shown": "The total amount paid to teachers is calculated as follows: 2 teachers * 8 evenings * 4 hours per evening * $23 per hour.\n\nFacts used: 4, 5, 6, 7\nAnswer: $3,584",
+    "part right": false,
+    "says": "Answer:  $2,720",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (2 * 4 * 23 * 2)",
+    "value": 368.0,
+    "shown": "Sum: (2 * 4 * 23 * 2)\nAnswer: 368",
+    "part right": false,
+    "says": "Answer: 496",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from fees over the month is calculated as: 9 students * 12 dollars/student/night * 8 nights = 864 dollars.\n\nFacts used: 3, 5, 2\nAnswer: 864 dollars."
+ },
+ {
+  "job": 2,
+  "facts": [
+   44,
+   4,
+   9,
+   4,
+   10,
+   2,
+   25,
+   5
+  ],
+  "right": -440,
+  "out right": 800,
+  "ways": {
+   "newton": {
+    "note": "Each teacher works 2 hours per evening and there are 4 evenings this month, so each teacher works 2 * 4 = 8 hours. Each teacher is paid $25 per hour, so each teacher is paid 8 * $25 = $200. There are 4 teachers, so the total paid to teachers is 4 * $200 = $800.\n\nFacts used: 4, 6, 7\nAnswer: $800",
+    "value": 800.0,
+    "shown": "Each teacher works 2 hours per evening and there are 4 evenings this month, so each teacher works 2 * 4 = 8 hours. Each teacher is paid $25 per hour, so each teacher is paid 8 * $25 = $200. There are 4 teachers, so the total paid to teachers is 4 * $200 = $800.\n\nFacts used: 4, 6, 7\nAnswer: $800",
+    "part right": true,
+    "says": "Answer: 560",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: (4 * 2 * 25 * 4) / 2",
+    "value": 400.0,
+    "shown": "Sum: (4 * 2 * 25 * 4) / 2\nAnswer: 400",
+    "part right": false,
+    "says": "Answer: 40",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The total amount paid to teachers is calculated as follows: (4 teachers * 2 hours per teacher per evening * 4 evenings) * $25 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $2000",
+    "value": 2000.0,
+    "shown": "The total amount paid to teachers is calculated as follows: (4 teachers * 2 hours per teacher per evening * 4 evenings) * $25 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $2000",
+    "part right": false,
+    "says": "Answer: 140",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (4 * 2 * 25 * 4)",
+    "value": 800.0,
+    "shown": "Sum: (4 * 2 * 25 * 4)\nAnswer: 800",
+    "part right": true,
+    "says": "Answer: 440",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from fees over the month is calculated as: 9 students * 10 dollars/student/night * 4 nights = 360 dollars.\n\nFacts used: 3, 5\nAnswer: 360"
+ },
+ {
+  "job": 2,
+  "facts": [
+   34,
+   6,
+   10,
+   2,
+   14,
+   2,
+   22,
+   9
+  ],
+  "right": 312,
+  "out right": 528,
+  "ways": {
+   "newton": {
+    "note": "Each teacher works 2 hours per evening, and there are 6 evenings this month, so each teacher works 2 * 6 = 12 hours. Each hour pays $22, so each teacher earns 12 * $22 = $264. There are 2 teachers, so together they earn 2 * $264 = $528. Facts used: 4, 6, 7. Answer: $528.",
+    "value": 528.0,
+    "shown": "Each teacher works 2 hours per evening, and there are 6 evenings this month, so each teacher works 2 * 6 = 12 hours. Each hour pays $22, so each teacher earns 12 * $22 = $264. There are 2 teachers, so together they earn 2 * $264 = $528. Facts used: 4, 6, 7. Answer: $528.",
+    "part right": true,
+    "says": "Answer: 312",
+    "right": true
+   },
+   "newton + calculator": {
+    "note": "Sum: 2 * 6 * 2 * 22",
+    "value": 528.0,
+    "shown": "Sum: 2 * 6 * 2 * 22\nAnswer: 528",
+    "part right": true,
+    "says": "Answer: 312",
+    "right": true
+   },
+   "philosophy": {
+    "note": "Each teacher works 2 hours per evening, and there are 6 evenings this month, so each teacher works 2 * 6 = 12 hours. Each teacher is paid $22 per hour, so each teacher is paid 12 * $22 = $264 per month. Since there are 2 teachers, the total amount paid to the teachers is 2 * $264 = $528.\n\nFacts used: 4, 6, 7\nAnswer: $528",
+    "value": 528.0,
+    "shown": "Each teacher works 2 hours per evening, and there are 6 evenings this month, so each teacher works 2 * 6 = 12 hours. Each teacher is paid $22 per hour, so each teacher is paid 12 * $22 = $264 per month. Since there are 2 teachers, the total amount paid to the teachers is 2 * $264 = $528.\n\nFacts used: 4, 6, 7\nAnswer: $528",
+    "part right": true,
+    "says": "Answer: 312",
+    "right": true
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (2 * 22 * 2) * 6",
+    "value": 528.0,
+    "shown": "Sum: (2 * 22 * 2) * 6\nAnswer: 528",
+    "part right": true,
+    "says": "Answer: 312",
+    "right": true
+   }
+  },
+  "in note": "The money that comes in from fees over the month is calculated as: 10 students * 14 dollars per student per evening * 6 evenings = 840 dollars.\n\nFacts used: 3, 5, 6\nAnswer: 840"
+ },
+ {
+  "job": 2,
+  "facts": [
+   43,
+   3,
+   15,
+   4,
+   8,
+   4,
+   26,
+   2
+  ],
+  "right": -888,
+  "out right": 1248,
+  "ways": {
+   "newton": {
+    "note": "Total pay for teachers = (4 teachers * 4 hours/teacher/night * 3 nights) * $26/hour = 4 * 4 * 3 * 26 = 624 dollars.\n\nFacts used: 4, 6, 7\nAnswer: 624",
+    "value": 624.0,
+    "shown": "Total pay for teachers = (4 teachers * 4 hours/teacher/night * 3 nights) * $26/hour = 4 * 4 * 3 * 26 = 624 dollars.\n\nFacts used: 4, 6, 7\nAnswer: 624",
+    "part right": false,
+    "says": "Answer: 36",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: (4 * 26 * 4 * 3)",
+    "value": 1248.0,
+    "shown": "Sum: (4 * 26 * 4 * 3)\nAnswer: 1248",
+    "part right": true,
+    "says": "Answer: 0",
+    "right": false
+   },
+   "philosophy": {
+    "note": "To calculate the total pay for the teachers, we multiply the number of teachers by the number of evenings, then by the number of hours each teacher works per evening, and finally by the pay per teacher per hour: 4 teachers * 3 evenings * 4 hours * $26/hour.\n\nFacts used: 4, 2, 6, 7\nAnswer: $3,456",
+    "value": 3456.0,
+    "shown": "To calculate the total pay for the teachers, we multiply the number of teachers by the number of evenings, then by the number of hours each teacher works per evening, and finally by the pay per teacher per hour: 4 teachers * 3 evenings * 4 hours * $26/hour.\n\nFacts used: 4, 2, 6, 7\nAnswer: $3,456",
+    "part right": false,
+    "says": "Answer: 1,764",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (4 * 26 * 4 * 3)",
+    "value": 1248.0,
+    "shown": "Sum: (4 * 26 * 4 * 3)\nAnswer: 1248",
+    "part right": true,
+    "says": "Answer: 0",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from fees over the month is calculated as: 15 students * 8 dollars/student/night * 3 nights = 360 dollars.\n\nFacts used: 3, 5\nAnswer: 360"
+ },
+ {
+  "job": 2,
+  "facts": [
+   37,
+   6,
+   24,
+   3,
+   9,
+   5,
+   25,
+   2
+  ],
+  "right": -954,
+  "out right": 2250,
+  "ways": {
+   "newton": {
+    "note": "The total pay for the teachers is calculated as: 3 teachers * 5 hours/teacher/night * 6 nights/month * $25/hour.\n\nFacts used: 4, 6, 7, 5\nAnswer: $22,500",
+    "value": 22500.0,
+    "shown": "The total pay for the teachers is calculated as: 3 teachers * 5 hours/teacher/night * 6 nights/month * $25/hour.\n\nFacts used: 4, 6, 7, 5\nAnswer: $22,500",
+    "part right": false,
+    "says": "Answer:  $450",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: (3 * 5 * 25 * 6)",
+    "value": 2250.0,
+    "shown": "Sum: (3 * 5 * 25 * 6)\nAnswer: 2250",
+    "part right": true,
+    "says": "Answer: 1296 - 2250 = -1034",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The total amount paid to teachers is calculated as follows: (3 teachers * 5 hours per teacher per evening * 6 evenings) * $25 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $45,000",
+    "value": 45000.0,
+    "shown": "The total amount paid to teachers is calculated as follows: (3 teachers * 5 hours per teacher per evening * 6 evenings) * $25 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $45,000",
+    "part right": false,
+    "says": "Answer: 1296",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (3 * 25 * 5 * 6)",
+    "value": 2250.0,
+    "shown": "Sum: (3 * 25 * 5 * 6)\nAnswer: 2250",
+    "part right": true,
+    "says": "Answer: 1046",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from fees over the month is calculated as: 24 students * 9 dollars per student per evening * 6 evenings this month = 1296 dollars.\n\nFacts used: 3, 5\nAnswer: 1296"
+ },
+ {
+  "job": 2,
+  "facts": [
+   22,
+   3,
+   15,
+   3,
+   8,
+   5,
+   23,
+   6
+  ],
+  "right": -675,
+  "out right": 1035,
+  "ways": {
+   "newton": {
+    "note": "Total pay for teachers = 3 teachers * 3 evenings * 5 hours/teacher/night * $23/hour = $1,365.\nFacts used: 4, 5, 6, 7\nAnswer: $1,365.",
+    "value": 1365.0,
+    "shown": "Total pay for teachers = 3 teachers * 3 evenings * 5 hours/teacher/night * $23/hour = $1,365.\nFacts used: 4, 5, 6, 7\nAnswer: $1,365.",
+    "part right": false,
+    "says": "Answer: 360 - 1365 = -1005.",
+    "right": false
+   },
+   "newton + calculator": {
+    "note": "Sum: (3 * 5 * 23) * 3",
+    "value": 1035.0,
+    "shown": "Sum: (3 * 5 * 23) * 3\nAnswer: 1035",
+    "part right": true,
+    "says": "Answer: 99",
+    "right": false
+   },
+   "philosophy": {
+    "note": "The total amount paid to teachers is calculated as follows: (3 teachers * 5 hours per teacher per evening * 3 evenings) * $23 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $1,755",
+    "value": 1755.0,
+    "shown": "The total amount paid to teachers is calculated as follows: (3 teachers * 5 hours per teacher per evening * 3 evenings) * $23 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $1,755",
+    "part right": false,
+    "says": "Answer: 405",
+    "right": false
+   },
+   "philosophy + calculator": {
+    "note": "Sum: (3 * 5 * 23) * 3",
+    "value": 1035.0,
+    "shown": "Sum: (3 * 5 * 23) * 3\nAnswer: 1035",
+    "part right": true,
+    "says": "Answer: 99",
+    "right": false
+   }
+  },
+  "in note": "The money that comes in from fees over the month is calculated as: 15 students * 8 dollars per student per evening * 3 evenings = 360 dollars.\n\nFacts used: 3, 5\nAnswer: 360"
+ }
+]

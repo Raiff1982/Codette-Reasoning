@@ -296,3 +296,27 @@ trials here. To be run again with corrected copies.)*
   that. The first look suggests giving the arithmetic to Newton or a calculator; not tested.
 - **What a voice says she used is not enough** (14 against 24): the reason the rule keeps some doubt about facts nobody named.
 - Two made-up jobs, one run each; steps within a job hang together, so the test is a little too sure.
+
+## Who should do the arithmetic (2026-12-27, real voices)
+
+`who_does_the_math.py`, rule committed before the runs. 36 new problems.
+
+| Who does the "paid out" part | Part right | Final right |
+|---|---|---|
+| Philosophy (as now) | 16 | 13 |
+| Newton | 19 | 14 |
+| Philosophy + calculator | 19 | 10 |
+| Newton + calculator | 13 | 6 |
+
+**Nothing helped, by the committed rule.** Newton is no better than Philosophy here, and the calculator did not fix it.
+
+What the mistakes were (looked at afterwards, so leads, not results):
+- **The calculator removed the slips, and showed another problem.** Philosophy alone gave 17 wrong numbers that match no product of the facts. With the calculator, 1; but 15
+  sums multiplied in facts that did not belong. Deciding which facts belong is as hard for them as the arithmetic.
+- **The last step cannot say there was a loss.** With both parts right, the final answer was right 43 of 43 times when money was left and 0 of 19 when more was paid than came
+  in (10 of the 36 problems). She subtracts the smaller from the larger and drops the sign. The earlier trial had no losses, so it could not show this. It also made every
+  "final right" column above lower, and unevenly.
+- **The boat job was badly worded by the assistant.** "Hours each crew member works" can fairly be read as hours on each trip. 20 of the 144 answers (all in that job)
+  multiplied by the trips. This lowers all four ways.
+
+**Corrected:** the note above that suggested giving the arithmetic to Newton or a calculator was a guess, and this test does not support it.
