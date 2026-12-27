@@ -18,7 +18,7 @@ What it cannot do: notice a dependency nobody stated, or know that evidence is w
 mean true. Version numbers and dependency tracking are stock ideas (build tools and spreadsheets work this way). Not connected to Codette,
 and not thread-safe. It counts what it is given, so it refuses anything named after her private spaces.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import math
 import time
@@ -53,6 +53,7 @@ class Seen:
     at: float
     basis: tuple                         # (name, text) pairs
     owner: int
+    versions: tuple = field(default=(), repr=False, compare=False)   # (name, the Version or Conclusion it was then) pairs
 
 
 @dataclass(frozen=True)
@@ -108,7 +109,7 @@ class Epistemic:
         """Take this when a thought starts. Names can be evidence or earlier conclusions."""
         if not names:
             raise ValueError("a conclusion has to rest on something")
-        basis = []
+        basis, versions = [], []
         for n in dict.fromkeys(names):
             text = self._text(n)
             if not text:
@@ -116,7 +117,8 @@ class Epistemic:
             if n in self._conclusions and self.why_outdated(n):
                 raise ValueError(f"{n!r} is out of date; look at it again first")
             basis.append((n, text))
-        return Seen(self.tick, self.now(), tuple(basis), id(self))
+            versions.append((n, (self._evidence.get(n) or self._conclusions[n])[-1]))
+        return Seen(self.tick, self.now(), tuple(basis), id(self), tuple(versions))
 
     def conclude(self, name: str, value, seen: Seen) -> bool:
         """Record a conclusion. False if what it rests on changed while it was being worked out; it is kept, and already out of date."""
@@ -155,8 +157,24 @@ class Epistemic:
     def gap(self, name: str) -> float:
         """Seconds between the latest evidence under a conclusion being available and the thought that used it starting."""
         seen = self._conclusions[name][-1].seen
-        used = [[v for v in self._evidence[n] if v.tick <= seen.tick][-1] for n in self._under(name) if n in self._evidence]
-        return max(0.0, seen.at - max(v.available_at for v in used))
+        return max(0.0, seen.at - max(v.available_at for v in self._used(seen)))
+
+    @staticmethod
+    def _used(seen: Seen) -> list:
+        """The evidence a thought really rested on, as it was then, whatever has been redone or learned since.
+        (Found by Jonathan, 2026-12-27: this followed the newest version of each conclusion, so redoing one changed the gap of older ones, or failed.)"""
+        out, done, todo = [], set(), [seen]
+        while todo:
+            s = todo.pop()
+            names = {n for n, _ in s.basis}
+            for n, v in s.versions:
+                if n in names and id(v) not in done:
+                    done.add(id(v))
+                    if isinstance(v, Conclusion):
+                        todo.append(v.seen)
+                    else:
+                        out.append(v)
+        return out
 
     # what if
     def what_if(self, name: str) -> "Epistemic":
@@ -171,6 +189,7 @@ class Epistemic:
         return b
 
     def _under(self, name) -> set:
+        """Everything under a conclusion as things stand now. For what it rested on when it was made, _used()."""
         out, todo = set(), [name]
         while todo:
             n = todo.pop()
