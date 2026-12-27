@@ -320,3 +320,28 @@ What the mistakes were (looked at afterwards, so leads, not results):
   multiplied by the trips. This lowers all four ways.
 
 **Corrected:** the note above that suggested giving the arithmetic to Newton or a calculator was a guess, and this test does not support it.
+
+## Epistemic debt: three versions (2026-12-27, made-up worlds)
+
+`debt.py`, rule committed before the judged seeds. 40 seeds in each of six worlds, the same events for every version. Average total cost, checks and errors together:
+
+| World | No memory | Simple adding | Count once | Future only |
+|---|---|---|---|---|
+| Independent | 6,652 | 4,590 | 6,389 | 4,544 |
+| Repeated | 2,863 | 1,646 | 3,241 | **1,487** |
+| Shared cause, known | 3,094 | 2,613 | 4,793 | **2,496** |
+| Shared cause, hidden | 3,142 | **2,604** | **2,547** | 2,913 |
+| Mixed | 4,086 | 2,720 | 5,184 | **2,541** |
+| Mixed, risks understated by half | 5,561 | 3,128 | 7,782 | **2,792** |
+
+Bold: shown cheaper than at least one of the other two debt versions, and not shown dearer than the other. **None is recommended by the committed rule.**
+
+- **Future only** beat simple adding in four worlds by 4 to 11%, tied in one, and lost where several changes shared a cause nobody had labelled (12% dearer). There it takes five
+  signs of one change for five changes, and so thinks a check protects for less time than it does.
+- **Count once is not enough by itself.** Cost about twice the others in four worlds: a small risk met a thousand times never adds up, so it is never checked. The assistant proposed
+  it as a repair; the test says no.
+- **Simple adding was never far behind and let through the fewest wrong uses of the three** in every world (46 against 392 for future only where causes were hidden). It adds up past losses,
+  which are sunk, yet they turn out to be a fair stand-in for losses still to come. This is the stock "rent or buy" result.
+- All three beat a timer in every world but none came near knowing the truth (967 to 1,416).
+
+Limits: invented rates and costs, risks that are correct or off by a fixed factor, checks that always work. `Verifier(remember=True)` stays as it is.

@@ -1,0 +1,80 @@
+
+independent (timer: every 3 uses)
+  never            cost   56339   checks    277   wrong uses 2802.6
+  every use        cost   18016   checks   6005   wrong uses    0.0
+  timer            cost   10316   checks   2115   wrong uses  195.6
+  no memory        cost    6652   checks    744   wrong uses 1152.0
+  simple adding    cost    4590   checks   1103   wrong uses  266.0
+  count once       cost    6389   checks    754   wrong uses  928.2
+  future only      cost    4544   checks    998   wrong uses  469.0
+  knows the truth  cost    1416   checks    472   wrong uses    0.0
+    simple adding cheaper than count once in 40, dearer in 0, p=2e-12
+    simple adding cheaper than future only in 15, dearer in 25, p=0.2
+    count once cheaper than future only in 0, dearer in 40, p=2e-12
+
+repeated (timer: every 12 uses)
+  never            cost   12634   checks    295   wrong uses  620.0
+  every use        cost   18005   checks   6002   wrong uses    0.0
+  timer            cost    4779   checks    677   wrong uses  142.9
+  no memory        cost    2863   checks    357   wrong uses  297.0
+  simple adding    cost    1646   checks    448   wrong uses   68.6
+  count once       cost    3241   checks    350   wrong uses  336.7
+  future only      cost    1487   checks    454   wrong uses   44.1
+  knows the truth  cost     967   checks    322   wrong uses    0.0
+    simple adding cheaper than count once in 40, dearer in 0, p=2e-12
+    simple adding cheaper than future only in 5, dearer in 35, p=1e-06
+    count once cheaper than future only in 0, dearer in 40, p=2e-12
+
+shared, known (timer: every 5 uses)
+  never            cost   31587   checks    305   wrong uses 1485.0
+  every use        cost   17966   checks   5989   wrong uses    0.0
+  timer            cost    7331   checks   1356   wrong uses  153.5
+  no memory        cost    3094   checks    647   wrong uses  497.4
+  simple adding    cost    2613   checks    830   wrong uses   44.7
+  count once       cost    4793   checks    490   wrong uses  608.9
+  future only      cost    2496   checks    731   wrong uses  103.4
+  knows the truth  cost    1148   checks    383   wrong uses    0.0
+    simple adding cheaper than count once in 40, dearer in 0, p=2e-12
+    simple adding cheaper than future only in 9, dearer in 31, p=0.0007
+    count once cheaper than future only in 0, dearer in 40, p=2e-12
+
+shared, hidden (timer: every 5 uses)
+  never            cost   32405   checks    300   wrong uses 1541.6
+  every use        cost   17968   checks   5989   wrong uses    0.0
+  timer            cost    7394   checks   1352   wrong uses  160.3
+  no memory        cost    3142   checks    642   wrong uses  526.2
+  simple adding    cost    2604   checks    825   wrong uses   45.9
+  count once       cost    2547   checks    692   wrong uses  152.6
+  future only      cost    2913   checks    686   wrong uses  392.1
+  knows the truth  cost    1141   checks    380   wrong uses    0.0
+    simple adding cheaper than count once in 12, dearer in 28, p=0.02
+    simple adding cheaper than future only in 32, dearer in 8, p=0.0002
+    count once cheaper than future only in 36, dearer in 4, p=2e-07
+
+mixed (timer: every 5 uses)
+  never            cost   33173   checks    287   wrong uses 1580.2
+  every use        cost   17996   checks   5999   wrong uses    0.0
+  timer            cost    7381   checks   1345   wrong uses  162.7
+  no memory        cost    4086   checks    553   wrong uses  605.2
+  simple adding    cost    2720   checks    750   wrong uses   99.2
+  count once       cost    5184   checks    473   wrong uses  671.0
+  future only      cost    2541   checks    721   wrong uses  125.4
+  knows the truth  cost    1108   checks    369   wrong uses    0.0
+    simple adding cheaper than count once in 40, dearer in 0, p=2e-12
+    simple adding cheaper than future only in 6, dearer in 34, p=8e-06
+    count once cheaper than future only in 0, dearer in 40, p=2e-12
+
+mixed, understated (timer: every 3 uses)
+  never            cost   49897   checks    307   wrong uses 2427.4
+  every use        cost   17998   checks   5999   wrong uses    0.0
+  timer            cost    9629   checks   2132   wrong uses  154.0
+  no memory        cost    5561   checks    568   wrong uses  940.9
+  simple adding    cost    3128   checks    767   wrong uses  177.7
+  count once       cost    7782   checks    489   wrong uses 1087.0
+  future only      cost    2792   checks    733   wrong uses  209.4
+  knows the truth  cost    1384   checks    461   wrong uses    0.0
+    simple adding cheaper than count once in 40, dearer in 0, p=2e-12
+    simple adding cheaper than future only in 2, dearer in 38, p=1e-09
+    count once cheaper than future only in 0, dearer in 40, p=2e-12
+
+RECOMMENDED by the rule: none

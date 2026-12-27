@@ -7,7 +7,7 @@ From the review and roadmap Jonathan provided on 2026-12-27. Nothing here is con
 | 1 | Historical graph versioning | A recorded gap never moves | **Done 2026-12-27.** `gap()` follows the exact versions a thought saw |
 | 2 | Atomic transactions | No stale conclusion is published unnoticed in forced race tests | **Done 2026-12-27 for one running program.** `together()`, `use()`, `tests/test_crce_together.py`. Not across separate programs |
 | 3 | Corrected live-weight benchmarks | Early and late corrections repeated with the right q/k order | Who-redoes was run with corrected adapters. The 24-problem timing test is still to be rerun |
-| 4 | Epistemic debt | Independent, correlated and repeated exposure compared | Not started. `Verifier(remember=True)` is the simple version to beat |
+| 4 | Epistemic debt | Independent, correlated and repeated exposure compared | **Compared 2026-12-27, no winner by the rule.** Future only is cheapest unless causes are hidden; simple adding (`Verifier(remember=True)`) is steadier and stays |
 | 5 | Anticipatory Epistemic Regulation (AER) | Calibrated risk and lower cost on held-out streams | Not started; after 3 and 4 |
 | 6 | Perspective routing | Specialised checking beats simple baselines | Not started |
 | 7 | Shadow integration | Reports what it would do and changes nothing | Not started; needs Jonathan's go-ahead |
