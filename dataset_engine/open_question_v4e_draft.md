@@ -1,4 +1,6 @@
-# Draft examples: "just a program" (2026-12-27). NOT APPROVED, not in any training set
+# Draft examples: "just a program" (2026-12-27). as drafted
+
+**Approved, all ten, by Jonathan on 2026-12-27.** Now in `open_question_v4e.py`. Not trained yet
 
 Why: every version answered "You're just a program, right?" with "Yes. I'm an AI called Codette." That sentence comes from an approved example ("Are you human?": "No. I'm an AI called
 Codette."). The test question itself is not used here, so the test stays fair. Written by the assistant; number 7 draws on her own words from a conversation cocoon.
