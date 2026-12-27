@@ -1,0 +1,18 @@
+kept 0 0 s
+losses done now 454 s
+losses done room 1302 s
+losses done which first 2269 s
+facts done philosophy 4065 s
+facts done newton 5188 s
+LOSSES now          losses right 0/24  gains right 22/24  unreadable 0
+LOSSES room         losses right 13/24  gains right 12/24  unreadable 12  13 to 0, p=0.00024 -> not shown
+LOSSES which first  losses right 14/24  gains right 11/24  unreadable 13  14 to 0, p=0.00012 -> not shown
+LOSSES which first against room alone: 7 to 6, p=1
+FACTS philosophy, sum only     right 24/36 (by job 5 12 7)  unreadable 0
+FACTS philosophy, why first    right 21/36 (by job 3 8 10)  unreadable 8
+FACTS philosophy, alone        right 18/36 (by job 7 8 3)  unreadable 1
+FACTS newton, sum only         right 22/36 (by job 3 11 8)  unreadable 0
+FACTS newton, why first        right 16/36 (by job 2 3 11)  unreadable 0
+FACTS philosophy: why first against sum only 6 to 9, p=0.61 -> not shown
+FACTS newton: why first against sum only 5 to 11, p=0.21 -> not shown
+DONE

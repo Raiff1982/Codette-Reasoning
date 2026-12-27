@@ -345,3 +345,30 @@ Bold: shown cheaper than at least one of the other two debt versions, and not sh
 - All three beat a timer in every world but none came near knowing the truth (967 to 1,416).
 
 Limits: invented rates and costs, risks that are correct or off by a fixed factor, checks that always work. `Verifier(remember=True)` stays as it is.
+
+## Losses, and choosing which facts belong (2026-12-27, real voices)
+
+`losses_and_facts.py`, rules committed before the run. **Neither repair passes.**
+
+**Losses.** 24 losses and 24 gains, both amounts given already right, only the last step tested:
+
+| Wording | Losses right | Gains right | As first scored |
+|---|---|---|---|
+| Only the answer (as now) | 0 | 22 | 0 and 22 |
+| Room to work | 13 | 19 | 13 and 12 |
+| Which is larger first, then work | 14 | 13 | 14 and 11 |
+
+- **The first scores were wrong, by the assistant's mistake:** the reader took the minus from "$1008 - $180 = $828. Answer: $828". Corrected, and tested. The verdict is the same.
+- **The length limit cut off 25 of the 96 worked answers**, so these numbers are too low. Of the answers that were finished, room to work got 13 of 17 losses and 19 of 19 gains.
+- Room to work is most of the repair. Asking which is larger did not add to it (7 to 6), and in 7 of the 24 losses her first line said money was left before the sum showed it was not.
+- With only the answer, she never once gave a loss. Run again fairly in `losses_again.py`.
+
+**Choosing facts.** 36 problems, a calculator doing the sum:
+
+| | Sum only | Why first |
+|---|---|---|
+| Philosophy | 24 | 21 (8 cut off) |
+| Newton | 22 | 16 |
+
+Saying why first did not help. They go down the whole list of facts, note that a box count "is used to calculate total candles", and then multiply it in. Philosophy working it out alone
+got 18. With the boat job reworded its sums went from 2 to 12 of 12, so much of what looked like choosing badly before was the assistant's wording.
