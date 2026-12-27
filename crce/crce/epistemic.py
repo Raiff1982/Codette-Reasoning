@@ -14,17 +14,35 @@ years of stored conclusions."
 Each conclusion keeps what it rests on, so a change points at the conclusions to look at again, and at no others. If evidence goes back to what it
 was, the conclusion holds again. Nothing is overwritten: history() keeps every version.
 
+Several threads can use it. Every call happens whole; `with clock.together():` makes several calls one step, such as a correction made of two facts. use() checks
+that a conclusion still stands and acts on it with nothing able to change in between. (One lock, a stock way to do this.) It protects one running program, not two.
+
 What it cannot do: notice a dependency nobody stated, or know that evidence is wrong. "current" means nothing it rests on has changed. It does not
-mean true. Version numbers and dependency tracking are stock ideas (build tools and spreadsheets work this way). Not connected to Codette,
-and not thread-safe. It counts what it is given, so it refuses anything named after her private spaces.
+mean true. Version numbers and dependency tracking are stock ideas (build tools and spreadsheets work this way). Not connected to Codette
+yet. It counts what it is given, so it refuses anything named after her private spaces.
 """
 from dataclasses import dataclass, field
+from functools import wraps
 import json
 import math
+import threading
 import time
 from typing import Any, Optional
 
 PRIVATE = ("encrypt", "dream", "khralexi", "nameless", "scratch", "chalk", "hook")   # as reasoning_forge/reach.py
+
+
+class OutOfDate(Exception):
+    """Something was about to be used that no longer stands."""
+
+
+def whole(f):
+    """The call happens in one step, as far as other threads can tell."""
+    @wraps(f)
+    def g(self, *a, **k):
+        with self._lock:
+            return f(self, *a, **k)
+    return g
 
 
 def _same(value) -> str:
@@ -70,6 +88,7 @@ class Conclusion:
 class Epistemic:
     def __init__(self, now=time.time):
         self.now = now
+        self._lock = threading.RLock()
         self.tick = 0
         self.hypothetical = None         # the name of the "what if", when this is one
         self._evidence: dict[str, list[Version]] = {}
@@ -77,7 +96,12 @@ class Epistemic:
         self._owners = {id(self)}
         self._why = {}                   # answers of why_outdated(), forgotten at every change
 
+    def together(self):
+        """with clock.together(): ... makes several calls one step. Keep it short, and never wait in it for another thread that uses this clock."""
+        return self._lock
+
     # evidence
+    @whole
     def learn(self, name: str, value, available_at: Optional[float] = None, true_from: Optional[str] = None) -> bool:
         """Record evidence. True, and epistemic time moves, only if it changes something."""
         self._check(name)
@@ -85,6 +109,7 @@ class Epistemic:
             raise ValueError(f"{name!r} is a conclusion, not evidence")
         return self._record(name, _same(value), available_at, true_from)
 
+    @whole
     def withdraw(self, name: str) -> bool:
         """The evidence no longer stands. What it was is kept."""
         if name not in self._evidence:
@@ -105,6 +130,7 @@ class Epistemic:
         return True
 
     # conclusions
+    @whole
     def look(self, *names: str) -> Seen:
         """Take this when a thought starts. Names can be evidence or earlier conclusions."""
         if not names:
@@ -120,6 +146,7 @@ class Epistemic:
             versions.append((n, (self._evidence.get(n) or self._conclusions[n])[-1]))
         return Seen(self.tick, self.now(), tuple(basis), id(self), tuple(versions))
 
+    @whole
     def conclude(self, name: str, value, seen: Seen) -> bool:
         """Record a conclusion. False if what it rests on changed while it was being worked out; it is kept, and already out of date."""
         self._check(name)
@@ -133,6 +160,7 @@ class Epistemic:
         self._conclusions.setdefault(name, []).append(Conclusion(_same(value), seen, self.now()))
         return not self.why_outdated(name)
 
+    @whole
     def why_outdated(self, name: str) -> tuple:
         """What changed under a conclusion, directly or further down. Empty while it still stands."""
         if name not in self._why:
@@ -140,20 +168,36 @@ class Epistemic:
                                     if self._text(n) != text or n in self._conclusions and self.why_outdated(n))
         return self._why[name]
 
+    @whole
     def outdated(self) -> dict:
         return {n: why for n in self._conclusions if (why := self.why_outdated(n))}
 
+    @whole
     def worth_another_look(self, name: str) -> bool:
         """Never concluded, or something under it changed. Says nothing about whether a first answer was any good."""
         return name not in self._conclusions or bool(self.why_outdated(name))
 
+    @whole
     def get(self, name: str):
         text = self._text(name)
         return json.loads(text) if text else None
 
+    @whole
+    def use(self, name: str, act=None):
+        """The value, or act(value), only if the conclusion still stands. No evidence can arrive between the check and the end of act, so act must be short:
+        sending an answer, not working one out. Raises OutOfDate otherwise, and act is not started."""
+        if name not in self._conclusions:
+            raise OutOfDate(f"{name!r} has not been concluded")
+        if why := self.why_outdated(name):
+            raise OutOfDate(f"{name!r} is out of date: {', '.join(why)} changed")
+        value = self.get(name)
+        return value if act is None else act(value)
+
+    @whole
     def history(self, name: str) -> tuple:
         return tuple(self._evidence.get(name) or self._conclusions[name])
 
+    @whole
     def gap(self, name: str) -> float:
         """Seconds between the latest evidence under a conclusion being available and the thought that used it starting."""
         seen = self._conclusions[name][-1].seen
@@ -177,6 +221,7 @@ class Epistemic:
         return out
 
     # what if
+    @whole
     def what_if(self, name: str) -> "Epistemic":
         """A separate line of events starting from here. Nothing in it can come back as something that happened."""
         self._check(name)

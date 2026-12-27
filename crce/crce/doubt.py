@@ -21,7 +21,7 @@ from dataclasses import replace
 import math
 
 from .dependencies import OUTDATED, UNCERTAIN, UNKNOWN, Dependencies
-from .epistemic import Epistemic, Seen, _same
+from .epistemic import Epistemic, Seen, _same, whole
 
 OWN = 10                                         # a plain choice, not measured
 
@@ -30,7 +30,7 @@ class CalibratedDoubt:
     def __init__(self, clock: Epistemic, accept: float = .05, calibrator=None):
         if not math.isfinite(accept) or not 0 <= accept < 1:
             raise ValueError("accept is a share from 0 up to 1")
-        self.clock, self.accept, self.deps = clock, accept, Dependencies(clock)
+        self.clock, self.accept, self.deps, self._lock = clock, accept, Dependencies(clock), clock.together()
         self._last: dict[str, tuple] = {}        # conclusion -> (what it was shown, its answer)
         self._named: dict[tuple, list] = {}      # (conclusion, named thing) -> [times the answer moved, times it alone changed]
         self._silent: dict[tuple, int] = {}      # (conclusion, unnamed thing) -> times it changed and nothing moved
@@ -41,6 +41,7 @@ class CalibratedDoubt:
         self.reliability: dict[str, float] = {}  # source -> how often what it reports is right, if known; anything else counts as 1
         self._cache = None
 
+    @whole
     def conclude(self, name: str, value, shown: Seen, named, always: bool = False) -> bool:
         """shown: everything in front of the thought, from clock.look() when it started. named: the part it is said to rest on."""
         basis, named = dict(shown.basis), set(named)
@@ -93,6 +94,7 @@ class CalibratedDoubt:
         mine = sum((1 - (m + .5) / (n + 1)) ** k for m, n in own[name]) / len(own[name])
         return (seen * mine + OWN * quiet[k]) / (seen + OWN)
 
+    @whole
     def matters(self) -> float:
         """Estimated share of unnamed things that matter. Things hardly tested yet count for little either way."""
         if self._cache is None:
@@ -101,6 +103,7 @@ class CalibratedDoubt:
             self._share = min(1.0, (len(self._found) + 1) / (len(self._found) + tested + 2))
         return self._share
 
+    @whole
     def doubt(self, name: str, thing: str) -> float:
         """How likely it still is that this unnamed thing matters to this conclusion."""
         if (name, thing) in self._found:
@@ -109,10 +112,12 @@ class CalibratedDoubt:
             return self.calibrator(self.calibrator.features(self, name, thing))
         return self.stated(name, thing)
 
+    @whole
     def untested(self) -> list:
         """Every (conclusion, thing) still in doubt, for picking spot checks at random."""
         return [i for i in self._silent if i not in self._found]
 
+    @whole
     def checked(self, name: str, thing: str, moved: bool):
         """The outcome of a spot check: the thing was changed on purpose. Teaches the calibrator if it is one that keeps learning."""
         if hasattr(self.calibrator, "learn"):
@@ -121,16 +126,19 @@ class CalibratedDoubt:
             self._found.add((name, thing))
             self._cache = None
 
+    @whole
     def stated(self, name: str, thing: str) -> float:
         """The same before calibration."""
         p, q = self.matters(), self._quiet(name, self._silent[name, thing])
         return p * q / (p * q + 1 - p) if p < 1 else 1.0
 
+    @whole
     def recheck(self, name: str) -> bool:
         s = self.deps.status(name)
         return s.state == OUTDATED or s.state == UNCERTAIN and any(
             kind != UNKNOWN or name in self._always or self.doubt(name, n) > self.accept for kind, n in s.because)
 
+    @whole
     def set_aside(self, name: str) -> dict:
         """What is no longer rechecked for this conclusion, and how much doubt is left about each."""
         if name in self._always:
