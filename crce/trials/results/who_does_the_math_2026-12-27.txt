@@ -1,0 +1,12 @@
+kept from before 0
+done newton 1254 s
+done philosophy 2082 s
+Newton's money-in part right 32/36
+philosophy               part right 16/36 (by job 7 6 3)  final right 13/36  unreadable 0
+newton                   part right 19/36 (by job 10 1 8)  final right 14/36  unreadable 0  against philosophy 6 to 5, p=1 -> not shown
+philosophy + calculator  part right 19/36 (by job 6 2 11)  final right 10/36  unreadable 0  against philosophy 3 to 6, p=0.51 -> not shown
+newton + calculator      part right 13/36 (by job 4 1 8)  final right  6/36  unreadable 0  against philosophy 2 to 9, p=0.065 -> not shown
+   newton against philosophy + calculator: 4 to 0, p=0.12
+   newton against newton + calculator: 8 to 0, p=0.0078
+   philosophy + calculator against newton + calculator: 5 to 1, p=0.22
+DONE 2749

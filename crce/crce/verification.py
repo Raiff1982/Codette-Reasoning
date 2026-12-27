@@ -11,6 +11,7 @@ risk once what the check finds has been put right; a check that nobody acts on c
 "rent until you have paid the price of buying" rule.) Deferred is never the same as verified: `unverified()` lists what is waiting.
 """
 import math
+import threading
 
 
 def verification_value(risk_before: float, expected_risk_after: float, error_cost: float, verification_cost: float) -> float:
@@ -24,7 +25,7 @@ def verification_value(risk_before: float, expected_risk_after: float, error_cos
 
 class Verifier:
     def __init__(self, remember: bool = False):
-        self.remember, self._waiting = remember, {}
+        self.remember, self._waiting, self._lock = remember, {}, threading.Lock()
 
     def should_verify(self, name: str, risk: float, error_cost: float, verification_cost: float, catches: float = 1.0, safety: bool = False) -> bool:
         """catches: the share of errors this check finds. Safety comes first and is never weighed; anything unreadable about the numbers raises, so a
@@ -34,15 +35,18 @@ class Verifier:
         if not 0 <= catches <= 1:
             raise ValueError("catches is a share from 0 to 1")
         value = verification_value(risk, risk * (1 - catches), error_cost, verification_cost)
-        carried = self._waiting.get(name, 0.0)
-        if value + (carried if self.remember else 0.0) > 0:
-            return True
-        self._waiting[name] = carried + risk * catches * error_cost
-        return False
+        with self._lock:
+            carried = self._waiting.get(name, 0.0)
+            if value + (carried if self.remember else 0.0) > 0:
+                return True
+            self._waiting[name] = carried + risk * catches * error_cost
+            return False
 
     def verified(self, name: str):
-        self._waiting.pop(name, None)
+        with self._lock:
+            self._waiting.pop(name, None)
 
     def unverified(self) -> dict:
         """Conclusions used without a check since the last one, and the expected cost that has built up."""
-        return dict(self._waiting)
+        with self._lock:
+            return dict(self._waiting)

@@ -16,7 +16,7 @@ training, which nothing here can list.
 from dataclasses import dataclass
 from typing import Callable, Optional
 
-from .epistemic import Epistemic, Seen, _same
+from .epistemic import Epistemic, Seen, _same, whole
 
 NO_KNOWN_CHANGE, OUTDATED, UNCERTAIN = "no known change", "outdated", "uncertain"
 DIRECT, DERIVED, CONDITIONAL, NEGATIVE, TEMPORAL, UNKNOWN = "direct", "derived", "conditional", "negative", "temporal", "unknown"
@@ -44,10 +44,11 @@ def upper(found: int, tried: int) -> float:
 
 class Dependencies:
     def __init__(self, clock: Epistemic):
-        self.clock = clock
+        self.clock, self._lock = clock, clock.together()     # one lock for both, so a conclusion and what it rests on appear together
         self._more: dict[str, dict] = {}
         self.tried = self.found = 0              # tests of things that were shown but not named
 
+    @whole
     def conclude(self, name: str, value, named: Seen, *, shown: Optional[Seen] = None, assuming: Optional[dict] = None, absent=(), good_until: Optional[float] = None) -> bool:
         """named: what it is said to rest on. shown: everything that was in front of the thought. Both taken with clock.look() when it started."""
         self.clock._check(name)
@@ -63,8 +64,9 @@ class Dependencies:
         """Test each thing that was shown but not named: answer(everything shown, with that one thing changed). others = {name: [values to try]}.
 
         answer must be steady: asked the same thing twice, it has to say the same. That is checked first, `repeat` times."""
-        m = self._more[name]
-        seen = {n: self._json(t) for n, t in (*self.clock.history(name)[-1].seen.basis, *m["shown"].items())}
+        with self._lock:                         # only to read and to write down; a voice may take minutes to answer, and evidence must not wait for it
+            m = self._more[name]
+            seen = {n: self._json(t) for n, t in (*self.clock.history(name)[-1].seen.basis, *m["shown"].items())}
         before = _same(answer(dict(seen)))
         if any(_same(answer(dict(seen))) != before for _ in range(repeat)):
             raise ValueError("the answer changes by itself, so a test would show nothing")
@@ -73,14 +75,17 @@ class Dependencies:
             if not values:
                 continue
             moved = any(_same(answer({**seen, n: v})) != before for v in values)
-            m["found" if moved else "clear"][n] = m["shown"][n]
-            self.tried, self.found = self.tried + 1, self.found + moved
+            with self._lock:
+                m["found" if moved else "clear"][n] = m["shown"][n]
+                self.tried, self.found = self.tried + 1, self.found + moved
         return tuple(m["found"])
 
+    @whole
     def missed(self) -> Optional[tuple]:
         """Of the things shown but not named, what share turned out to matter? Only from tests made; None before any."""
         return (self.found / self.tried, upper(self.found, self.tried)) if self.tried else None
 
+    @whole
     def status(self, name: str, _done: Optional[dict] = None) -> Status:
         c, m, done = self.clock, self._more[name], {} if _done is None else _done
         kind = lambda n: DERIVED if n in c._conclusions else DIRECT
@@ -101,6 +106,7 @@ class Dependencies:
         unchecked = tuple(n for n in m["shown"] if n not in m["found"] and n not in m["clear"])
         return Status(OUTDATED if broken else UNCERTAIN if doubt else NO_KNOWN_CHANGE, tuple(broken or doubt), unchecked, self.missed())
 
+    @whole
     def recheck(self, name: str, accept: float = 0.0) -> bool:
         """Outdated, or something unnamed and untested changed and the share of such things that matter could be above `accept`."""
         s = self.status(name)

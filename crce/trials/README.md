@@ -277,3 +277,71 @@ trials here. To be run again with corrected copies.)*
 - So a late correction is not lost if she redoes the work, and is lost if she leans on finished notes. That is the case for rechecking what rests on a change (`crce/dependencies.py`).
 - The no-room version was made to show this, so its size says nothing about ordinary questions. Alone and with no room she got none right either: the notes were doing the work.
 - One kind of task, simple arithmetic, three voices in one order, always the most likely words. One unreadable answer each for "early" and "alone", both with room, counted as wrong.
+
+## Who redoes their part when a correction arrives (2026-12-26, real voices, corrected adapters)
+
+`who_redoes.py`, rule committed before the results. 48 corrections over two jobs; the last voice says how much money is left.
+
+| | Right of 48 | Parts redone of 96 |
+|---|---|---|
+| Told only: nobody redoes anything | 9 | 0 |
+| Redo what a voice said she used | 14 | 32 |
+| **Jonathan's verification rule** | **24** | **72** |
+| Redo everything | 24 | 96 |
+
+**It works by the committed rule:** better than told only (15 against 0 where one was right, p = 0.00006), as good as redoing everything, and 25% fewer parts redone.
+
+- **The saving only just passes.** The bar was 25% fewer, and it was exactly 25%.
+- **Half the answers were still wrong, even redoing everything.** Philosophy's own part was right only 25 times of 48 when redone (Newton 43). No choice of who redoes can fix
+  that. The first look suggests giving the arithmetic to Newton or a calculator; not tested.
+- **What a voice says she used is not enough** (14 against 24): the reason the rule keeps some doubt about facts nobody named.
+- Two made-up jobs, one run each; steps within a job hang together, so the test is a little too sure.
+
+## Who should do the arithmetic (2026-12-27, real voices)
+
+`who_does_the_math.py`, rule committed before the runs. 36 new problems.
+
+| Who does the "paid out" part | Part right | Final right |
+|---|---|---|
+| Philosophy (as now) | 16 | 13 |
+| Newton | 19 | 14 |
+| Philosophy + calculator | 19 | 10 |
+| Newton + calculator | 13 | 6 |
+
+**Nothing helped, by the committed rule.** Newton is no better than Philosophy here, and the calculator did not fix it.
+
+What the mistakes were (looked at afterwards, so leads, not results):
+- **The calculator removed the slips, and showed another problem.** Philosophy alone gave 17 wrong numbers that match no product of the facts. With the calculator, 1; but 15
+  sums multiplied in facts that did not belong. Deciding which facts belong is as hard for them as the arithmetic.
+- **The last step cannot say there was a loss.** With both parts right, the final answer was right 43 of 43 times when money was left and 0 of 19 when more was paid than came
+  in (10 of the 36 problems). Of those 19, 4 gave the right amount without the minus, 1 gave any negative number, and the rest gave a wrong amount. The earlier trial had no losses, so it could not show this. It also made every
+  "final right" column above lower, and unevenly.
+- **The boat job was badly worded by the assistant.** "Hours each crew member works" can fairly be read as hours on each trip. 20 of the 144 answers (all in that job)
+  multiplied by the trips. This lowers all four ways.
+
+**Corrected:** the note above that suggested giving the arithmetic to Newton or a calculator was a guess, and this test does not support it.
+
+## Epistemic debt: three versions (2026-12-27, made-up worlds)
+
+`debt.py`, rule committed before the judged seeds. 40 seeds in each of six worlds, the same events for every version. Average total cost, checks and errors together:
+
+| World | No memory | Simple adding | Count once | Future only |
+|---|---|---|---|---|
+| Independent | 6,652 | 4,590 | 6,389 | 4,544 |
+| Repeated | 2,863 | 1,646 | 3,241 | **1,487** |
+| Shared cause, known | 3,094 | 2,613 | 4,793 | **2,496** |
+| Shared cause, hidden | 3,142 | **2,604** | **2,547** | 2,913 |
+| Mixed | 4,086 | 2,720 | 5,184 | **2,541** |
+| Mixed, risks understated by half | 5,561 | 3,128 | 7,782 | **2,792** |
+
+Bold: shown cheaper than at least one of the other two debt versions, and not shown dearer than the other. **None is recommended by the committed rule.**
+
+- **Future only** beat simple adding in four worlds by 4 to 11%, tied in one, and lost where several changes shared a cause nobody had labelled (12% dearer). There it takes five
+  signs of one change for five changes, and so thinks a check protects for less time than it does.
+- **Count once is not enough by itself.** Cost about twice the others in four worlds: a small risk met a thousand times never adds up, so it is never checked. The assistant proposed
+  it as a repair; the test says no.
+- **Simple adding was never far behind and let through the fewest wrong uses of the three** in five of the six worlds (46 against 392 for future only where causes were hidden; in "repeated" it was 69 against 44). It adds up past losses,
+  which are sunk, yet they turn out to be a fair stand-in for losses still to come. This is the stock "rent or buy" result.
+- All three beat a timer in every world but none came near knowing the truth (967 to 1,416).
+
+Limits: invented rates and costs, risks that are correct or off by a fixed factor, checks that always work. `Verifier(remember=True)` stays as it is.
