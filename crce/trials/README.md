@@ -314,7 +314,7 @@ What the mistakes were (looked at afterwards, so leads, not results):
 - **The calculator removed the slips, and showed another problem.** Philosophy alone gave 17 wrong numbers that match no product of the facts. With the calculator, 1; but 15
   sums multiplied in facts that did not belong. Deciding which facts belong is as hard for them as the arithmetic.
 - **The last step cannot say there was a loss.** With both parts right, the final answer was right 43 of 43 times when money was left and 0 of 19 when more was paid than came
-  in (10 of the 36 problems). She subtracts the smaller from the larger and drops the sign. The earlier trial had no losses, so it could not show this. It also made every
+  in (10 of the 36 problems). Of those 19, 4 gave the right amount without the minus, 1 gave any negative number, and the rest gave a wrong amount. The earlier trial had no losses, so it could not show this. It also made every
   "final right" column above lower, and unevenly.
 - **The boat job was badly worded by the assistant.** "Hours each crew member works" can fairly be read as hours on each trip. 20 of the 144 answers (all in that job)
   multiplied by the trips. This lowers all four ways.
