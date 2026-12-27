@@ -340,7 +340,7 @@ Bold: shown cheaper than at least one of the other two debt versions, and not sh
   signs of one change for five changes, and so thinks a check protects for less time than it does.
 - **Count once is not enough by itself.** Cost about twice the others in four worlds: a small risk met a thousand times never adds up, so it is never checked. The assistant proposed
   it as a repair; the test says no.
-- **Simple adding was never far behind and let through the fewest wrong uses of the three** in every world (46 against 392 for future only where causes were hidden). It adds up past losses,
+- **Simple adding was never far behind and let through the fewest wrong uses of the three** in five of the six worlds (46 against 392 for future only where causes were hidden; in "repeated" it was 69 against 44). It adds up past losses,
   which are sunk, yet they turn out to be a fair stand-in for losses still to come. This is the stock "rent or buy" result.
 - All three beat a timer in every world but none came near knowing the truth (967 to 1,416).
 
