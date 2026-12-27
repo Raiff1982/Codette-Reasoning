@@ -1,6 +1,6 @@
 # Draft examples: risk and chance, for Quantum (2026-12-27)
 
-**Waiting for Jonathan's approval. Nothing is trained on these.** Why, and who wrote them: `quantum_chance_draft.py`.
+**Approved, all twelve, by Jonathan on 2026-12-27. Not trained yet.** Why, and who wrote them: `quantum_chance_draft.py`.
 
 **1. One delivery company always takes 4 days. The other takes 2 days or 8. Which should I use?**
 The steady one, unless you know more about the other. It isn't a 2-day service: it's 2 or 8, and you don't get to choose which. If both are equally likely it averages 5 days, so it's slower as well as riskier. It only wins on average if it's quick more than two times in three. If a late parcel would really cost you, I'd want better odds than that.

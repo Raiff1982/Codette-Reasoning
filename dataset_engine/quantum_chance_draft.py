@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Draft examples for the Quantum perspective: risk and chance in everyday questions. (2026-12-27) NOT APPROVED YET, nothing is trained on them.
+"""Examples for the Quantum perspective: risk and chance in everyday questions. Jonathan approved all twelve on 2026-12-27. Nothing is trained on them yet.
 
 Why: in the second round of blind picks both versions said "take the 20-minute route" about a route that takes 20 or 50 minutes, and both read "right 95% of the time" without asking
 how common the illness is. Quantum's July set has one example of the second kind (it says "rare" in the question) and none that compares something steady with something that varies.
 Written by the assistant. 7, 10 and 11 are well-known textbook questions. Sums are checked in tests/test_quantum_chance_draft.py. The blind-pick questions are not used.
+
+The next set is the 50 July examples as they were, then these: v4b/quantum_v4b.jsonl. Training waits for the check that adapters reach her on OpenVINO.
+Number 1 is close to the two-routes question, so whether she learned the idea has to be tested on new questions.
 """
-APPROVED: set[int] = set()   # Jonathan decides, example by example
+import json
+from pathlib import Path
+
+HERE = Path(__file__).parent
+APPROVED: set[int] = set(range(1, 13))   # Jonathan, 2026-12-27: "approve all twelve Quantum examples"
 
 # (question, reply), numbered from 1
 EXAMPLES = [
@@ -25,10 +32,17 @@ EXAMPLES = [
 
 
 def draft():
-    out = ["# Draft examples: risk and chance, for Quantum (2026-12-27)", "", "**Waiting for Jonathan's approval. Nothing is trained on these.** Why, and who wrote them: `quantum_chance_draft.py`.", ""]
+    out = ["# Draft examples: risk and chance, for Quantum (2026-12-27)", "", "**Approved, all twelve, by Jonathan on 2026-12-27. Not trained yet.** Why, and who wrote them: `quantum_chance_draft.py`.", ""]
     return "\n".join(out + [f"**{i}. {q}**\n{a}\n" for i, (q, a) in enumerate(EXAMPLES, 1)])
 
 
+def rows():
+    """The July rows unchanged, then the approved ones with the same training instructions."""
+    july = [json.loads(x) for x in (HERE / "v4" / "quantum_reasoning.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    system = july[0]["messages"][0]
+    return july + [{"messages": [system, {"role": "user", "content": q}, {"role": "assistant", "content": a}]} for i, (q, a) in enumerate(EXAMPLES, 1) if i in APPROVED]
+
+
 if __name__ == "__main__":
-    from pathlib import Path
-    Path(__file__).with_name("quantum_chance_draft.md").write_text(draft(), encoding="utf-8")
+    (HERE / "quantum_chance_draft.md").write_text(draft(), encoding="utf-8")
+    (HERE / "v4b" / "quantum_v4b.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows()), encoding="utf-8")

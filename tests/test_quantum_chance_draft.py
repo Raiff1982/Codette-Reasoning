@@ -31,6 +31,12 @@ def test_no_test_question_or_july_question_is_used():
     assert not any(re.search(r"\broute|commute|tested positive|came back positive", q, re.I) for q, _ in d.EXAMPLES)
 
 
-def test_only_approved_numbers_and_the_draft_matches():
-    assert d.APPROVED <= set(range(1, 13))
+def test_the_next_set_is_july_unchanged_plus_what_was_approved():
+    read = lambda p: [json.loads(x) for x in (ROOT / p).read_text(encoding="utf-8").splitlines() if x.strip()]
+    july, new = read("dataset_engine/v4/quantum_reasoning.jsonl"), read("dataset_engine/v4b/quantum_v4b.jsonl")
+    assert d.APPROVED == set(range(1, 13)) and new == d.rows() and new[:50] == july and len(new) == 62
+    assert [(r["messages"][1]["content"], r["messages"][2]["content"]) for r in new[50:]] == d.EXAMPLES
+
+
+def test_the_draft_matches():
     assert (ROOT / "dataset_engine/quantum_chance_draft.md").read_text(encoding="utf-8") == d.draft()
