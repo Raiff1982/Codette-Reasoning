@@ -1,0 +1,3 @@
+room {'early': (21, 'outdated', 0, 'unreadable', 1), 'late': (18, 'outdated', 3, 'unreadable', 0), 'fresh': (21, 'outdated', 0, 'unreadable', 1)} only early 6, only late 3, p=0.51
+no room {'early': (23, 'outdated', 0, 'unreadable', 0), 'late': (0, 'outdated', 6, 'unreadable', 0), 'fresh': (0, 'outdated', 0, 'unreadable', 0)} only early 23, only late 0, p=2.4e-07
+both notes word for word the same {'early': 16, 'late': 3}

@@ -81,9 +81,10 @@ def said(text):
     v = W.number(text)
     if v is None:
         return None
-    line = [x for x in text.strip().split("\n") if re.search(r"[Aa]nswer", x)][-1:] or [text]
-    minus = re.search(r"-\s*\$?\s*\d|[−–]\s*\$?\s*\d|\bshort\b|\bloss\b|\blost\b|\bowe", line[0], re.I)
-    return -abs(v) if minus and not re.search(r"\bnot short\b|\bno loss\b", line[0], re.I) else v
+    # Corrected 2026-12-27, after the first run: only what follows the last "Answer:" counts. "$1008 - $180 = $828. Answer: $828" on one line was read as -828.
+    end = re.split(r"[Aa]nswer:", text)[-1].strip().split("\n")[0]
+    minus = re.search(r"[-−–]\s*\$?\s*\d|\bshort\b|\bloss\b|\blost\b|\bowe", end, re.I)
+    return -abs(v) if minus and not re.search(r"\bnot short\b|\bno loss\b", end, re.I) else v
 
 
 def losses(ask, items, say=print):

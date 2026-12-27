@@ -1,0 +1,1674 @@
+{
+ "losses": [
+  {
+   "job": 0,
+   "facts": [
+    7,
+    3,
+    13,
+    46,
+    4,
+    7,
+    9,
+    15
+   ],
+   "right": 49,
+   "says": {
+    "now": "Answer: 49",
+    "room": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: $364 (total revenue) - $315 (helpers' pay) = $49. \n\nAnswer: $49",
+    "which first": "The money that came in from selling all the candles is larger than what was paid out to the helpers, so they are not short. \n\nTo find the total money that came in, multiply the number of candles by the price per candle: 7 boxes * 13 candles per box * $4 per candle = 364. This is correct. To find the total paid out to the helpers, multiply the number of helpers by their hourly wage by the number of hours worked: 3 helpers * $15 per hour * 7 hours = 315. Since the money that came in is $364 and the money paid out is $315,"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    8,
+    3,
+    18,
+    41,
+    7,
+    6,
+    25,
+    10
+   ],
+   "right": 828,
+   "says": {
+    "now": "Answer: 828",
+    "room": "Total earnings from selling all candles: $1008. Total paid to helpers: $180. Money left after paying them: $1008 - $180 = $828. Answer: $828.",
+    "which first": "The money that came in from selling all the candles is larger than what was paid out to the helpers, so they are not short. \n\nTo find the difference, subtract the amount paid out from the amount taken in: 1008 - 180 = 828. \n\nAnswer: 828"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    8,
+    2,
+    11,
+    51,
+    7,
+    3,
+    15,
+    10
+   ],
+   "right": 556,
+   "says": {
+    "now": "Answer: 556",
+    "room": "Total earnings from selling all candles: $616. Total paid to helpers: $60. Money left after paying them: $616 - $60 = $556. Answer: $556.",
+    "which first": "The money that came in from selling all the candles is larger than what was paid out to the helpers, so they are not short. \n\nTo find the total money that came in, multiply the number of candles by the price per candle: 8 boxes * 11 candles per box * $7 per candle = 616. This is the same as the worked-out answer. To find the total paid out to the helpers, multiply the number of helpers by their hourly wage by the number of hours worked: 2 helpers * $10 per hour * 3 hours per helper = 60. The difference between the two is the money left over"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    7,
+    5,
+    13,
+    51,
+    3,
+    7,
+    28,
+    10
+   ],
+   "right": -77,
+   "says": {
+    "now": "Answer: 77",
+    "room": "Revenue from selling all candles is $3 * 7 * 13 * 7 = $2739. The helpers' total pay is $10 * 5 * 7 = $350. Money left after paying them is $2739 - $350 = $2389. Answer: $2389",
+    "which first": "The money that came in from selling all the candles is larger than what was paid out to the helpers, so they are not short. \n\nTo find the total money that came in, multiply the number of candles by the price per candle: 7 boxes * 13 candles per box * $3 per candle = 273. This is correct. To find the total paid out to the helpers, multiply the number of helpers by their hourly wage by the number of hours worked: 5 helpers * $10 per hour * 7 hours = 350. Since the total paid out is larger than the total money that came in, the stall is"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    11,
+    4,
+    19,
+    40,
+    3,
+    8,
+    5,
+    9
+   ],
+   "right": 339,
+   "says": {
+    "now": "Answer: 339",
+    "room": "The money left after paying the helpers is the total revenue minus their wages: 627 - 288 = 339. \nThe stall has been running for 5 years, which might be a long time for a small operation, and it has 40 visitors yesterday, which is a decent number, but it doesn't change the math. \nAnswer: 339",
+    "which first": "The money that came in from selling all the candles is larger than what was paid to the helpers, so they are not short. \n\nTo find the total money that came in, multiply the number of candles by the price per candle: 11 boxes * 19 candles per box * $3 per candle = 627. This is correct. To find the total paid to the helpers, multiply the number of helpers by their hourly wage by the number of hours worked: 4 helpers * $9 per hour * 8 hours per helper = 288. This is also correct. The difference between the two is the money left: 627 -"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    8,
+    2,
+    12,
+    90,
+    7,
+    7,
+    8,
+    14
+   ],
+   "right": 476,
+   "says": {
+    "now": "Answer: 476",
+    "room": "Revenue from selling all candles is $672. The helpers' total pay is $196. Subtracting their pay from the revenue gives the remaining money: $672 - $196 = $476. Answer: $476.",
+    "which first": "The money that came in from selling all the candles is larger than what was paid out to the helpers, so they are not short. \n\nTo find the difference, first calculate the total money that came in: 672. Then subtract the total paid out to the helpers: 196. The difference is 476. \n\nAnswer: 476"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    14,
+    2,
+    14,
+    65,
+    6,
+    8,
+    30,
+    9
+   ],
+   "right": 1032,
+   "says": {
+    "now": "Answer: 1032",
+    "room": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 1176 - 144 = 1032. \nThe conflict is between the question's shape (brief) and the calculation's complexity \u2014 the calculation is not complex, so the shape wins. \nAnswer: 1032",
+    "which first": "The money that came in from selling all the candles is larger than what was paid out to the helpers, so they are not short. \n\nTo find the total money left, subtract the helpers' pay from the total income: 1176 (income) - 144 (helpers' pay) = 1032. \n\nAnswer: 1032"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    11,
+    5,
+    11,
+    47,
+    4,
+    8,
+    21,
+    12
+   ],
+   "right": 4,
+   "says": {
+    "now": "Answer: 4",
+    "room": "The money left after paying the helpers is the total revenue minus their wages: 484 - 480 = 4. \n\nAnswer: 4",
+    "which first": "The money that came in from selling all the candles is larger than what was paid to the helpers, so they are short. \n\nTo find the difference, calculate the total money made from selling all the candles ($484) and subtract the total paid to the helpers ($480). The calculation is 484 - 480 = 4. \n\nAnswer: -4"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    7,
+    3,
+    9,
+    40,
+    6,
+    3,
+    5,
+    9
+   ],
+   "right": 297,
+   "says": {
+    "now": "Answer: 297",
+    "room": "The money left after paying the helpers is the total revenue minus their wages: 378 - 81 = 297. \nThe stall has been running for 5 years, which might be a long time for a small business to stay afloat without significant growth or decline. \nAnswer: 297",
+    "which first": "The money that came in from selling all the candles is larger than what was paid out to the helpers, so they are not short. \n\nTo find the total money that came in, multiply the number of candles by the price per candle: 7 boxes * 9 candles per box * $6 per candle = 378. This is correct. To find the total paid out to the helpers, multiply the number of helpers by their hourly wage by the number of hours worked: 3 helpers * $9 per hour * 3 hours per helper = 81. Since the money that came in is larger, the difference is the money left:"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    8,
+    4,
+    8,
+    47,
+    3,
+    6,
+    24,
+    15
+   ],
+   "right": -168,
+   "says": {
+    "now": "Answer: 168",
+    "room": "Revenue from selling all candles is $192. The helpers' total pay is $360. Subtracting the pay from revenue: $192 - $360 = -$168. The stall is short $168. \n\nAnswer: -$168",
+    "which first": "The money that came in from selling all the candles is larger than what was paid out to the helpers, so they are not short. \n\nTo find the difference, subtract the helpers' pay from the revenue: 192 (revenue) - 360 (helpers' pay) = -168. \n\nAnswer: -168"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    6,
+    4,
+    16,
+    45,
+    3,
+    7,
+    21,
+    14
+   ],
+   "right": -104,
+   "says": {
+    "now": "Answer: 104",
+    "room": "Revenue from selling all candles is $288. The helpers' total pay is $392. Subtracting the pay from the revenue gives the money left: $288 - $392 is incorrect, the correct calculation is $288 - $392 is negative, which means the stall is in debt.",
+    "which first": "The money that came in from selling all the candles is larger than what was paid to the helpers, so they are short. \n\nTo find the difference, subtract the total paid to helpers from the total income: 288 (income) - 392 (helpers' pay) = -104. \n\nAnswer: -104"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    10,
+    4,
+    9,
+    85,
+    4,
+    7,
+    5,
+    15
+   ],
+   "right": -60,
+   "says": {
+    "now": "Answer: 60",
+    "room": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: $360 (total revenue) - $420 (helpers' pay) = -$60. Since you can't have negative money, this calculation indicates the stall is operating at a loss.",
+    "which first": "The money that came in from selling all the candles is larger than what was paid to the helpers, so they are short. \n\nTo find the difference, calculate the total money made from selling all the candles ($360) and subtract the total paid to the helpers ($420). The stall is short $60. \nAnswer: -$60"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    6,
+    5,
+    16,
+    61,
+    3,
+    8,
+    22,
+    13
+   ],
+   "right": -232,
+   "says": {
+    "now": "Answer: 32",
+    "room": "Revenue from selling all candles is $288. The helpers' total pay is $520. Subtracting the pay from the revenue gives the remaining money: $288 - $520 = -$232. The stall is in the red. Answer: -$232",
+    "which first": "The money that came in from selling all the candles is larger than what was paid to the helpers, so they are short. \n\nTo find the difference, subtract the total paid to helpers from the total money that came in: 288 (total from selling candles) - 520 (total paid to helpers) = -232. \n\nAnswer: -232"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    12,
+    5,
+    9,
+    81,
+    3,
+    5,
+    29,
+    16
+   ],
+   "right": -76,
+   "says": {
+    "now": "Answer: 76",
+    "room": "Revenue from selling all candles is $324. Helpers' total pay is $400. Subtracting the pay from revenue: $324 - $400 = -$76. The stall made a loss, so there is -$76 left after paying them. Answer: -$76",
+    "which first": "The money that came in from selling all the candles is larger than what was paid out to the helpers, so they are not short. \n\nTo find the total money that came in, multiply the number of candles by the price per candle: 12 boxes * 9 candles per box * $3 per candle = 324. This is correct. To find the total paid out to the helpers, multiply the number of helpers by their hourly wage by the number of hours worked: 5 helpers * $16 per hour * 5 hours per helper = 400. Since the total paid out is larger than the total money that came in, the"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    7,
+    5,
+    10,
+    59,
+    3,
+    5,
+    21,
+    12
+   ],
+   "right": -90,
+   "says": {
+    "now": "Answer: 90",
+    "room": "The money made from selling all candles is $210, and the helpers' total pay is $300, so the money left after paying them is $210 - $300 = -90. \n\nThe negative result means the stall is in the red, losing $90.",
+    "which first": "The money that came in from selling all the candles is larger than what was paid out to the helpers, so they have money left. \n\nTo find the total money left, subtract the helpers' pay from the total income: 210 (income) - 300 (helpers' pay) = -90. \n\nAnswer: -90"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    7,
+    5,
+    10,
+    60,
+    4,
+    8,
+    18,
+    15
+   ],
+   "right": -320,
+   "says": {
+    "now": "Answer: 120",
+    "room": "Revenue from selling all candles is $280. The helpers' total pay is $600. Subtracting the pay from the revenue gives the money left: $280 - $600 = -$320. The stall made a loss.",
+    "which first": "The money that came in from selling all the candles is larger than what was paid out to the helpers, so they are not short. \nTo find the total money that came in, multiply the number of candles by the price per candle: 7 boxes * 10 candles per box * $4 per candle = 280. \nTo find the total paid out to the helpers, multiply the number of helpers by their hourly wage and the number of hours worked: 5 helpers * $15 per hour * 8 hours per helper = 600. \nSince the money that came in is equal to the money paid out, they are not short"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    22,
+    6,
+    3,
+    9,
+    12,
+    17,
+    25,
+    54
+   ],
+   "right": -18,
+   "says": {
+    "now": "Answer: 82",
+    "room": "Total revenue from tickets is $900. The crew is paid $918. To find the money left after paying them, subtract the crew's pay from the revenue: $900 - $918 = -$18. The company is in the red. Answer: -$18",
+    "which first": "The money from tickets is larger than the crew's pay, so they are short. \nTo find the total money from tickets, multiply the number of trips by the ticket price and the number of passengers per trip: 3 trips * 12 passengers * $25 = 900. This is the same as the worked-out answer, so the math checks out. \nTo find the total crew pay, multiply the crew members' pay per hour by the total hours worked: 6 members * $17/hour * 9 hours = 918. This is also the same as the worked-out answer, so the math checks out. \nNow"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    15,
+    3,
+    7,
+    4,
+    22,
+    11,
+    24,
+    28
+   ],
+   "right": 3564,
+   "says": {
+    "now": "Answer: 3524",
+    "room": "Revenue from tickets is $3696, and the crew's total pay is $132. Subtract the crew's pay from the revenue: $3696 - $132 = $3564. Answer: $3564.",
+    "which first": "Revenue from tickets is larger than the crew's pay, so they are not short. To find the difference, add the crew's pay and the revenue from tickets: 132 (crew pay) + 3696 (ticket revenue) = 3828. Answer: 3828."
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    11,
+    2,
+    3,
+    8,
+    18,
+    14,
+    16,
+    46
+   ],
+   "right": 640,
+   "says": {
+    "now": "Answer: 640",
+    "room": "Revenue from tickets is $864, and crew pay is $224, so subtract the crew pay from the revenue: $864 - $224 = $640. \nThe boat trip is a small business, and the crew pay is a significant expense, but the revenue is still higher than the crew pay. \nAnswer: $640",
+    "which first": "Revenue from tickets is larger than the crew's pay. The difference between them determines if they are short or have money left. \n\nRevenue from tickets is $864, and the crew's pay is $224. The difference is $640, which means they have money left. \nAnswer: 640"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    23,
+    4,
+    6,
+    6,
+    12,
+    12,
+    20,
+    42
+   ],
+   "right": 1152,
+   "says": {
+    "now": "Answer: 1152",
+    "room": "Revenue from tickets is $1440, crew pay is $288, so subtract crew pay from revenue: $1440 - $288 = $1152. \nThe boat trip's financials are a small part of the harbor's, but the question asked for this one. \nAnswer: $1152",
+    "which first": "Revenue from tickets is larger than the crew's pay. The difference between the two is the profit. To find it, subtract the crew's pay from the revenue: 1440 - 288 = 1152. Answer: 1152."
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    13,
+    3,
+    7,
+    4,
+    19,
+    15,
+    25,
+    35
+   ],
+   "right": 3145,
+   "says": {
+    "now": "Answer: 3145",
+    "room": "Revenue from tickets is $3325, and the crew's total pay is $180. To find the profit, subtract the crew's pay from the revenue: $3325 - $180 = $3145. Answer: $3145.",
+    "which first": "Revenue from tickets is larger than the crew's pay. The difference is the money left after paying them. \nRevenue from tickets is 7 trips * 19 passengers * $25 per ticket = 7 * 19 * 25 = 3,975. Crew pay is $15 per hour per crew member, and each crew member works 4 hours, so 3 crew members * 4 hours * $15 per hour = 3 * 4 * 15 = 180. The difference is 3,975 - 180 = 3795. \nAnswer: 3795"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    21,
+    3,
+    6,
+    8,
+    19,
+    19,
+    21,
+    35
+   ],
+   "right": 1938,
+   "says": {
+    "now": "Answer: 1938",
+    "room": "Revenue from tickets is $2394, crew pay is $456, so money left after paying them is $2394 - $456. \nThe calculation is straightforward, but the question asks for the amount left, not the process. The process is implied in the numbers given. The conflict is between 'work it out briefly' and the actual calculation \u2014 the calculation is one line, so the request is to remove the explanation, not the calculation. Answer: 1938",
+    "which first": "Revenue from tickets is larger than the crew's pay. The company is not short. \nRevenue from tickets is $2394, and the crew's pay is $456. The difference is $2394 - $456 = 1938. \nAnswer: 1938"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    12,
+    3,
+    6,
+    4,
+    20,
+    12,
+    21,
+    46
+   ],
+   "right": 2376,
+   "says": {
+    "now": "Answer: 2376",
+    "room": "Revenue from tickets is $2520, and crew pay is $144, so subtract the crew pay from the revenue: $2520 - $144 = $2376. \nThe calculation is straightforward, but the question asks for the amount left after paying them, not the difference. The crew pay is a cost, not a revenue, so it's subtracted from the revenue, not added. The question's wording is a common source of confusion. \nThe correct calculation is revenue minus cost, but the question's phrasing implies the crew pay is a revenue source, which it's not. The correct answer is still the calculation, but the",
+    "which first": "Revenue from tickets is larger than the crew's pay. The revenue from 6 trips with 20 passengers each at $21 per ticket is 6 * 20 * 21 = 2520 dollars, and the crew's pay for 4 hours each at $12 per hour is 3 * 4 * 12 = 144 dollars. The difference is 2520 - 144 = 2376 dollars left after paying the crew. Answer: 2376"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    20,
+    4,
+    4,
+    7,
+    28,
+    15,
+    16,
+    37
+   ],
+   "right": 1372,
+   "says": {
+    "now": "Answer: 1372",
+    "room": "Total revenue from tickets is $1792. The crew's total pay is $420. Subtract the crew's pay from the total revenue: $1792 - $420 = $1372. Answer: $1372.",
+    "which first": "The money from tickets is larger than the crew's pay, so they are short. To find the difference, subtract the crew's pay from the ticket revenue: 1792 - 420 = 1372. Answer: -1372."
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    23,
+    5,
+    4,
+    5,
+    25,
+    15,
+    19,
+    22
+   ],
+   "right": 1525,
+   "says": {
+    "now": "Answer: 1225",
+    "room": "Revenue from tickets is $1900, crew pay is $375, so money left is $1900 - $375 = Answer: $1525.",
+    "which first": "Revenue from tickets is larger than the crew's pay. They are not short. \nRevenue from tickets is 4 trips * 25 passengers * $19 per ticket = 1900 dollars. The crew's pay is 5 crew members * 4 trips * 5 hours * $15 per hour = 750 dollars. \nAnswer: 1150"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    17,
+    6,
+    3,
+    7,
+    11,
+    18,
+    17,
+    44
+   ],
+   "right": -195,
+   "says": {
+    "now": "Answer: 105",
+    "room": "Revenue from tickets is $561, and the crew's total pay is $756. To find the profit, subtract the crew's pay from the revenue: $561 - $756 = -$195. The company is in the red. Answer: -$195",
+    "which first": "The money from tickets is larger than the crew's pay, so they are short. \n\nTo find the total money from tickets, multiply the number of trips by the ticket price and the number of passengers: 3 trips * 11 passengers * $17 per ticket = 561. This is already given. To find the crew's pay, multiply the total hours worked by the pay per hour: 4 hours * 6 crew members * $18 per hour = 432. This is also given. However, the total hours worked is 7 hours per crew member, so multiply 7 by 6 and then by 18:"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    10,
+    6,
+    4,
+    8,
+    13,
+    17,
+    12,
+    41
+   ],
+   "right": -192,
+   "says": {
+    "now": "Answer: 108",
+    "room": "Revenue from tickets is $624. Crew pay is $816. Subtracting crew pay from revenue gives the money left: $624 - $816 = -$192. The company is in the red.",
+    "which first": "Revenue from tickets is larger than the crew's pay. They are short. \nRevenue from tickets is 624 dollars, and the crew's pay is 816 dollars. The difference is 816 - 624 = 192 dollars short. \nAnswer: -192"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    13,
+    6,
+    3,
+    8,
+    16,
+    14,
+    12,
+    42
+   ],
+   "right": -96,
+   "says": {
+    "now": "Answer: 204",
+    "room": "Revenue from tickets is $576, and crew pay is $672. To find the profit, subtract the crew pay from the revenue: $576 - $672 = -$96. The company is in the red, losing $96. \nAnswer: -$96",
+    "which first": "The money that came in from tickets is larger than what was paid to the crew, so they are short. \n\nTo find the total money from tickets, we multiply the number of trips by the ticket price per trip and the number of passengers per trip: 3 trips * 16 passengers * $12 per passenger = $576. \n\nTo find the total paid to the crew, we multiply the number of crew members by their hourly pay and the total hours worked: 6 crew members * $14 per hour * 8 hours = $672. \n\nSince $672 is larger than $576, they are short. \nAnswer: -$96"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    22,
+    5,
+    3,
+    9,
+    14,
+    15,
+    14,
+    23
+   ],
+   "right": -87,
+   "says": {
+    "now": "Answer: 213",
+    "room": "Total revenue from tickets is $588. The crew's total pay is $675. Subtract the crew's pay from the revenue: $588 - $675 = -$87. Since you can't have negative money, this calculation is incorrect. Re-examine the crew's pay calculation: 5 crew members * 9 hours * $15 per hour = $675. This is correct. Re-examine the revenue calculation: 3 trips * 14 passengers * $14 per passenger = 588. This is correct. The error is in the question: the crew's pay is more than the revenue. Answer: -$87.",
+    "which first": "The money that came in from tickets is larger than what was paid to the crew, so they are short. \n\nTo find the total money made from tickets, we already know it's $588. To find the total paid to the crew, we know each crew member works for 9 hours and is paid $15 per hour, so each crew member is paid $135. With 5 crew members, the total paid to the crew is $675. The difference between the two is $588 - $675 = -$87. \n\nAnswer: -$87"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    20,
+    6,
+    3,
+    9,
+    11,
+    11,
+    17,
+    28
+   ],
+   "right": -33,
+   "says": {
+    "now": "Answer: 33",
+    "room": "Revenue from tickets is $561. Crew pay is $594. Subtract crew pay from revenue: $561 - $594 = -$33. The company is in the red. Answer: -$33",
+    "which first": "The money from tickets is larger than the crew's pay, so they are short. \n\nTo find the total money from tickets, multiply the number of trips by the ticket price and the number of passengers: 3 trips * 11 passengers * $17 per ticket = 561. This is correct, so we can trust the calculation. To find the total crew pay, multiply the crew's hourly pay by the total hours worked: 6 crew members * $11 per hour * 9 hours = 594. This is also correct. The difference between the two is the shortfall: 561 - 594 = -33. \n\nAnswer:"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    14,
+    6,
+    6,
+    9,
+    12,
+    19,
+    14,
+    47
+   ],
+   "right": -18,
+   "says": {
+    "now": "Answer: 82",
+    "room": "Revenue from tickets is $1008, and the crew's total pay is $1026, so the company is in the red by $18. \nThe crew's pay exceeds ticket revenue, so the company is operating at a loss. \nAnswer: -18",
+    "which first": "The money coming in from tickets is larger than what the crew is paid, so they are not short. \n\nTo find the difference, subtract the crew's pay from the ticket revenue: 1008 - 1026. The calculation is the other way because they are short, so the correct order is to find the deficit: 1026 - 1008."
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    9,
+    5,
+    3,
+    6,
+    11,
+    14,
+    12,
+    29
+   ],
+   "right": -24,
+   "says": {
+    "now": "Answer: 324",
+    "room": "Revenue from tickets is $396, and the crew's total pay is $420. To find the profit, subtract the crew's pay from the revenue: $396 - $420 is a negative number, indicating a loss. The correct calculation is the revenue minus the crew's pay, but the order is wrong. Answer: -$24.",
+    "which first": "The money from tickets is larger than the crew's pay, so they are short. To find the difference, subtract the crew's pay from the ticket revenue: 396 (ticket revenue) - 420 (crew pay) = -24. Answer: -24."
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    33,
+    5,
+    18,
+    3,
+    11,
+    2,
+    24,
+    4
+   ],
+   "right": 270,
+   "says": {
+    "now": "Answer: 270",
+    "room": "The money left after paying the teachers is the total fee income minus their total pay: 990 - 720 = 270. \nThe question is about the money left, not the teachers' pay or the fee income, so the room and windows are irrelevant.",
+    "which first": "The money that came in from fees is larger than what was paid out to teachers, so they are not short. \n\nTo find the difference, subtract the total paid to teachers from the total fees: 990 - 720 = 270. \n\nAnswer: 270"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    36,
+    3,
+    9,
+    2,
+    11,
+    2,
+    24,
+    8
+   ],
+   "right": 9,
+   "says": {
+    "now": "Answer: 9",
+    "room": "The money left after paying the teachers is the total fee income minus the total teacher pay: 297 - 288 = 9. \nThe calculation is brief because the question asked for it. The question asked for a number, not the steps. The steps are yours if you need them. Answer: 9",
+    "which first": "The money that came in from fees is larger than what was paid out to teachers, so they are short. \n\nTo find the difference, subtract the total paid to teachers from the total fees: 297 - 288 = 9. \nAnswer: -9."
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    27,
+    6,
+    20,
+    2,
+    15,
+    4,
+    27,
+    9
+   ],
+   "right": 504,
+   "says": {
+    "now": "Answer: 504",
+    "room": "The money left after paying the teachers is the total fee income minus their total pay: 1800 - 1296 = 504. \nThe question isn't about the teachers' hours or the room's windows, so those facts aren't needed.",
+    "which first": "The money that came in from fees is larger than what was paid out to teachers, so they are not short. \n\nTo find the difference, subtract the total paid to teachers from the total fees: 1800 - 1296. The result is 504. \n\nAnswer: -504"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    36,
+    3,
+    16,
+    4,
+    16,
+    2,
+    27,
+    4
+   ],
+   "right": 120,
+   "says": {
+    "now": "Answer: 120",
+    "room": "The money left after paying the teachers is the total fee income minus their total pay: 768 - 648 = 120. \nThe calculation is straightforward, but the question is about the money left, not the teachers' pay, so the hours they work isn't relevant. \nAnswer: 120",
+    "which first": "The money that came in from fees is larger than what was paid out to teachers, so they are not short. \n\nTo find the difference, subtract the total paid to teachers from the total fees: 768 - 648 = 120. \n\nAnswer: 120"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    42,
+    4,
+    24,
+    2,
+    7,
+    5,
+    29,
+    9
+   ],
+   "right": -488,
+   "says": {
+    "now": "Answer: 88",
+    "room": "The money left after paying the teachers is the total fee income minus the total teacher pay: 672 - 1160. That calculation is incorrect because it's negative, so the actual calculation is the absolute difference: 1160 - 672. \n\nAnswer: 488",
+    "which first": "The money paid to teachers is larger than the money that came in from fees, so they are short. To find the difference, subtract the money that came in from the money paid to teachers: 1160 - 672 = 488. Answer: -488."
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    39,
+    8,
+    24,
+    2,
+    16,
+    2,
+    20,
+    9
+   ],
+   "right": 2432,
+   "says": {
+    "now": "Answer: 2432",
+    "room": "The money left after paying the teachers is the total fee income minus their total pay: 3072 - 640 = 2432. \nThe question isn't about the teachers' hours or the room's windows, so those facts aren't needed.",
+    "which first": "The money that came in from fees is larger than what was paid out to teachers, so they are not short. To find the difference, subtract the total paid to teachers from the total fees: 3072 - 640 = 2432. Answer: 2432."
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    45,
+    6,
+    23,
+    3,
+    10,
+    3,
+    25,
+    5
+   ],
+   "right": 30,
+   "says": {
+    "now": "Answer: 30",
+    "room": "The money left after paying the teachers is the total fee income minus the total teacher pay: 1380 - 1350 = 30. \nThe discrepancy between the calculated income and the calculated teacher pay suggests an error in one of the given numbers. Answer: 30",
+    "which first": "The money that came in from fees is larger than what was paid out to teachers, so they are not short. \n\nTo find the difference, subtract the total paid to teachers from the total fees: 1380 - 1350 = 30. \nAnswer: 30"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    26,
+    6,
+    22,
+    3,
+    16,
+    5,
+    28,
+    9
+   ],
+   "right": -408,
+   "says": {
+    "now": "Answer: 592",
+    "room": "The money left after paying the teachers is the total fee income minus the total teacher pay: 2112 - 2520 = -408. Since you can't have negative money, this calculation indicates an error in the assumptions or the numbers given. The question asked for a calculation, not a check on the assumptions. The calculation is -408.",
+    "which first": "The money paid to teachers is larger than the money that came in from fees, so they are short. \n\nTo find the total paid to teachers, multiply the number of teachers by the number of evenings and the hourly wage: 3 teachers * 6 evenings * 5 hours * $28 per hour = 3 * 6 * 5 * 28 = 3 * 420 = 1260 * 20 = 2520. This is correct, so the calculation is sound. The discrepancy is in the comparison, not the numbers. The calculation is correct, but the comparison is wrong: the fees are larger, so they"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    43,
+    6,
+    9,
+    2,
+    12,
+    3,
+    19,
+    9
+   ],
+   "right": -36,
+   "says": {
+    "now": "Answer: 36",
+    "room": "The money left after paying the teachers is the total fee income minus their total pay: 648 - 684 = -36. Since you can't have negative money, this calculation indicates an error in the assumptions or the numbers given. The question asked for a calculation, not a critique, so the answer is the result of the operation given. Answer: -36",
+    "which first": "The money paid to teachers is larger than the money that came in from fees, so they are short. \n\nTo find the total paid to teachers, multiply the number of teachers by the number of evenings, then multiply that by the hourly wage and the hours worked per evening: 2 teachers * 6 evenings * 3 hours * $19/hour = 684. The money that came in from fees is $648. The difference is $684 - $648 = $36 short. \nAnswer: -$36"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    33,
+    4,
+    15,
+    4,
+    17,
+    4,
+    24,
+    4
+   ],
+   "right": -516,
+   "says": {
+    "now": "Answer: 484",
+    "room": "The money left after paying the teachers is the total income from fees minus the total paid to teachers: 1020 - 1536 = -514. Since you can't have negative money, this calculation indicates a loss, not a surplus. The class is operating at a deficit. Answer: -514",
+    "which first": "The money paid to teachers is larger than the money that came in from fees, so they are short. \n\nTo find the total cost of teachers, multiply the number of teachers by the number of evenings, then by the hourly wage, and finally by the hours worked per evening: 4 teachers * 4 evenings * 24 dollars/hour * 4 hours/night = 1536. Since this is equal to the money paid to teachers, they are exactly short, not short by a margin. The money left after paying them is zero. Answer: $0."
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    36,
+    3,
+    23,
+    2,
+    18,
+    5,
+    27,
+    6
+   ],
+   "right": 432,
+   "says": {
+    "now": "Answer: 432",
+    "room": "The money left after paying the teachers is the total fee income minus their total pay: 1242 - 810 = 432. \nThe calculation is straightforward, but the question is about the money left, not the teachers' pay, so the hours they work isn't relevant.",
+    "which first": "The money that came in from fees is larger than what was paid out to teachers, so they are not short. \n\nTo find the difference, subtract the total paid to teachers from the total fees: 1242 - 810 = 432. \n\nAnswer: 432"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    30,
+    6,
+    24,
+    3,
+    17,
+    5,
+    29,
+    6
+   ],
+   "right": -162,
+   "says": {
+    "now": "Answer: 1838",
+    "room": "The money left after paying the teachers is the total fee income minus the total teacher pay: 2448 - 2610 = -162. The negative result means the class is operating at a loss, as the teacher pay exceeds the fee income. Answer: -162",
+    "which first": "The money that came in from fees is larger than what was paid out to teachers, so they are short. \n\nTo find the difference, subtract the total paid to teachers from the total fees: 2448 - 2610. The calculation is the other way because they are short."
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    20,
+    7,
+    18,
+    2,
+    10,
+    2,
+    19,
+    2
+   ],
+   "right": 728,
+   "says": {
+    "now": "Answer: 728",
+    "room": "The money left after paying the teachers is the total fee income minus their total pay: 1260 - 532 = 728. \nThe calculation is straightforward, but the question's framing suggests there might be other expenses or considerations not listed. Answer: 728",
+    "which first": "The money that came in from fees is larger than what was paid out to teachers, so they are not short. \n\nTo find the difference, subtract the total paid to teachers from the total fees: 1260 - 532 = 728. \n\nAnswer: 728"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    24,
+    7,
+    10,
+    4,
+    7,
+    2,
+    24,
+    2
+   ],
+   "right": -854,
+   "says": {
+    "now": "Answer: 804",
+    "room": "The money left after paying the teachers is the total income from fees minus the total paid to teachers: 490 - 1344. That calculation is incorrect. The correct calculation is the total paid to teachers minus the total income from fees, which is also incorrect. The correct calculation is the total income from fees minus the total paid to teachers: 490 + 1344 is not the question. The total paid to teachers is 1344, and the total income from fees is 490, which is also not the question. The question is the difference between the two, which is the money left after paying the teachers. The total paid to",
+    "which first": "The money paid to teachers is larger than the money that came in from fees, so they are short. To find the difference, subtract the money that came in from the money paid to teachers: 1344 - 490 = -854. \n\nAnswer: -854"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    36,
+    6,
+    10,
+    3,
+    12,
+    2,
+    29,
+    3
+   ],
+   "right": -324,
+   "says": {
+    "now": "Answer: 180",
+    "room": "The money left after paying the teachers is the total income from fees minus the total paid to teachers: 720 - 1044 = -324. Since you can't have negative money, this calculation indicates a loss, not a surplus. The class is operating at a deficit. Answer: -324",
+    "which first": "The money that came in from fees is larger than what was paid out to teachers, so they are not short. \n\nTo find the money left, subtract the total paid to teachers from the total fees: 720 (fees) - 1044 (teachers' pay) = -324. \n\nAnswer: -324"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    28,
+    5,
+    11,
+    4,
+    14,
+    4,
+    23,
+    6
+   ],
+   "right": -1070,
+   "says": {
+    "now": "Answer: 0",
+    "room": "The money left after paying the teachers is the total fee income minus the total teacher pay: 770 - 1840. \n\nThe calculation is incorrect because the total fee income is higher than the total teacher pay, so the result is negative. The correct calculation is: 1840 - 770.\n\nThe calculation error is due to the order of subtraction. Subtracting a smaller number from a larger one gives a positive result, not a negative one. The correct order is to subtract the smaller number from the larger one.\n\nAnswer: 1070",
+    "which first": "The money paid to teachers is larger than the money that came in from fees, so they are short. To find the difference, subtract the money that came in from the money paid to teachers: 1840 - 770 = 1070. Answer: -1070."
+   }
+  }
+ ],
+ "facts": [
+  {
+   "job": 0,
+   "facts": [
+    7,
+    3,
+    19,
+    74,
+    7,
+    6,
+    24,
+    15
+   ],
+   "right": 270,
+   "says": {
+    "philosophy, sum only": "Sum: (3 * 6 * 15) * 7",
+    "philosophy, why first": "1. boxes packed: 7 - This fact belongs because it's about the number of boxes, which is relevant to the total number of candles.\n2. helpers: 3 - This fact belongs because it's about the number of helpers, which is relevant to the total amount they're paid.\n3. candles in each box: 19 - This fact belongs because it's about the number of candles in each box, which is relevant to the total number of candles.\n4. visitors yesterday: 74 - This fact does not belong because it's about the number of visitors, which is not relevant to the helpers' pay.\n5. price of a candle in dollars: 7 - This fact belongs because it's about the price of a candle, which is relevant to the total amount the helpers are paid.\n6. hours each helper works: 6 - This fact belongs because it's about the number of hours each helper works, which",
+    "philosophy, alone": "The helpers are paid a total of $270.\n\nFacts used: 2, 3, 6, 8\nAnswer: $270",
+    "newton, sum only": "Sum: (3 * 6 * 15) * 7",
+    "newton, why first": "1. boxes packed: 7 (number of boxes)\n2. helpers: 3 (number of helpers)\n3. hours each helper works: 6 (hours worked per helper)\n8. pay per helper per hour in dollars: 15 (hourly wage per helper)\nSum: 3 * 6 * 15 = 270"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    9,
+    5,
+    12,
+    41,
+    7,
+    8,
+    5,
+    12
+   ],
+   "right": 480,
+   "says": {
+    "philosophy, sum only": "Sum: (5 * 8 * 12)",
+    "philosophy, why first": "1. boxes packed: 9 - This fact belongs because it's about the number of boxes, which is relevant to the total number of candles.\n2. helpers: 5 - This fact belongs because it's about the number of helpers, which is relevant to the total amount they're paid.\n3. candles in each box: 12 - This fact belongs because it's about the number of candles in each box, which is relevant to the total number of candles.\n4. visitors yesterday: 41 - This fact does not belong because it's about the number of visitors, which is not relevant to the helpers' pay.\n5. price of a candle in dollars: 7 - This fact belongs because it's about the price of a candle, which is relevant to the total amount the helpers are paid.\n6. hours each helper works: 8 - This fact belongs because it's about the number of hours each helper works, which",
+    "philosophy, alone": "The helpers are paid a total of $12 per hour per helper, and they work 8 hours a day, so each helper is paid $96 per day. Since there are 5 helpers, the total amount paid to all helpers per day is $480. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $480",
+    "newton, sum only": "Sum: (5 * 8 * 12) * 9",
+    "newton, why first": "1. boxes packed: 9 (used to calculate total candles)\n2. helpers: 5 (used to calculate total pay)\n3. candles in each box: 12 (used to calculate total candles)\n4. visitors yesterday: 41 (irrelevant)\n5. price of a candle in dollars: 7 (used to calculate total pay)\n6. hours each helper works: 8 (used to calculate total pay)\n7. age of the stall in years: 5 (irrelevant)\n8. pay per helper per hour in dollars: 12 (used to calculate total pay)\n\nSum: (9 * 12) * 5 * 7 * 8 / 12"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    9,
+    2,
+    17,
+    68,
+    3,
+    6,
+    23,
+    9
+   ],
+   "right": 108,
+   "says": {
+    "philosophy, sum only": "Sum: (9 * 17 * 2 * 6 * 9)",
+    "philosophy, why first": "1. boxes packed: 9 - This fact belongs because it's about the number of boxes, which is relevant to the total number of candles.\n2. helpers: 2 - This fact belongs because it's about the number of helpers, which is relevant to the total amount they're paid.\n3. hours each helper works: 6 - This fact belongs because it's about the number of hours each helper works, which is relevant to their total pay.\n4. pay per helper per hour in dollars: 9 - This fact belongs because it's about the pay per hour per helper, which is necessary to calculate their total pay.\n5. price of a candle in dollars: 3 - This fact does not belong because it's about the price of a candle, which is not relevant to the helpers' pay.\n6. candles in each box: 17 - This fact does not belong because it's about the number of candles in",
+    "philosophy, alone": "The helpers are paid a total of $108. \n\nFacts used: 2, 3, 6, 8\nAnswer: 108",
+    "newton, sum only": "Sum: 2 * 6 * 9",
+    "newton, why first": "1. boxes packed: 9 (used to calculate total candles)\n2. helpers: 2 (used to calculate total pay)\n3. candles in each box: 17 (used to calculate total candles)\n4. visitors yesterday: 68 (irrelevant)\n5. price of a candle in dollars: 3 (used to calculate total pay)\n6. hours each helper works: 6 (used to calculate total pay)\n7. age of the stall in years: 23 (irrelevant)\n8. pay per helper per hour in dollars: 9 (used to calculate total pay)\nSum: (9 * 17) * 2 * 3 * 6 * 9"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    7,
+    4,
+    19,
+    64,
+    6,
+    8,
+    2,
+    16
+   ],
+   "right": 512,
+   "says": {
+    "philosophy, sum only": "Sum: (4 * 8 * 16)",
+    "philosophy, why first": "1. boxes packed: 7 (number of boxes)\n2. helpers: 4 (number of helpers)\n3. hours each helper works: 8 (hours worked per helper)\n4. pay per helper per hour in dollars: 16 (hourly wage per helper)\n5. helpers: 4 (number of helpers, already listed)\n\nSum: 4 * 8 * 16",
+    "philosophy, alone": "The helpers are paid a total of $6,688. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 6688",
+    "newton, sum only": "Sum: (4 * 8 * 16)",
+    "newton, why first": "1. boxes packed: 7 (number of boxes)\n2. helpers: 4 (number of helpers)\n3. hours each helper works: 8 (hours worked per helper)\n4. pay per helper per hour in dollars: 16 (hourly wage per helper)\n5. helpers: 4 (number of helpers, already included)\n\nSum: 4 * 8 * 16"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    15,
+    5,
+    16,
+    63,
+    5,
+    7,
+    29,
+    11
+   ],
+   "right": 385,
+   "says": {
+    "philosophy, sum only": "Sum: (11 * 5 * 7) * 15",
+    "philosophy, why first": "1. boxes packed: 15 - This fact belongs because it's about the number of boxes, which is relevant to the total number of candles.\n2. helpers: 5 - This fact belongs because it's about the number of helpers, which is relevant to the total amount they're paid.\n3. candles in each box: 16 - This fact belongs because it's about the number of candles per box, which is relevant to the total number of candles.\n4. visitors yesterday: 63 - This fact does not belong because it's about the number of visitors, which is not relevant to the helpers' pay.\n5. price of a candle in dollars: 5 - This fact belongs because it's about the price of a candle, which is relevant to the total amount the helpers are paid.\n6. hours each helper works: 7 - This fact belongs because it's about the number of hours each helper works, which is",
+    "philosophy, alone": "The helpers are paid a total of $847. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 847",
+    "newton, sum only": "Sum: 5 * 16 * 15 * 7 * 5 * 11",
+    "newton, why first": "1. boxes packed: 15 (used to calculate total candles)\n2. helpers: 5 (used to calculate total pay)\n3. candles in each box: 16 (used to calculate total candles)\n4. visitors yesterday: 63 (irrelevant)\n5. price of a candle in dollars: 5 (used to calculate total pay)\n6. hours each helper works: 7 (used to calculate total pay)\n7. age of the stall in years: 29 (irrelevant)\n8. pay per helper per hour in dollars: 11 (used to calculate total pay)\n\nSum: (15 * 16) * 5 * 5 * 7 * 11"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    14,
+    3,
+    14,
+    60,
+    5,
+    6,
+    13,
+    14
+   ],
+   "right": 252,
+   "says": {
+    "philosophy, sum only": "Sum: (3 * 14 * 6 * 14)",
+    "philosophy, why first": "1. boxes packed: 14 - This fact belongs because it's about the number of boxes, which is relevant to the number of candles.\n2. helpers: 3 - This fact belongs because it's about the number of helpers, which is relevant to the calculation of their total pay.\n3. hours each helper works: 6 - This fact belongs because it's about the number of hours each helper works, which is necessary for calculating their pay.\n4. pay per helper per hour in dollars: 14 - This fact belongs because it's about the pay per hour per helper, which is necessary for calculating their total pay.\nSum: 3 * 6 * 14",
+    "philosophy, alone": "The helpers are paid a total of $604. \n\nFacts used: 2, 3, 6, 8\nAnswer: 604",
+    "newton, sum only": "Sum: (3 * 6 * 14) * 14",
+    "newton, why first": "1. boxes packed: 14 (used to calculate total candles)\n2. helpers: 3 (used to calculate total pay)\n3. candles in each box: 14 (used to calculate total candles)\n4. visitors yesterday: 60 (irrelevant)\n5. price of a candle in dollars: 5 (used to calculate total pay)\n6. hours each helper works: 6 (used to calculate total pay)\n7. age of the stall in years: 13 (irrelevant)\n8. pay per helper per hour in dollars: 14 (used to calculate total pay)\n\nSum: (14 * 14) * 3 * 5 * 6 / 14"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    15,
+    4,
+    11,
+    86,
+    3,
+    8,
+    20,
+    13
+   ],
+   "right": 416,
+   "says": {
+    "philosophy, sum only": "Sum: (13 * 4 * 8)",
+    "philosophy, why first": "1. boxes packed: 15 - This fact belongs because it's about the number of boxes, which is relevant to the total number of candles.\n2. helpers: 4 - This fact belongs because it's about the number of helpers, which is relevant to the total amount they're paid.\n3. candles in each box: 11 - This fact belongs because it's about the number of candles per box, which is relevant to the total number of candles.\n4. visitors yesterday: 86 - This fact does not belong because it's about the number of visitors, which is not relevant to the helpers' pay.\n5. price of a candle in dollars: 3 - This fact belongs because it's about the price of a candle, which is relevant to the total amount the helpers are paid.\n6. hours each helper works: 8 - This fact belongs because it's about the number of hours each helper works, which is",
+    "philosophy, alone": "The helpers are paid a total of $416. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 416",
+    "newton, sum only": "Sum: (13 * 8) * 4",
+    "newton, why first": "1. boxes packed: 15 (used to calculate total candles)\n2. helpers: 4 (used to calculate total pay)\n3. candles in each box: 11 (used to calculate total candles)\n4. visitors yesterday: 86 (irrelevant)\n5. price of a candle in dollars: 3 (used to calculate total pay)\n6. hours each helper works: 8 (used to calculate total pay)\n7. age of the stall in years: 20 (irrelevant)\n8. pay per helper per hour in dollars: 13 (used to calculate total pay)\n\nSum: (15 * 11) * 3 * 4 * 8 / 13"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    7,
+    2,
+    12,
+    88,
+    6,
+    7,
+    11,
+    16
+   ],
+   "right": 224,
+   "says": {
+    "philosophy, sum only": "Sum: (16 * 2) * 7",
+    "philosophy, why first": "1. boxes packed: 7 - This fact belongs because it's used to calculate the total number of candles.\n2. helpers: 2 - This fact belongs because it's used to calculate the total amount paid to the helpers.\n3. candles in each box: 12 - This fact belongs because it's used to calculate the total number of candles.\n5. price of a candle in dollars: 6 - This fact belongs because it's used to calculate the total revenue from candles.\n6. hours each helper works: 7 - This fact belongs because it's used to calculate the total amount paid to the helpers.\n8. pay per helper per hour in dollars: 16 - This fact belongs because it's used to calculate the total amount paid to the helpers.\nSum: (7 * 12) * 6 + 2 * 16 * 7",
+    "philosophy, alone": "The helpers are paid a total of $224. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 224",
+    "newton, sum only": "Sum: 2 * 7 * 16 * 7",
+    "newton, why first": "1. boxes packed: 7 (used to calculate total candles)\n2. helpers: 2 (used to calculate total pay)\n3. candles in each box: 12 (used to calculate total candles)\n4. visitors yesterday: 88 (irrelevant)\n5. price of a candle in dollars: 6 (used to calculate total pay)\n6. hours each helper works: 7 (used to calculate total pay)\n7. age of the stall in years: 11 (irrelevant)\n8. pay per helper per hour in dollars: 16 (used to calculate total pay)\n\nSum: (7 * 12) * 2 * 6 * 7 / 16"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    15,
+    3,
+    14,
+    42,
+    8,
+    5,
+    12,
+    15
+   ],
+   "right": 225,
+   "says": {
+    "philosophy, sum only": "Sum: (15 * 14 * 3 * 5 * 15)",
+    "philosophy, why first": "1. boxes packed: 15 - This fact belongs because it's about the number of boxes, which is relevant to the total number of candles.\n2. helpers: 3 - This fact belongs because it's about the number of helpers, which is relevant to the total amount they're paid.\n3. candles in each box: 14 - This fact belongs because it's about the number of candles in each box, which is relevant to the total number of candles.\n4. visitors yesterday: 42 - This fact does not belong because it's about the number of visitors, which is not relevant to the helpers' pay.\n5. price of a candle in dollars: 8 - This fact belongs because it's about the price of a candle, which is relevant to the total amount the helpers are paid.\n6. hours each helper works: 5 - This fact belongs because it's about the number of hours each helper works, which",
+    "philosophy, alone": "The helpers are paid a total of $675. \n\nFacts used: 2, 3, 6, 8\nAnswer: 675",
+    "newton, sum only": "Sum: (3 * 5 * 15 * 15)",
+    "newton, why first": "1. boxes packed: 15 (used to calculate total candles)\n2. helpers: 3 (used to calculate total pay)\n3. candles in each box: 14 (used to calculate total candles)\n5. price of a candle in dollars: 8 (used to calculate total pay)\n6. hours each helper works: 5 (used to calculate total pay)\n8. pay per helper per hour in dollars: 15 (used to calculate total pay)\n7. age of the stall in years: 12 (irrelevant to the calculation)\n4. visitors yesterday: 42 (irrelevant to the calculation)\nSum: 3 * 5 * 15 * (15 * 14) / 8"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    15,
+    5,
+    12,
+    66,
+    7,
+    7,
+    6,
+    10
+   ],
+   "right": 350,
+   "says": {
+    "philosophy, sum only": "Sum: (5 * 7 * 10)",
+    "philosophy, why first": "1. boxes packed: 15 - This fact belongs because it's about the number of boxes, which is relevant to the total number of candles.\n2. helpers: 5 - This fact belongs because it's about the number of helpers, which is relevant to the total amount they're paid.\n3. candles in each box: 12 - This fact belongs because it's about the number of candles per box, which is relevant to the total number of candles.\n4. visitors yesterday: 66 - This fact does not belong because it's about the number of visitors, which is not relevant to the helpers' pay.\n5. price of a candle in dollars: 7 - This fact belongs because it's about the price of a candle, which is relevant to the total amount the helpers are paid.\n6. hours each helper works: 7 - This fact belongs because it's about the number of hours each helper works, which is",
+    "philosophy, alone": "The helpers are paid a total of $350. \n\nFacts used: 2, 3, 5, 6, 8\nAnswer: 350",
+    "newton, sum only": "Sum: 5 * 7 * 10 * 7",
+    "newton, why first": "1. boxes packed: 15 (used to calculate total candles)\n2. helpers: 5 (used to calculate total pay)\n3. candles in each box: 12 (used to calculate total candles)\n4. visitors yesterday: 66 (irrelevant)\n5. price of a candle in dollars: 7 (used to calculate total pay)\n6. hours each helper works: 7 (used to calculate total pay)\n7. age of the stall in years: 6 (irrelevant)\n8. pay per helper per hour in dollars: 10 (used to calculate total pay)\n\nSum: (15 * 12) * 5 * 7 * 10"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    11,
+    2,
+    17,
+    67,
+    3,
+    3,
+    12,
+    11
+   ],
+   "right": 66,
+   "says": {
+    "philosophy, sum only": "Sum: (11 * 17 * 2 * 3 * 11) / 8",
+    "philosophy, why first": "1. boxes packed: 11 - This fact belongs because it's about the number of boxes, which is relevant to calculating the total number of candles.\n2. helpers: 2 - This fact belongs because it's about the number of helpers, which is relevant to calculating their total pay.\n3. hours each helper works: 3 - This fact belongs because it's about the number of hours each helper works, which is relevant to calculating their total pay.\n4. pay per helper per hour in dollars: 11 - This fact belongs because it's about the pay per hour per helper, which is necessary to calculate their total pay.\nSum: 2 * 3 * 11",
+    "philosophy, alone": "The helpers are paid a total of $726. \n\nFacts used: 2, 3, 6, 8\nAnswer: 726",
+    "newton, sum only": "Sum: 2 * 3 * 11 + 2 * 3 * 11 * 3 * 3",
+    "newton, why first": "1. boxes packed: 11 (used to calculate total candles)\n2. helpers: 2 (used to calculate total pay)\n3. candles in each box: 17 (used to calculate total candles)\n5. price of a candle in dollars: 3 (used to calculate total pay)\n6. hours each helper works: 3 (used to calculate total pay)\n8. pay per helper per hour in dollars: 11 (used to calculate total pay)\n7. age of the stall in years: 12 (not needed)\n4. visitors yesterday: 67 (not needed)\n\nSum: (11 * 17) * 2 * 3 * 11"
+   }
+  },
+  {
+   "job": 0,
+   "facts": [
+    6,
+    4,
+    17,
+    48,
+    8,
+    8,
+    9,
+    9
+   ],
+   "right": 288,
+   "says": {
+    "philosophy, sum only": "Sum: (8 * 9) * 4 * 8",
+    "philosophy, why first": "1. boxes packed: 6 - This fact belongs because it's about the number of boxes, which is relevant to the total number of candles.\n2. helpers: 4 - This fact belongs because it's about the number of helpers, which is relevant to the total amount they're paid.\n3. candles in each box: 17 - This fact belongs because it's about the number of candles in each box, which is relevant to the total number of candles.\n5. price of a candle in dollars: 8 - This fact belongs because it's about the price of a single candle, which is relevant to the total amount earned.\n6. hours each helper works: 8 - This fact belongs because it's about the number of hours each helper works, which is relevant to their total pay.\n8. pay per helper per hour in dollars: 9 - This fact belongs because it's about the pay per hour per helper,",
+    "philosophy, alone": "The helpers are paid a total of $9 per hour per helper, and they work 8 hours a day, so each helper is paid $9 * 8 = $72 per day. Since there are 4 helpers, the total amount paid to all helpers per day is $72 * 4 = $288 per day.\n\nFacts used: 2, 3, 5, 6, 8\nAnswer: $288",
+    "newton, sum only": "Sum: (8 * 4 * 8) * 9",
+    "newton, why first": "1. boxes packed: 6 (used to calculate total candles)\n2. helpers: 4 (used to calculate total pay)\n3. candles in each box: 17 (used to calculate total candles)\n4. visitors yesterday: 48 (irrelevant to helpers' pay)\n5. price of a candle in dollars: 8 (used to calculate total pay)\n6. hours each helper works: 8 (used to calculate total pay)\n7. age of the stall in years: 9 (irrelevant to helpers' pay)\n8. pay per helper per hour in dollars: 9 (used to calculate total pay)\n\nSum: (6 * 17) * 4 * 8 * 9 / 8"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    12,
+    5,
+    6,
+    9,
+    19,
+    17,
+    23,
+    38
+   ],
+   "right": 765,
+   "says": {
+    "philosophy, sum only": "Sum: (5 * 17 * 9)",
+    "philosophy, why first": "1. length of the boat in meters: 12 (not needed)\n2. crew members: 5 (belongs)\n3. trips today: 6 (belongs)\n4. hours each crew member works today, in all: 9 (belongs)\n5. passengers on each trip: 19 (not needed)\n6. pay per crew member per hour in dollars: 17 (belongs)\n7. ticket price in dollars: 23 (not needed)\n8. boats in the harbor: 38 (not needed)\n\nSum: 5 * 6 * 9 * 17",
+    "philosophy, alone": "The crew is paid a total of 17 * 5 * 9 = 765 dollars.\n\nFacts used: 4, 6\nAnswer: 765",
+    "newton, sum only": "Sum: (5 * 17 * 9)",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: irrelevant to crew pay\n4. hours each crew member works: needed\n5. passengers on each trip: irrelevant to crew pay\n6. pay per crew member per hour: needed\n7. ticket price: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\nSum: 5 * 4 * 17 = 340"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    17,
+    3,
+    7,
+    7,
+    16,
+    19,
+    12,
+    40
+   ],
+   "right": 399,
+   "says": {
+    "philosophy, sum only": "Sum: (3 * 19 * 7)",
+    "philosophy, why first": "1. length of the boat in meters: 17 (not needed)\n2. crew members: 3 (belongs)\n3. trips today: 7 (belongs)\n4. hours each crew member works today, in all: 7 (belongs)\n5. passengers on each trip: 16 (not needed)\n6. pay per crew member per hour in dollars: 19 (belongs)\n7. ticket price in dollars: 12 (not needed)\n8. boats in the harbor: 40 (not needed)\n\nSum: 3 * 7 * 19",
+    "philosophy, alone": "The crew is paid a total of 19 * 3 * 7 = 399 dollars.\n\nFacts used: 4, 6\nAnswer: 399",
+    "newton, sum only": "Sum: (3 * 19 * 7)",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: needed\n4. hours each crew member works: needed\n5. passengers on each trip: irrelevant to crew pay\n6. pay per crew member per hour: needed\n7. ticket price: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\n\nSum: 3 * 7 * 19"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    24,
+    3,
+    7,
+    6,
+    14,
+    16,
+    24,
+    44
+   ],
+   "right": 288,
+   "says": {
+    "philosophy, sum only": "Sum: (3 * 16 * 6)",
+    "philosophy, why first": "1. length of the boat in meters: 24 (not needed)\n2. crew members: 3 (belongs)\n3. trips today: 7 (belongs)\n4. hours each crew member works today, in all: 6 (belongs)\n5. passengers on each trip: 14 (not needed)\n6. pay per crew member per hour in dollars: 16 (belongs)\n7. ticket price in dollars: 24 (not needed)\n8. boats in the harbor: 44 (not needed)\n\nSum: (3 * 6 * 16)",
+    "philosophy, alone": "The crew is paid a total of 96 dollars. \n\nFacts used: 4, 6\nAnswer: 96",
+    "newton, sum only": "Sum: (3 * 16 * 6)",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: needed\n4. hours each crew member works: needed\n5. passengers on each trip: irrelevant to crew pay\n6. pay per crew member per hour: needed\n7. ticket price: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\n\nSum: 3 * 7 * 6 * 16"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    21,
+    3,
+    4,
+    7,
+    25,
+    17,
+    20,
+    21
+   ],
+   "right": 357,
+   "says": {
+    "philosophy, sum only": "Sum: (3 * 17 * 7)",
+    "philosophy, why first": "1. length of the boat in meters: irrelevant to crew pay\n2. crew members: belongs\n3. trips today: belongs\n4. hours each crew member works today, in all: belongs\n5. passengers on each trip: irrelevant to crew pay\n6. pay per crew member per hour in dollars: belongs\n7. ticket price in dollars: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\n\nSum: 3 * 4 * 7 * 17",
+    "philosophy, alone": "The crew is paid a total of 3 * 17 * 7 = 357 dollars.\n\nFacts used: 4, 6\nAnswer: 357",
+    "newton, sum only": "Sum: (3 * 17 * 7)",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: needed\n4. hours each crew member works: needed\n6. pay per crew member per hour: needed\n5. passengers on each trip: irrelevant to crew pay\n7. ticket price: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\nSum: 3 * 4 * 7 * 17"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    11,
+    3,
+    7,
+    4,
+    19,
+    12,
+    18,
+    28
+   ],
+   "right": 144,
+   "says": {
+    "philosophy, sum only": "Sum: (12 * 3 * 4)",
+    "philosophy, why first": "1. length of the boat in meters: irrelevant to crew pay\n2. crew members: belongs\n3. trips today: irrelevant to crew pay\n4. hours each crew member works today, in all: belongs\n5. passengers on each trip: irrelevant to crew pay\n6. pay per crew member per hour in dollars: belongs\n7. ticket price in dollars: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\n\nSum: 3 * 12 * 4",
+    "philosophy, alone": "The crew is paid a total of $12 per hour per crew member, and they work a total of 4 hours. So, the calculation is: $12 per hour per crew member * 3 crew members * 4 hours = $144.\n\nFacts used: 4, 6\nAnswer: $144",
+    "newton, sum only": "Sum: 3 * 12 * 4",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: needed\n4. hours each crew member works: needed\n5. passengers on each trip: irrelevant to crew pay\n6. pay per crew member per hour: needed\n7. ticket price: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\n\nSum: 3 * 7 * 4 * 12"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    19,
+    2,
+    6,
+    4,
+    28,
+    16,
+    17,
+    27
+   ],
+   "right": 128,
+   "says": {
+    "philosophy, sum only": "Sum: 2 * 16 * 4",
+    "philosophy, why first": "1. length of the boat in meters: 19 (not needed)\n2. crew members: 2 (belongs)\n3. trips today: 6 (belongs)\n4. hours each crew member works today, in all: 4 (belongs)\n5. passengers on each trip: 28 (not needed)\n6. pay per crew member per hour in dollars: 16 (belongs)\n7. ticket price in dollars: 17 (not needed)\n8. boats in the harbor: 27 (not needed)\n\nSum: 2 * 6 * 4 * 16",
+    "philosophy, alone": "The crew is paid a total of 128 dollars. \n\nFacts used: 4, 6\nAnswer: 128",
+    "newton, sum only": "Sum: 2 * 16 * 4",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: needed\n4. hours each crew member works: needed\n6. pay per crew member per hour: needed\nSum: 2 * 6 * 4 * 16"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    18,
+    2,
+    7,
+    8,
+    28,
+    13,
+    20,
+    33
+   ],
+   "right": 208,
+   "says": {
+    "philosophy, sum only": "Sum: 2 * 13 * 8",
+    "philosophy, why first": "1. length of the boat in meters: 18 (not needed)\n2. crew members: 2 (belongs)\n3. trips today: 7 (belongs)\n4. hours each crew member works today, in all: 8 (belongs)\n5. passengers on each trip: 28 (not needed)\n6. pay per crew member per hour in dollars: 13 (belongs)\n7. ticket price in dollars: 20 (not needed)\n8. boats in the harbor: 33 (not needed)\n\nSum: 2 * 7 * 8 * 13",
+    "philosophy, alone": "The crew is paid a total of $104 for their work today, calculated as follows: (2 crew members * 8 hours * $13 per hour) = $208, but since each crew member works 4 hours on each of 7 trips, the correct calculation is (2 crew members * 4 hours * $13 per hour * 7 trips) = $1824, but since each crew member works 4 hours on each of 7 trips, the correct calculation is (2 crew members * 4 hours * $13",
+    "newton, sum only": "Sum: 2 * 13 * 8 = 208",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: needed\n4. hours each crew member works: needed\n6. pay per crew member per hour: needed\n5. passengers on each trip: irrelevant to crew pay\n7. ticket price: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\nSum: 2 * 7 * 8 * 13"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    19,
+    2,
+    3,
+    4,
+    28,
+    15,
+    25,
+    41
+   ],
+   "right": 120,
+   "says": {
+    "philosophy, sum only": "Sum: 2 * 15 * 4",
+    "philosophy, why first": "1. length of the boat in meters: 19 (not needed)\n2. crew members: 2 (belongs)\n3. trips today: 3 (belongs)\n4. hours each crew member works today, in all: 4 (belongs)\n5. passengers on each trip: 28 (not needed)\n6. pay per crew member per hour in dollars: 15 (belongs)\n7. ticket price in dollars: 25 (not needed)\n8. boats in the harbor: 41 (not needed)\n\nSum: 2 * 15 * 4",
+    "philosophy, alone": "The crew is paid a total of $120. \n\nFacts used: 4, 6\nAnswer: $120",
+    "newton, sum only": "Sum: 2 * 15 * 4",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: needed\n4. hours each crew member works: needed\n6. pay per crew member per hour: needed\n5. passengers on each trip: irrelevant to crew pay\n7. ticket price: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\nSum: 2 * 3 * 4 * 15 = 360"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    16,
+    3,
+    4,
+    5,
+    17,
+    13,
+    19,
+    59
+   ],
+   "right": 195,
+   "says": {
+    "philosophy, sum only": "Sum: (3 * 13 * 5)",
+    "philosophy, why first": "1. length of the boat in meters: 16 (not needed)\n2. crew members: 3 (belongs)\n3. trips today: 4 (belongs)\n4. hours each crew member works today, in all: 5 (belongs)\n5. passengers on each trip: 17 (not needed)\n6. pay per crew member per hour in dollars: 13 (belongs)\n7. ticket price in dollars: 19 (not needed)\n8. boats in the harbor: 59 (not needed)\n\nSum: 3 * 13 * 5",
+    "philosophy, alone": "The crew is paid a total of 3 * 13 * 5 = 195 dollars.\n\nFacts used: 4, 6\nAnswer: 195",
+    "newton, sum only": "Sum: (3 * 13 * 5)",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: needed\n4. hours each crew member works: needed\n5. passengers on each trip: irrelevant to crew pay\n6. pay per crew member per hour: needed\n7. ticket price: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\n\nSum: 3 * 4 * 5 * 13"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    18,
+    4,
+    4,
+    8,
+    20,
+    15,
+    23,
+    21
+   ],
+   "right": 480,
+   "says": {
+    "philosophy, sum only": "Sum: (4 * 15 * 8)",
+    "philosophy, why first": "1. length of the boat in meters: 18 (not needed)\n2. crew members: 4 (belongs)\n3. trips today: 4 (belongs)\n4. hours each crew member works today, in all: 8 (belongs)\n5. passengers on each trip: 20 (not needed)\n6. pay per crew member per hour in dollars: 15 (belongs)\n7. ticket price in dollars: 23 (not needed)\n8. boats in the harbor: 21 (not needed)\n\nSum: 4 * 8 * 15",
+    "philosophy, alone": "The crew is paid a total of $120. \n\nFacts used: 4, 6\nAnswer: $120",
+    "newton, sum only": "Sum: 4 * 15 * 8 = 480",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: needed\n4. hours each crew member works: needed\n6. pay per crew member per hour: needed\n5. passengers on each trip: irrelevant to crew pay\n7. ticket price: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\nSum: 4 * 8 * 15 = 480"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    24,
+    6,
+    6,
+    4,
+    11,
+    14,
+    18,
+    48
+   ],
+   "right": 336,
+   "says": {
+    "philosophy, sum only": "Sum: 6 * 14 * 4",
+    "philosophy, why first": "1. length of the boat in meters: 24 (not needed)\n2. crew members: 6 (belongs)\n3. trips today: 6 (belongs)\n4. hours each crew member works today, in all: 4 (belongs)\n5. passengers on each trip: 11 (not needed)\n6. pay per crew member per hour in dollars: 14 (belongs)\n7. ticket price in dollars: 18 (not needed)\n8. boats in the harbor: 48 (not needed)\n\nSum: 6 * 4 * 14",
+    "philosophy, alone": "The crew is paid a total of 14 * 6 * 4 = 336 dollars.\n\nFacts used: 4, 6\nAnswer: 336",
+    "newton, sum only": "Sum: 6 * 14 * 4 + 6 * 11 * 18",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: needed\n4. hours each crew member works: needed\n6. pay per crew member per hour: needed\n5. passengers on each trip: irrelevant to crew pay\n7. ticket price: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\nSum: 6 * 4 * 14"
+   }
+  },
+  {
+   "job": 1,
+   "facts": [
+    13,
+    2,
+    5,
+    7,
+    17,
+    15,
+    21,
+    56
+   ],
+   "right": 210,
+   "says": {
+    "philosophy, sum only": "Sum: (2 * 15 * 7)",
+    "philosophy, why first": "1. length of the boat in meters: irrelevant to crew pay\n2. crew members: belongs, as we need to multiply this by pay per hour\n3. trips today: irrelevant to crew pay\n4. hours each crew member works today, in all: belongs, as we need to multiply this by pay per hour and crew members\n5. passengers on each trip: irrelevant to crew pay\n6. pay per crew member per hour in dollars: belongs, as we need to multiply this by hours worked and crew members\n7. ticket price in dollars: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\n\nSum: 2 * 15 * 7",
+    "philosophy, alone": "The crew is paid a total of $105. \n\nFacts used: 4, 6\nAnswer: 105",
+    "newton, sum only": "Sum: 2 * 15 * 7",
+    "newton, why first": "1. length of the boat: irrelevant to crew pay\n2. crew members: needed\n3. trips today: needed\n4. hours each crew member works: needed\n5. passengers on each trip: irrelevant to crew pay\n6. pay per crew member per hour: needed\n7. ticket price: irrelevant to crew pay\n8. boats in the harbor: irrelevant to crew pay\n\nSum: 2 * 5 * 7 * 15"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    45,
+    8,
+    13,
+    3,
+    13,
+    2,
+    28,
+    6
+   ],
+   "right": 1344,
+   "says": {
+    "philosophy, sum only": "Sum: (3 * 2 * 28 * 8)",
+    "philosophy, why first": "1. chairs in the room: 45 - irrelevant to the calculation\n2. evenings this month: 8 - needed for the total number of evenings\n3. students: 13 - irrelevant to the calculation\n4. teachers: 3 - needed for the total number of teachers\n5. fee per student per evening in dollars: 13 - irrelevant to the calculation\n6. hours each teacher works per evening: 2 - needed for the total hours worked per evening\n7. pay per teacher per hour in dollars: 28 - needed for the total pay per hour\n8. windows in the room: 6 - irrelevant to the calculation\n\nSum: (3 * 2 * 8) * 28",
+    "philosophy, alone": "The total amount paid to teachers is calculated as follows: (3 teachers * 2 hours per teacher per evening * 8 evenings) * $28 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $4,608",
+    "newton, sum only": "Sum: (3 * 2 * 28 * 8)",
+    "newton, why first": "1. chairs in the room: 45 (not needed)\n2. evenings this month: 8 (needed)\n3. students: 13 (not needed)\n4. teachers: 3 (needed)\n5. fee per student per evening in dollars: 13 (not needed)\n6. hours each teacher works per evening: 2 (needed)\n7. pay per teacher per hour in dollars: 28 (needed)\n8. windows in the room: 6 (not needed)\n\nSum: (3 * 2 * 28) * 8"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    21,
+    5,
+    22,
+    3,
+    7,
+    3,
+    25,
+    7
+   ],
+   "right": 1125,
+   "says": {
+    "philosophy, sum only": "Sum: (3 * 3 * 25) * 5",
+    "philosophy, why first": "1. chairs in the room: 21 - irrelevant to the calculation\n2. evenings this month: 5 - needed for the calculation\n3. students: 22 - irrelevant to the calculation\n4. teachers: 3 - needed for the calculation\n5. fee per student per evening in dollars: 7 - irrelevant to the calculation\n6. hours each teacher works per evening: 3 - needed for the calculation\n7. pay per teacher per hour in dollars: 25 - needed for the calculation\n8. windows in the room: 7 - irrelevant to the calculation\n\nSum: (3 * 25 * 3 * 5)",
+    "philosophy, alone": "The total amount paid to teachers is calculated as follows: (3 teachers * 3 hours per teacher per evening * 5 evenings) * $25 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $3375",
+    "newton, sum only": "Sum: (3 * 3 * 25) * 5",
+    "newton, why first": "1. chairs in the room: irrelevant to the calculation\n2. evenings this month: needed to multiply by hourly pay\n3. students: irrelevant to the calculation\n4. teachers: needed to multiply by hourly pay and hours worked\n5. fee per student per evening: irrelevant to the calculation\n6. hours each teacher works per evening: needed to multiply by hourly pay\n7. pay per teacher per hour in dollars: needed to multiply by hours worked and number of teachers\n8. windows in the room: irrelevant to the calculation\n\nSum: (3 * 25 * 3 * 5)"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    38,
+    4,
+    19,
+    2,
+    10,
+    4,
+    25,
+    7
+   ],
+   "right": 800,
+   "says": {
+    "philosophy, sum only": "Sum: (2 * 4 * 2 * 25)",
+    "philosophy, why first": "1. chairs in the room: 38 - irrelevant to the calculation\n2. evenings this month: 4 - needed to multiply by the number of evenings\n3. students: 19 - irrelevant to the calculation\n4. teachers: 2 - needed to multiply by the number of teachers\n5. fee per student per evening in dollars: 10 - irrelevant to the calculation\n6. hours each teacher works per evening: 4 - needed to multiply by the hours worked per evening\n7. pay per teacher per hour in dollars: 25 - needed to multiply by the pay per hour\n8. windows in the room: 7 - irrelevant to the calculation\n\nSum: 2 * 4 * 25 * 4",
+    "philosophy, alone": "The total amount paid to teachers is calculated as follows: 2 teachers * 4 hours per evening * 4 evenings per month * $25 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $800",
+    "newton, sum only": "Sum: 2 * 4 * 25 * 4 + 2 * 4 * 25",
+    "newton, why first": "1. chairs in the room: 38 (not needed)\n2. evenings this month: 4 (needed)\n3. students: 19 (not needed)\n4. teachers: 2 (needed)\n5. fee per student per evening in dollars: 10 (not needed)\n6. hours each teacher works per evening: 4 (needed)\n7. pay per teacher per hour in dollars: 25 (needed)\n8. windows in the room: 8 (not needed)\n\nSum: 2 * 4 * 25 * 4"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    42,
+    7,
+    11,
+    2,
+    15,
+    2,
+    23,
+    4
+   ],
+   "right": 644,
+   "says": {
+    "philosophy, sum only": "Sum: (2 * 23 * 2) * 7",
+    "philosophy, why first": "1. chairs in the room: 42 - irrelevant to the calculation\n2. evenings this month: 7 - needed to calculate total pay\n3. students: 11 - irrelevant to the calculation\n4. teachers: 2 - needed to calculate total pay\n5. fee per student per evening in dollars: 15 - irrelevant to the calculation\n6. hours each teacher works per evening: 2 - needed to calculate total pay\n7. pay per teacher per hour in dollars: 23 - needed to calculate total pay\n8. windows in the room: 4 - irrelevant to the calculation\n\nSum: 2 * 7 * 2 * 23",
+    "philosophy, alone": "The total amount paid to teachers is calculated as follows: 2 teachers * 7 evenings * 2 hours per evening * $23 per hour = 2 * 7 * 2 * 23 = 644.\n\nFacts used: 4, 5, 6, 7\nAnswer: 644",
+    "newton, sum only": "Sum: (2 * 23 * 2) * 7",
+    "newton, why first": "1. chairs in the room: 42 (not needed)\n2. evenings this month: 7 (needed)\n3. students: 11 (not needed)\n4. teachers: 2 (needed)\n5. fee per student per evening in dollars: 15 (not needed)\n6. hours each teacher works per evening: 2 (needed)\n7. pay per teacher per hour in dollars: 23 (needed)\n8. windows in the room: 8 (not needed)\n\nSum: 2 * 7 * 2 * 23"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    44,
+    5,
+    21,
+    3,
+    9,
+    2,
+    18,
+    2
+   ],
+   "right": 540,
+   "says": {
+    "philosophy, sum only": "Sum: (3 * 18 * 2 * 5)",
+    "philosophy, why first": "1. chairs in the room: 44 - irrelevant to the calculation\n2. evenings this month: 5 - needed for the calculation\n3. students: 21 - irrelevant to the calculation\n4. teachers: 3 - needed for the calculation\n5. fee per student per evening in dollars: 9 - irrelevant to the calculation\n6. hours each teacher works per evening: 2 - needed for the calculation\n7. pay per teacher per hour in dollars: 18 - needed for the calculation\n8. windows in the room: 2 - irrelevant to the calculation\n\nSum: (3 * 2 * 18) * 5",
+    "philosophy, alone": "Each teacher works 2 hours per evening, and there are 5 evenings this month, so each teacher works 2 * 5 = 10 hours. Each teacher is paid $18 per hour, so each teacher is paid 10 * $18 = $180. There are 3 teachers, so the total paid to teachers is 3 * $180 = $540.\n\nFacts used: 4, 6, 7\nAnswer: $540",
+    "newton, sum only": "Sum: (3 * 2 * 18 * 5)",
+    "newton, why first": "1. chairs in the room: irrelevant to the calculation\n2. evenings this month: needed to multiply by hourly pay\n3. students: irrelevant to the calculation\n4. teachers: needed to multiply by hourly pay and hours worked\n5. fee per student per evening: irrelevant to the calculation\n6. hours each teacher works per evening: needed to multiply by hourly pay\n7. pay per teacher per hour in dollars: needed to multiply by hours worked and number of teachers\n8. windows in the room: irrelevant to the calculation\n\nSum: (3 * 2 * 18) * 5"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    23,
+    3,
+    20,
+    4,
+    8,
+    2,
+    21,
+    9
+   ],
+   "right": 504,
+   "says": {
+    "philosophy, sum only": "Sum: (4 * 21 * 2 * 3)",
+    "philosophy, why first": "1. chairs in the room: 23 - irrelevant to the calculation\n2. evenings this month: 3 - needed for the calculation\n3. students: 20 - irrelevant to the calculation\n4. teachers: 4 - needed for the calculation\n5. fee per student per evening in dollars: 8 - irrelevant to the calculation\n6. hours each teacher works per evening: 2 - needed for the calculation\n7. pay per teacher per hour in dollars: 21 - needed for the calculation\n8. windows in the room: 9 - irrelevant to the calculation\n\nSum: (4 * 21 * 2 * 3)",
+    "philosophy, alone": "The total amount paid to teachers is calculated as follows: (4 teachers * 2 hours per teacher per evening * 3 evenings) * $21 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $1512",
+    "newton, sum only": "Sum: (4 * 2 * 21) * 3",
+    "newton, why first": "1. chairs in the room: irrelevant\n2. evenings this month: needed\n3. students: irrelevant\n4. teachers: needed\n5. fee per student per evening: irrelevant\n6. hours each teacher works per evening: needed\n7. pay per teacher per hour: needed\n8. windows in the room: irrelevant\nSum: (4 * 2 * 21 * 3)"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    40,
+    8,
+    14,
+    3,
+    14,
+    5,
+    21,
+    5
+   ],
+   "right": 2520,
+   "says": {
+    "philosophy, sum only": "Sum: (3 * 8) * (5 * 21)",
+    "philosophy, why first": "1. chairs in the room: 40 - irrelevant to the calculation\n2. evenings this month: 8 - needed for the total number of evenings\n3. students: 14 - irrelevant to the calculation\n4. teachers: 3 - needed for the total number of teachers\n5. fee per student per evening in dollars: 14 - irrelevant to the calculation\n6. hours each teacher works per evening: 5 - needed for the total hours worked per evening\n7. pay per teacher per hour in dollars: 21 - needed for the total pay per hour\n8. windows in the room: 5 - irrelevant to the calculation\n\nSum: (3 * 5 * 8) * 21",
+    "philosophy, alone": "The total amount paid to teachers is calculated as follows: (3 teachers * 5 hours per teacher per evening * 8 evenings this month) * $21 per hour.\n\nFacts used: 4, 6, 7\nAnswer: $21,960",
+    "newton, sum only": "Sum: (3 * 5 * 8 * 21)",
+    "newton, why first": "1. chairs in the room: 40 (not needed)\n2. evenings this month: 8 (needed)\n3. students: 14 (not needed)\n4. teachers: 3 (needed)\n5. fee per student per evening in dollars: 14 (not needed)\n6. hours each teacher works per evening: 5 (needed)\n7. pay per teacher per hour in dollars: 21 (needed)\n8. windows in the room: 8 (not needed)\n\nSum: 3 * 5 * 21 * 8"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    36,
+    8,
+    12,
+    2,
+    10,
+    4,
+    22,
+    5
+   ],
+   "right": 1408,
+   "says": {
+    "philosophy, sum only": "Sum: (2 * 4 * 22 * 2)",
+    "philosophy, why first": "1. chairs in the room: 36 - irrelevant to the calculation\n2. evenings this month: 8 - needed to multiply by the number of evenings\n3. students: 12 - irrelevant to the calculation\n4. teachers: 2 - needed to multiply by the number of teachers\n5. fee per student per evening in dollars: 10 - irrelevant to the calculation\n6. hours each teacher works per evening: 4 - needed to multiply by the number of hours per evening\n7. pay per teacher per hour in dollars: 22 - needed to multiply by the pay per hour\n8. windows in the room: 5 - irrelevant to the calculation\n\nSum: 2 * 8 * 4 * 22",
+    "philosophy, alone": "The total amount paid to teachers is calculated as follows: 2 teachers * 8 evenings * 4 hours per evening * $22 per hour.\n\nFacts used: 4, 5, 6, 7\nAnswer: $3,456",
+    "newton, sum only": "Sum: 2 * 4 * 22 * 8",
+    "newton, why first": "1. chairs in the room: 36 (not needed)\n2. evenings this month: 8 (needed)\n3. students: 12 (not needed)\n4. teachers: 2 (needed)\n5. fee per student per evening in dollars: 10 (not needed)\n6. hours each teacher works per evening: 4 (needed)\n7. pay per teacher per hour in dollars: 22 (needed)\n8. windows in the room: 8 (not needed)\n\nSum: 2 * 8 * 4 * 22"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    21,
+    4,
+    24,
+    2,
+    11,
+    4,
+    23,
+    7
+   ],
+   "right": 736,
+   "says": {
+    "philosophy, sum only": "Sum: (2 * 4 * 2 * 23 * 4)",
+    "philosophy, why first": "1. chairs in the room: 21 - irrelevant to the calculation\n2. evenings this month: 4 - needed to calculate total pay\n3. students: 24 - irrelevant to the calculation\n4. teachers: 2 - needed to calculate total pay\n5. fee per student per evening in dollars: 11 - irrelevant to the calculation\n6. hours each teacher works per evening: 4 - needed to calculate total pay\n7. pay per teacher per hour in dollars: 23 - needed to calculate total pay\n8. windows in the room: 7 - irrelevant to the calculation\n\nSum: 2 * 4 * 23",
+    "philosophy, alone": "The teachers are paid a total of 2 teachers * 4 hours per evening * 4 evenings * $23 per hour = $1,792.\n\nFacts used: 4, 6, 7\nAnswer: $1,792",
+    "newton, sum only": "Sum: (2 * 4 * 23 * 4) * 2",
+    "newton, why first": "1. chairs in the room: irrelevant to teacher pay\n2. evenings this month: needed for total hours worked\n3. students: irrelevant to teacher pay\n4. teachers: needed for total hours worked\n5. fee per student per evening: irrelevant to teacher pay\n6. hours each teacher works per evening: needed for total hours worked\n7. pay per teacher per hour: needed for total pay\n8. windows in the room: irrelevant to teacher pay\n\nSum: 2 * 4 * 23 * 4"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    37,
+    4,
+    21,
+    4,
+    17,
+    3,
+    21,
+    4
+   ],
+   "right": 1008,
+   "says": {
+    "philosophy, sum only": "Sum: (4 * 3 * 21 * 4)",
+    "philosophy, why first": "1. chairs in the room: 37 - irrelevant to the calculation\n2. evenings this month: 4 - needed for the calculation\n3. students: 21 - irrelevant to the calculation\n4. teachers: 4 - needed for the calculation\n5. fee per student per evening in dollars: 17 - irrelevant to the calculation\n6. hours each teacher works per evening: 3 - needed for the calculation\n7. pay per teacher per hour in dollars: 21 - needed for the calculation\n8. windows in the room: 4 - irrelevant to the calculation\n\nSum: (4 * 3 * 21)",
+    "philosophy, alone": "The total amount paid to teachers is calculated as follows: (4 teachers * 3 hours per teacher per evening * 4 evenings this month * $21 per hour) = 4 * 3 * 4 * 21 = 504 dollars.\n\nFacts used: 4, 6, 7\nAnswer: 504",
+    "newton, sum only": "Sum: (4 * 3 * 21) * 4 * 4",
+    "newton, why first": "1. chairs in the room: irrelevant to teacher pay\n2. evenings this month: needed for total hours worked\n3. students: irrelevant to teacher pay\n4. teachers: needed for total hours worked\n5. fee per student per evening: irrelevant to teacher pay\n6. hours each teacher works per evening: needed for total hours worked\n7. pay per teacher per hour: needed for total pay\n8. windows in the room: irrelevant to teacher pay\n\nSum: (4 * 3 * 21) * 4"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    35,
+    7,
+    22,
+    2,
+    11,
+    3,
+    22,
+    3
+   ],
+   "right": 924,
+   "says": {
+    "philosophy, sum only": "Sum: (2 * 3 * 22 * 7) * 22",
+    "philosophy, why first": "1. chairs in the room: 35 - irrelevant to the calculation\n2. evenings this month: 7 - needed for the total number of evenings\n3. students: 22 - irrelevant to the calculation\n4. teachers: 2 - needed for the number of teachers\n5. fee per student per evening in dollars: 11 - irrelevant to the calculation\n6. hours each teacher works per evening: 3 - needed for the total hours worked per evening\n7. pay per teacher per hour in dollars: 22 - needed for the teacher's hourly wage\n8. windows in the room: 3 - irrelevant to the calculation\n\nSum: 2 * 7 * 3 * 22",
+    "philosophy, alone": "The total amount paid to teachers is calculated as follows: 2 teachers * 7 evenings * 3 hours per evening * $22 per hour.\n\nFacts used: 4, 5, 6, 7\nAnswer: $3,444",
+    "newton, sum only": "Sum: 2 * 3 * 7 * 22 * 22",
+    "newton, why first": "1. chairs in the room: irrelevant to the calculation\n2. evenings this month: needed to multiply by hourly pay\n3. students: irrelevant to the calculation\n4. teachers: needed to multiply by hourly pay and hours worked\n5. fee per student per evening: irrelevant to the calculation\n6. hours each teacher works per evening: needed to multiply by hourly pay\n7. pay per teacher per hour: needed to multiply by hours worked and number of teachers\n8. windows in the room: irrelevant to the calculation\n\nSum: 2 * 7 * 22 * 3 + 2 * 7 * 22 * 3 * 3"
+   }
+  },
+  {
+   "job": 2,
+   "facts": [
+    45,
+    6,
+    18,
+    2,
+    18,
+    4,
+    18,
+    7
+   ],
+   "right": 864,
+   "says": {
+    "philosophy, sum only": "Sum: (2 * 4 * 2 * 18)",
+    "philosophy, why first": "1. chairs in the room: 45 - irrelevant to the calculation\n2. evenings this month: 6 - needed for the total number of evenings\n3. students: 18 - irrelevant to the calculation\n4. teachers: 2 - needed for the number of teachers\n5. fee per student per evening in dollars: 18 - irrelevant to the calculation\n6. hours each teacher works per evening: 4 - needed for the total hours worked per evening\n7. pay per teacher per hour in dollars: 18 - needed for the teacher's hourly wage\n8. windows in the room: 7 - irrelevant to the calculation\n\nSum: 2 * 4 * 18 * 6",
+    "philosophy, alone": "The total amount paid to teachers is calculated as follows: 2 teachers * 4 hours per teacher per evening * 6 evenings per month * $18 per hour per teacher.\n\nFacts used: 4, 6, 7\nAnswer: $1728",
+    "newton, sum only": "Sum: (2 * 4 * 18 * 18 * 2) / 6",
+    "newton, why first": "1. chairs in the room: irrelevant to the calculation\n2. evenings this month: needed to multiply by the other factors\n3. students: irrelevant to the calculation\n4. teachers: needed to multiply by the other factors\n5. fee per student per evening: irrelevant to the calculation\n6. hours each teacher works per evening: needed to multiply by the other factors\n7. pay per teacher per hour: needed to multiply by the other factors\n8. windows in the room: irrelevant to the calculation\n\nSum: 2 * 6 * 4 * 18"
+   }
+  }
+ ]
+}

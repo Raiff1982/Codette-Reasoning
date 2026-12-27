@@ -8,7 +8,8 @@ import losses_and_facts as L  # noqa: E402
 
 
 @pytest.mark.parametrize("text,value", [("Answer: -$18", -18), ("Answer: $-1,316", -1316), ("Answer: 18", 18), ("They are short.\nAnswer: 18", 18), ("Answer: 18 short", -18),
-                                        ("240 - 525\nAnswer: -285", -285), ("no idea", None)])
+                                        ("240 - 525\nAnswer: -285", -285), ("no idea", None), ("In: $1008 - $180 = $828. Answer: $828.", 828),
+                                        ("$288 - $392 = -$104. Answer: -$104", -104)])
 def test_what_she_says_is_read_from_the_answer_line(text, value):
     assert L.said(text) == value
 
