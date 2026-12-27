@@ -1,0 +1,8 @@
+done now
+done room
+done room, minus
+now          losses right 0/24  gains right 24/24  no answer 0
+room         losses right 12/24  gains right 23/24  no answer 5  losses 12 to 0, p=0.00049 -> WORKS
+room, minus  losses right 14/24  gains right 18/24  no answer 13  losses 14 to 0, p=0.00012 -> not shown
+room, minus against room, all problems: 6 to 9, p=0.61
+DONE

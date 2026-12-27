@@ -372,3 +372,32 @@ Limits: invented rates and costs, risks that are correct or off by a fixed facto
 
 Saying why first did not help. They go down the whole list of facts, note that a box count "is used to calculate total candles", and then multiply it in. Philosophy working it out alone
 got 18. With the boat job reworded its sums went from 2 to 12 of 12, so much of what looked like choosing badly before was the assistant's wording.
+
+## Losses, run again fairly (2026-12-27, real voices)
+
+`losses_again.py`, 48 new problems, rule committed before the run, no answers cut short by the old 130-token limit.
+
+| Wording | Losses right | Gains right | No "Answer:" line | By the rule |
+|---|---|---|---|---|
+| Only the answer (as now) | 0 of 24 | 24 of 24 | 0 | |
+| **Room to work** | **12 of 24** | 23 of 24 | 5 | **works** (12 to 0, p = 0.0005) |
+| Room, and "Use a minus sign if they are short." | 14 of 24 | 18 of 24 | 13 | not shown (too many gains lost) |
+
+- Room to work is a real repair, but half of one. Of the 12 losses it still missed, 9 had the right amount: 3 never wrote the answer line, and 6 gave the amount without a minus, usually
+  after saying in words that it was a loss. The other three were wrong sums or a sentence repeated to the end.
+- Asking for the minus sign did not help overall (6 to 9 against room alone). She more often stopped without giving an answer.
+- Given amounts that are already right, three made-up jobs, one voice, one run. Nothing in Codette uses this yet.
+
+## When a correction arrives, with the corrected voices (2026-12-27)
+
+The same 24 problems and rule as the first real-voice run. Only Newton and Multi-Perspective differ: their adapters were converted wrongly the first time.
+
+| | Early | Late | By the rule |
+|---|---|---|---|
+| Room to work, first run | 21 | 21 | not shown |
+| Room to work, corrected voices | 21 | 18 | not shown (6 to 3, p = 0.51) |
+| Only the answer, first run | 23 | 0 | matters |
+| Only the answer, corrected voices | 23 | 0 | matters (23 to 0, p = 0.0000002) |
+
+Both verdicts stand. Three late answers with room used the outdated number this time, against none before; 24 problems are too few to say whether that is more than chance. As before,
+the last voice alone with only the answer got 0 of 24, so "late" there means the finished work was of no use to her, not that lateness alone caused it.

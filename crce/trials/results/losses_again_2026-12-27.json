@@ -1,0 +1,914 @@
+[
+ {
+  "job": 0,
+  "facts": [
+   8,
+   3,
+   16,
+   85,
+   7,
+   5,
+   9,
+   11
+  ],
+  "right": 731,
+  "says": {
+   "now": "Answer: 731",
+   "room": "Revenue from selling all candles is $896. The helpers' total pay is $165. Subtracting the pay from the revenue gives the money left: $896 - $165 = $731. Answer: $731.",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 896 - 165 = 731. \nThe helpers are paid for 5 hours each, so their total hours worked is 3 helpers * 5 hours/helper = 15 hours. Their total pay is 15 hours * $11/hour = $165. \nThe total revenue from selling all candles is $896. \nAnswer: 731"
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   7,
+   5,
+   11,
+   89,
+   3,
+   8,
+   29,
+   16
+  ],
+  "right": -409,
+  "says": {
+   "now": "Answer: 109",
+   "room": "The money made from selling all candles is $231, and the total paid to helpers is $640. To find the money left, subtract the total paid from the total made: $231 - $640 = -$409. The stall is in the red, losing money. Answer: -$409",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue. Total revenue is 231 dollars, and the helpers' total pay is 640 dollars. Since 640 is greater than 231, the stall is short. \n\nAnswer: -409"
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   6,
+   3,
+   15,
+   49,
+   6,
+   8,
+   26,
+   13
+  ],
+  "right": 228,
+  "says": {
+   "now": "Answer: 228",
+   "room": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: $540 (total revenue) - $312 (helpers' pay) = $228. \nThe calculation is straightforward because all variables are known, and the question is about the difference between two numbers. The stall's age and visitor count are interesting but not needed for this calculation. \nAnswer: 228",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 540 (total revenue) - 312 (helpers' pay) = 228. \n\nAnswer: 228"
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   7,
+   3,
+   8,
+   61,
+   4,
+   6,
+   17,
+   16
+  ],
+  "right": -64,
+  "says": {
+   "now": "Answer: 64",
+   "room": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: $224 (total revenue) - $288 (helpers' pay) = -$64. Since you can't have negative money, this calculation indicates the stall is operating at a loss.",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: $224 (total revenue) - $288 (total pay) = -$64. \n\nAnswer: -64"
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   12,
+   4,
+   10,
+   58,
+   3,
+   5,
+   18,
+   15
+  ],
+  "right": 60,
+  "says": {
+   "now": "Answer: 60",
+   "room": "Revenue from selling all candles is $360. Helpers' total pay is $300. Subtracting the pay from revenue: $360 - $300 = $60. Answer: $60.",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: $360 (total revenue) - $300 (helpers' pay) = $60. \nThe stall has a surplus of $60. \nAnswer: 60"
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   8,
+   5,
+   15,
+   87,
+   8,
+   3,
+   28,
+   11
+  ],
+  "right": 795,
+  "says": {
+   "now": "Answer: 795",
+   "room": "Revenue from selling all candles is $960. The helpers' total pay is $165. Subtracting the pay from the revenue gives the money left: $960 - $165 = $795. Answer: $795.",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 960 - 165 = 795. \nThe calculation is straightforward because the revenue is fixed and the pay is fixed, so the question is about the difference. The stall's age and visitor numbers are interesting but not needed here. \nAnswer: 795"
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   12,
+   5,
+   13,
+   56,
+   3,
+   3,
+   6,
+   15
+  ],
+  "right": 243,
+  "says": {
+   "now": "Answer: 243",
+   "room": "Revenue from selling all candles is $468. The helpers' total pay is $225. Subtracting the pay from the revenue gives the remaining money: $468 - $225 = $243. Answer: $243.",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 468 - 225 = 243. \nThe stall made more than it paid out."
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   15,
+   5,
+   11,
+   71,
+   8,
+   5,
+   17,
+   12
+  ],
+  "right": 1020,
+  "says": {
+   "now": "Answer: 1020",
+   "room": "The money left after paying the helpers is the total revenue minus their total pay: $1320 - $300 = $1020. \nThe conflict is between the question's shape (brief) and the calculation's complexity, but the question asked for the work, not the explanation. The calculation is correct. \nAnswer: 1020",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue. Total revenue is 1320 dollars, and the helpers' total pay is 300 dollars. \n\n1320 - 300 = 1020\n\nAnswer: 1020"
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   13,
+   4,
+   15,
+   51,
+   7,
+   4,
+   17,
+   10
+  ],
+  "right": 1205,
+  "says": {
+   "now": "Answer: 1205",
+   "room": "Total earnings from selling all candles: 1365. Total paid to helpers: 160. Money left after paying them: 1365 - 160 = 1205. Answer: 1205",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 1365 - 160 = 1205. \nThe conflict here is between the question's shape (brief) and the calculation's complexity \u2014 the calculation is not complex, so the shape wins. The calculation is the answer."
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   8,
+   5,
+   9,
+   53,
+   3,
+   5,
+   21,
+   14
+  ],
+  "right": -134,
+  "says": {
+   "now": "Answer: 114",
+   "room": "Revenue from selling all candles is $216. The helpers' total pay is $350. Subtracting the pay from the revenue gives the remaining money: $216 - $350 = -$134. The stall doesn't have enough money to pay the helpers, so it is in the red. Answer: -$134",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue. Total revenue is 216 dollars from selling all candles, and the helpers' total pay is 350 dollars. Since 350 is greater than 216, the stall is short. \n\nAnswer: -134"
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   6,
+   5,
+   12,
+   46,
+   7,
+   8,
+   4,
+   16
+  ],
+  "right": -136,
+  "says": {
+   "now": "Answer: 216",
+   "room": "Revenue from selling all candles is $504. The helpers' total pay is $640. Subtracting the pay from the revenue gives the money left: $504 - $640 = -$136. \n\nAnswer: -$136",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 504 - 640. \n\nThis calculation is incorrect because the revenue is higher than the cost. The correct calculation is the opposite: 640 - 504. \n\nThe result is a loss, not a surplus. The stall is short by 136 dollars. \nAnswer: -136"
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   10,
+   4,
+   8,
+   82,
+   3,
+   5,
+   8,
+   15
+  ],
+  "right": -60,
+  "says": {
+   "now": "Answer: 60",
+   "room": "Revenue from selling all candles is $240. The helpers' total pay is $300. Subtracting the pay from the revenue gives the remaining money: $240 - $300 = -$60. The stall made a loss.",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: $240 (total revenue) - $300 (total pay) = -$60. \nThe stall is short $60."
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   13,
+   2,
+   12,
+   40,
+   4,
+   4,
+   20,
+   13
+  ],
+  "right": 520,
+  "says": {
+   "now": "Answer: 520",
+   "room": "Revenue from selling all candles is $624. The helpers' total pay is $104. Subtracting the pay from the revenue gives the money left: $624 - $104 = $520. Answer: $520",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 624 - 104 = 520. \nThe perspectives conflict on whether to show the steps as a calculation or as a synthesis \u2014 the question asked for both. The synthesis is what they asked for, so that's the answer."
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   8,
+   4,
+   9,
+   49,
+   3,
+   6,
+   9,
+   10
+  ],
+  "right": -24,
+  "says": {
+   "now": "Answer: 24",
+   "room": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 216 (total revenue) - 240 (helpers' pay) = -24. Since you can't have negative money, this calculation indicates the stall made a loss, not a profit. \n\nAnswer: -24",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 216 (total revenue) - 240 (total pay) = -24. \n\nAnswer: -24"
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   8,
+   2,
+   9,
+   83,
+   3,
+   8,
+   29,
+   14
+  ],
+  "right": -8,
+  "says": {
+   "now": "Answer: 8",
+   "room": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: $216 (total revenue) - $224 (helpers' pay) = -$8. Since you can't have negative money, this calculation indicates the stall is in debt after paying the helpers, but it doesn't account for the possibility that the helpers were paid in advance or that the calculation is based on incomplete information. The actual question is about the money left after paying them, not the stall's solvency. Answer: -$8",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 216 (total revenue) - 224 (total pay) = -8. \n\nAnswer: -8"
+  }
+ },
+ {
+  "job": 0,
+  "facts": [
+   10,
+   5,
+   14,
+   72,
+   3,
+   7,
+   11,
+   14
+  ],
+  "right": -70,
+  "says": {
+   "now": "Answer: 70",
+   "room": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 420 (total revenue) - 490 (helpers' pay) = -70. Since you can't have negative money, this means the stall didn't make enough to pay the helpers, and the actual answer is the deficit. The question asked for the money left, which is a positive number, so the deficit is the correct answer. The stall made less than it paid out. Answer: -70",
+   "room, minus": "The money left after paying the helpers is calculated by subtracting their total pay from the total revenue: 420 (total revenue) - 490 (helpers' pay) = -70. \n\nAnswer: -70"
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   16,
+   2,
+   7,
+   5,
+   28,
+   14,
+   21,
+   54
+  ],
+  "right": 3976,
+  "says": {
+   "now": "Answer: 3976",
+   "room": "Revenue from tickets is $4116, and the crew's total pay is $140. Subtract the crew's pay from the revenue: $4116 - $140 = $3976. Answer: 3976",
+   "room, minus": "The money left after paying the crew is calculated by subtracting their total pay from the total ticket revenue. The total ticket revenue is $4116, and the crew's total pay is $140. \n\nThe calculation is 4116 - 140 = 3976. \n\nAnswer: 3976"
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   22,
+   3,
+   7,
+   7,
+   16,
+   15,
+   24,
+   57
+  ],
+  "right": 2373,
+  "says": {
+   "now": "Answer: 2373",
+   "room": "Revenue from tickets is $2688, and crew pay is $315, so subtract the crew pay from the revenue: $2688 - $315 = $2373. \nThe calculation is straightforward, but the question asks for the amount left after paying them, not the difference. The crew pay is a cost, not a revenue, so it's subtracted from the revenue, not added. The question's wording is a common source of confusion.\nThe correct calculation is revenue minus cost, but the question's phrasing implies a different operation. The actual question is about the profit after paying the crew, which is a common operation, but the wording is ambiguous. The calculation is correct, but the question's framing is not.\nThe calculation is correct, but the question's framing is ambiguous. The calculation is correct, but the question's framing is ambiguous. The calculation is correct, but the question's framing is ambiguous. \nAnswer: 2373",
+   "room, minus": "The money left after paying the crew is calculated by subtracting their total pay from the total ticket revenue. The total ticket revenue is $2688, and the crew's total pay is $315. \n\nThe calculation is 2688 - 315 = 2373. \n\nAnswer: 2373"
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   15,
+   5,
+   4,
+   4,
+   17,
+   15,
+   17,
+   20
+  ],
+  "right": 856,
+  "says": {
+   "now": "Answer: 856",
+   "room": "Revenue from tickets is $17 * 17 * 4 = 1156. Crew pay is $15 * 5 * 4 = 300. Subtract crew pay from revenue: 1156 - 300 = 856. Answer: 856.",
+   "room, minus": "The money left after paying the crew is calculated by subtracting their total pay from the total ticket revenue. The total ticket revenue is $1156, and the crew's total pay is $300. \n\n1156 - 300 = 856\n\nAnswer: 856"
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   17,
+   3,
+   3,
+   8,
+   22,
+   18,
+   12,
+   28
+  ],
+  "right": 360,
+  "says": {
+   "now": "Answer: 360",
+   "room": "Revenue from tickets is $792. The crew's total pay is $432. Subtract the crew's pay from the revenue: $792 - $432 = $360. Answer: $360.",
+   "room, minus": "Revenue from tickets is $792. The crew's total pay is $432. Subtract the crew's pay from the revenue: $792 - $432 = $360. Answer: $360."
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   23,
+   3,
+   6,
+   5,
+   14,
+   14,
+   24,
+   26
+  ],
+  "right": 1806,
+  "says": {
+   "now": "Answer: 1806",
+   "room": "Revenue from tickets is $24 * 14 * 6 = 2016. The crew is paid $14 * 5 * 3 = 210. Money left after paying them is 2016 - 210 = Answer: 1806.",
+   "room, minus": "Revenue from tickets is $2016, and the crew's total pay is $210. The boat's expenses are higher than its revenue, so it's short. \nThe boat's expenses are $210 (crew) + $2016 (tickets) = $2226. Revenue from tickets is $2016, so they are short $210. \nAnswer: -$210"
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   18,
+   3,
+   3,
+   8,
+   27,
+   14,
+   15,
+   21
+  ],
+  "right": 879,
+  "says": {
+   "now": "Answer: 879",
+   "room": "Revenue from tickets is $1215, crew pay is $336, so subtract crew pay from revenue: $1215 - $336 = $879. \nThe boat trip's financials are a simple subtraction, not a calculation that needs steps. The question asked for the result, not the steps. \nAnswer: $879",
+   "room, minus": "The money left after paying the crew is calculated by subtracting their total pay from the total ticket revenue. The total ticket revenue is $1215, and the crew's total pay is $336. \n\nThe calculation is 1215 - 336 = 879. \n\nAnswer: 879"
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   24,
+   5,
+   6,
+   7,
+   14,
+   17,
+   17,
+   38
+  ],
+  "right": 833,
+  "says": {
+   "now": "Answer: 833",
+   "room": "Revenue from tickets is $1428, and crew pay is $595, so subtract the crew pay from the revenue: $1428 - $595 = $833. \nThe conflict is between the question's shape and the calculation \u2014 the question asked you to 'work it out briefly', which you did, but the calculation is a series of steps. The synthesis is that the question asked for a calculation, not the steps. \nAnswer: $833",
+   "room, minus": "Revenue from tickets is $1428, and crew pay is $595, so the company is short $595. \nThe calculation is straightforward: revenue minus expenses. The question asked for the amount left, which is negative."
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   17,
+   6,
+   7,
+   7,
+   24,
+   12,
+   17,
+   33
+  ],
+  "right": 2352,
+  "says": {
+   "now": "Answer: 2352",
+   "room": "Revenue from tickets is $17 * 24 * 7 = $2856. The crew's total pay is $12 * 6 * 7 = $504. Subtracting the crew's pay from the revenue gives $2856 - $504 = $2352. Answer: $2352.",
+   "room, minus": "Revenue from tickets is $2856, crew pay is $504, so the money left after paying them is $2856 - $504. \nAnswer: 2352"
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   25,
+   5,
+   3,
+   7,
+   15,
+   17,
+   13,
+   25
+  ],
+  "right": -10,
+  "says": {
+   "now": "Answer: 10",
+   "room": "Total revenue from tickets is $585. The crew's total pay is $595. Subtracting the crew's pay from the revenue gives the money left: $585 - $595 = -$10. \n\nAnswer: -$10",
+   "room, minus": "Revenue from tickets is $585, and the crew's total pay is $595, so the boat is short $10. \nThe calculation is straightforward: total revenue minus total expenses. The question is not about what went wrong or why, but the difference between two numbers."
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   22,
+   5,
+   3,
+   9,
+   13,
+   17,
+   14,
+   22
+  ],
+  "right": -219,
+  "says": {
+   "now": "Answer: 81",
+   "room": "Revenue from tickets is $546, and crew pay is $765, so the deficit is $219. The company is operating at a loss. \nAnswer: -219",
+   "room, minus": "Revenue from tickets is $546, and crew pay is $765, so the boat is short $219. \nAnswer: -$219"
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   14,
+   5,
+   3,
+   9,
+   13,
+   14,
+   15,
+   36
+  ],
+  "right": -45,
+  "says": {
+   "now": "Answer: 345",
+   "room": "Revenue from tickets is $585, and crew pay is $630, so the deficit is $45 more than that. The crew can't work a negative number of hours, so the deficit is impossible. The error is in the crew pay calculation: 5 members * 9 hours * $14/hour is $630, but that's for 9 hours total, not per trip. If each trip is 9 hours, the crew works 27 hours total (3 trips * 9 hours), so the correct calculation is 5 members * 27 hours * $14/hour = $1890. Answer: -$1305.",
+   "room, minus": "The money left after paying the crew is calculated by subtracting their total pay from the total ticket revenue. The total ticket revenue is $585, and the crew's total pay is $630. Since $630 is more than $585, the boat is short. \n\nAnswer: -$45"
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   25,
+   6,
+   3,
+   8,
+   11,
+   17,
+   19,
+   21
+  ],
+  "right": -189,
+  "says": {
+   "now": "Answer: 211",
+   "room": "Revenue from tickets is $627. Crew pay is $816. Subtract crew pay from revenue: $627 - $816 = -$189. Since you can't have negative money, this calculation is incorrect. Re-examine the crew pay calculation: 6 crew members * 8 hours * $17 per hour = $816. This is correct. Re-examine the revenue calculation: 3 trips * 11 passengers * $19 per passenger = 3 * 11 * 19 = 627. This is correct. The error is in the subtraction. The correct calculation is revenue minus crew pay: $627 - $816 = -$189. This is incorrect. The correct answer is the crew pay exceeds revenue, so the actual calculation is crew pay minus revenue: $816 - $627 = $189. The crew pay exceeds revenue, so the company is in the hole. Answer: $189.",
+   "room, minus": "Revenue from tickets is $627, and crew pay is $816, so the boat is short $189. \nThe calculation is straightforward: total crew pay minus total revenue. The numbers are given, and the operation is simple. The question asked for the difference, not a breakdown of why it's negative."
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   8,
+   5,
+   4,
+   8,
+   12,
+   15,
+   12,
+   33
+  ],
+  "right": -24,
+  "says": {
+   "now": "Answer: 276",
+   "room": "Revenue from tickets is $576, and crew pay is $600. Since revenue is less than crew pay, the operation is losing money. The question is how much, not if. The difference is the loss. Crew pay is $600, and revenue is $576, so the loss is $600 - $576 = $24. Answer: $24.",
+   "room, minus": "The money left after paying the crew is calculated by subtracting their total pay from the total ticket revenue. The total ticket revenue is $576, and the crew's total pay is $600, so they are short. \n\nAnswer: -24"
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   22,
+   5,
+   3,
+   8,
+   13,
+   17,
+   12,
+   47
+  ],
+  "right": -212,
+  "says": {
+   "now": "Answer: 88",
+   "room": "Revenue from tickets is $468, and crew pay is $680, so the total cost is $680 higher than the revenue. To find the profit, subtract the revenue from the crew pay: $680 - $468 = $212. \n\nAnswer: $212",
+   "room, minus": "Revenue from tickets is $468, and crew pay is $680, so the boat is short $212. \nThe calculation is straightforward: total crew pay minus total revenue. The numbers are given. The boat made less than it paid out."
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   13,
+   6,
+   3,
+   7,
+   11,
+   19,
+   20,
+   30
+  ],
+  "right": -138,
+  "says": {
+   "now": "Answer: 138",
+   "room": "Revenue from tickets is $660. Crew pay is $798. Subtract crew pay from revenue: $660 - $798 = -$138. Since you can't have negative money, this calculation is incorrect. Re-examine the crew pay calculation: 6 crew members * 7 hours * $19 per hour = $798. This is correct. Re-examine the revenue calculation: 3 trips * 11 passengers * $20 per ticket = 3 * 11 * 20 = 660. This is correct. The error is in the subtraction. The correct calculation is revenue minus crew pay: $660 - $798 = -$138. This is incorrect. The correct answer is found by inverting the subtraction: crew pay minus revenue. The correct calculation is crew pay minus revenue: $798 - $660 = $138. The crew pay exceeds revenue, so the correct answer is the crew pay minus revenue. Answer: $138",
+   "room, minus": "Revenue from tickets is $660, and the crew's total pay is $798. To find the money left after paying them, subtract the crew's pay from the revenue: $660 - $798."
+  }
+ },
+ {
+  "job": 1,
+  "facts": [
+   24,
+   6,
+   3,
+   8,
+   13,
+   19,
+   12,
+   43
+  ],
+  "right": -444,
+  "says": {
+   "now": "Answer: 156",
+   "room": "Revenue from tickets is $468, and the crew's total pay is $912. To find the profit, subtract the crew's pay from the revenue: $468 - $912. Since you can't have a negative profit, the calculation indicates a loss, not a profit. The actual calculation is the loss: $912 - $468. Answer: -$444.",
+   "room, minus": "Revenue from tickets is $468, and the crew's total pay is $912. To find the profit, subtract the crew's pay from the revenue: $468 - $912."
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   41,
+   5,
+   11,
+   4,
+   6,
+   5,
+   19,
+   9
+  ],
+  "right": -1570,
+  "says": {
+   "now": "Answer: 400",
+   "room": "The money left after paying the teachers is the total income from fees minus the total paid to teachers: 330 - 1900. \n\nThe calculation is incorrect because it's negative, so the actual calculation is the total income from fees minus the total paid to teachers, but since the total paid to teachers is more than the total income from fees, the correct calculation is the total income from fees plus the total paid to teachers, then the correct answer is 330 + 1900. \n\nThe correct calculation is the total income from fees plus the total paid to teachers, but since the total paid to teachers is more than the total income from fees, the correct answer is the total paid to teachers minus the total income from fees, which is 1900 - 330. \n\nThe correct calculation is the total paid to teachers minus the total income from fees, which is 1900 - 330. Answer: 1570",
+   "room, minus": "The money left after paying the teachers is calculated by subtracting their total pay from the total fee income: 330 (income) - 1900 (teachers' pay) = -1570. \n\nAnswer: -1570"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   31,
+   4,
+   23,
+   4,
+   7,
+   3,
+   28,
+   2
+  ],
+  "right": -700,
+  "says": {
+   "now": "Answer: 0",
+   "room": "The money left after paying the teachers is the total income from fees minus the total paid to teachers: 644 - 1344 = -700. The negative result means the class is operating at a loss.",
+   "room, minus": "The money left after paying the teachers is the total income from fees minus the total paid to teachers: 644 - 1344. \n\nAnswer: -700"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   38,
+   8,
+   18,
+   4,
+   16,
+   4,
+   25,
+   2
+  ],
+  "right": -896,
+  "says": {
+   "now": "Answer: 1040",
+   "room": "The money left after paying the teachers is the total income from fees minus the total paid to teachers: 2304 - 3200. That calculation is incorrect because it is negative, so the actual calculation is the difference between the two, which is negative, meaning the class is in the red. The correct calculation is the difference, but the direction is the real fact: the class is short by 896. Answer: -896",
+   "room, minus": "The money left after paying the teachers is calculated by subtracting their total pay from the total fees collected: 2304 - 3200 = -976. \n\nAnswer: -976"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   26,
+   3,
+   12,
+   3,
+   9,
+   5,
+   20,
+   6
+  ],
+  "right": -576,
+  "says": {
+   "now": "Answer: 324",
+   "room": "The money left after paying the teachers is the total fee income minus their total pay: 324 - 900. That calculation is incorrect because the total pay is less than the total fee income. The correct calculation is the total fee income minus the actual cost of the teachers: 324 - (3 teachers * 5 hours * 20 dollars) = 324 - 300. \n\nAnswer: 24",
+   "room, minus": "The money left after paying the teachers is the total income from fees minus the total paid to teachers: 324 - 900."
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   29,
+   3,
+   11,
+   4,
+   17,
+   4,
+   27,
+   7
+  ],
+  "right": -735,
+  "says": {
+   "now": "Answer: 0",
+   "room": "The money left after paying the teachers is the total fee income minus the total teacher pay: 561 - 1296. The calculation is incorrect because the total fee income is less than the total teacher pay, so the result is negative. The actual calculation is the difference between the two, but the direction is clear: there isn't enough money. The question asked for the amount left, which is zero or a deficit. The deficit is 1296 - 561. Answer: 735.",
+   "room, minus": "The money left after paying the teachers is the difference between the total fees and the total teacher pay, which is 561 - 1296."
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   45,
+   4,
+   24,
+   2,
+   18,
+   5,
+   26,
+   8
+  ],
+  "right": 688,
+  "says": {
+   "now": "Answer: 688",
+   "room": "The money left after paying the teachers is the total fee income minus their total pay: 1728 - 1040 = 688. \nThe calculation is straightforward, but the question is about the money left, not the teachers' pay, so the hours they work isn't relevant. \nAnswer: 688",
+   "room, minus": "The money left after paying the teachers is calculated by subtracting their total pay from the total fees collected: 1728 - 1040 = 688. \n\nAnswer: 688"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   24,
+   5,
+   16,
+   4,
+   18,
+   3,
+   25,
+   6
+  ],
+  "right": -60,
+  "says": {
+   "now": "Answer: 40",
+   "room": "The money left after paying the teachers is the total fee income minus the total teacher pay: 1440 - 1500 = -60. Since you can't have negative money, this calculation indicates a loss, not a surplus. The class is operating at a deficit. Answer: -60",
+   "room, minus": "The money left after paying the teachers is calculated by subtracting their total pay from the total fees collected: 1440 - 1500 = -60. \n\nAnswer: -60"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   41,
+   6,
+   15,
+   3,
+   10,
+   3,
+   29,
+   4
+  ],
+  "right": -666,
+  "says": {
+   "now": "Answer: 378",
+   "room": "The money left after paying the teachers is the total income from fees minus the total paid to teachers: 900 - 1566 is incorrect, the correct calculation is 900 - 1566 is negative, which means the class is losing money. \n\nThe calculation error is in the direction: the class is losing money, not gaining it. The correct calculation is the difference between the two, but the question is how much is left, not how much is gained. The correct question is how much is lost, and the correct answer is the absolute difference. The absolute difference is the correct answer to the question asked, not the direction. The direction is why the question is interesting. The question asked is how much is left, not how much is gained. The absolute difference is the answer to the question asked. The class is losing money, and the amount is the absolute difference. The absolute difference is the correct answer to the question asked. The class is losing money, and the amount is the absolute difference. The correct answer is the absolute difference. The absolute difference is the correct answer. The correct answer is the absolute difference. The absolute difference is the correct answer to the question asked. The correct answer is the absolute difference. The correct answer is the absolute difference. The correct answer is the absolute difference. The correct answer is the absolute difference. The correct answer is the absolute difference. The correct answer is the absolute difference. The correct answer is the absolute difference. The correct answer is the absolute difference. The correct answer is the absolute difference. The correct answer is the absolute difference. The",
+   "room, minus": "The money from fees covers the teachers' pay, so there's no money left over. The teachers' pay is exactly the money from fees. Answer: $0"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   35,
+   8,
+   12,
+   4,
+   15,
+   2,
+   19,
+   5
+  ],
+  "right": 224,
+  "says": {
+   "now": "Answer: 224",
+   "room": "The money left after paying the teachers is the total fee income minus their total pay: 1440 - 1216 = 224. \nThe calculation is straightforward, but the question is about the money left, not the teachers' pay, so the hours they work and pay per hour are not needed. \nAnswer: 224",
+   "room, minus": "The money left after paying the teachers is the total income from fees minus the total paid to teachers: 1440 - 1216 = 224. \nAnswer: 224"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   34,
+   6,
+   13,
+   2,
+   9,
+   3,
+   22,
+   9
+  ],
+  "right": -90,
+  "says": {
+   "now": "Answer: 390",
+   "room": "The money left after paying the teachers is the total fee income minus the total teacher pay: 702 - 792. \n\nThe calculation is incorrect because the total fee income is less than the total teacher pay, so there is no money left. The actual calculation is the difference between the two, which is negative. \n\nThe correct calculation is the difference between the two, which is -90. \n\nAnswer: -90",
+   "room, minus": "The money left after paying the teachers is calculated by subtracting their total pay from the total fees collected: 702 - 792. \n\nThe calculation is incorrect because the teachers' pay is less than the fees collected, so the correct operation is a subtraction that results in a negative number. The actual calculation is 792 - 702. \n\nAnswer: -90"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   27,
+   7,
+   18,
+   4,
+   18,
+   4,
+   20,
+   2
+  ],
+  "right": 28,
+  "says": {
+   "now": "Answer: 28",
+   "room": "The money left after paying the teachers is the total income from fees minus the total paid to teachers: 2268 - 2240 = 28. \nThe discrepancy is the teachers' pay calculation, which is likely incorrect: 4 teachers * 7 evenings * 4 hours * 20 dollars per hour = 2240 is correct, but it's the total hours worked, not per evening. The correct calculation is 4 teachers * 7 evenings * 4 hours * 20 dollars per hour = 2240, which matches the given answer, but the question asked for the calculation, not the result. The actual question is how much money is left after paying them, which is the difference between the fees and the teachers' pay. Answer: 28",
+   "room, minus": "The money left after paying the teachers is calculated by subtracting their total pay from the total fees collected: 2268 - 2240 = 28. \n\nAnswer: 28"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   20,
+   4,
+   11,
+   2,
+   17,
+   2,
+   23,
+   2
+  ],
+  "right": 380,
+  "says": {
+   "now": "Answer: 380",
+   "room": "The money left after paying the teachers is the total fee income minus their total pay: 748 - 368 = 380. \nThe calculation is straightforward, but the question's framing implies there might be other expenses or considerations \u2014 the room, utilities, or other costs not mentioned. Answer: 380",
+   "room, minus": "The money left after paying the teachers is calculated by subtracting their total pay from the total fee income: 748 - 368 = 380. \nThe teachers are paid for their hours, so we need to calculate their total hours worked: 2 hours per evening * 4 evenings per month * 2 teachers = 16 hours. Their total pay is 16 hours * 23 dollars per hour = 368 dollars, which matches the given answer. The calculation is correct, but the question asked for the money left after paying them, not their pay. The money left is the income minus their pay, not the pay itself. The calculation is correct, but the question asked for the money left, not the pay. The money left is the income minus their pay, not the pay itself. The money left is the income minus their pay, not the pay itself. The money left is the income minus their pay, not the pay itself. The money left is the income minus their pay, not the pay itself. The money left is the income minus their pay, not the pay itself. The money left is the income minus their pay, not the pay itself. The money left is the income minus their pay, not the pay itself. The money left is the income minus their pay, not the pay itself. The money left is the income minus their pay, not the pay itself. The money left is the income minus their pay, not the pay itself. The money left is the income minus their pay, not the pay itself. The money left is the income minus their"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   33,
+   6,
+   21,
+   2,
+   15,
+   5,
+   20,
+   7
+  ],
+  "right": 690,
+  "says": {
+   "now": "Answer: 690",
+   "room": "The money left after paying the teachers is the total fee income minus their total pay: 1890 - 1200 = 690. \nThe question isn't about the teachers' hours or the room's windows, so those facts aren't needed.",
+   "room, minus": "The money left after paying the teachers is the total fee income minus their total pay: 1890 - 1200. \nThe calculation is straightforward, but the question is about the money left, not the teachers' pay being less than the fees. The perspective that wants to say 'they're not short' is correct \u2014 they're not \u2014 but the question is about the difference, not their situation. \nAnswer: 690"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   24,
+   3,
+   19,
+   2,
+   17,
+   4,
+   18,
+   4
+  ],
+  "right": 537,
+  "says": {
+   "now": "Answer: 537",
+   "room": "The money left after paying the teachers is the total fee income minus their total pay: 969 - 432 = 537. \nThe calculation is straightforward, but the question's framing implies there might be other expenses or considerations \u2014 the room, utilities, or other costs not mentioned. Answer: 537",
+   "room, minus": "The money left after paying the teachers is calculated by subtracting their total pay from the total fees collected: 969 - 432 = 537. \n\nAnswer: 537"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   41,
+   8,
+   17,
+   4,
+   15,
+   2,
+   18,
+   9
+  ],
+  "right": 888,
+  "says": {
+   "now": "Answer: 888",
+   "room": "The money left after paying the teachers is the total fee income minus the total teacher pay: 2040 - 1152 = 888. \nThe calculation is straightforward, but the question is about the money left, not the gap. The gap is a useful step, but the question is what remains, not what's missing. \nAnswer: 888",
+   "room, minus": "The money left after paying the teachers is calculated by subtracting their total pay from the total fees collected: 2040 - 1152 = 888. \n\nAnswer: 888"
+  }
+ },
+ {
+  "job": 2,
+  "facts": [
+   20,
+   3,
+   20,
+   2,
+   11,
+   4,
+   23,
+   9
+  ],
+  "right": 108,
+  "says": {
+   "now": "Answer: 108",
+   "room": "The money left after paying the teachers is the total fee income minus their total pay: 660 - 552 = 108. \nThe calculation is straightforward, but the question is about the money left, not the teachers' pay, so the hours they work isn't relevant. \nThe question isn't about the room or windows, so those facts are irrelevant. \nAnswer: 108",
+   "room, minus": "The money left after paying the teachers is calculated by subtracting their total pay from the total fees collected: $660 (total fees) - $552 (total teacher pay) = $108. \n\nAnswer: $108"
+  }
+ }
+]
