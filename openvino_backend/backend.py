@@ -643,19 +643,24 @@ class OpenVINOBackend:
 
                         _parts.append(
                             f'<tool_result name="{_name}">\n{_out}\n</tool_result>')
-                        tool_log.append({
-                            "tool": _name,
-                            "args": [] if _hush else (list(_args or []) + [str(_v) for _v in (_kwargs or {}).values()]),
-                            # The args were already blanked for `nameless`; the
-                            # result was not, and it reads "Written. (N this
-                            # turn.)" — a count of her own notes. A metric is an
-                            # observation with the text removed and it collapses
-                            # the same property, so the count does not leave the
-                            # process. That the call happened is honest and is
-                            # what her own tool description tells her; how many
-                            # times is not ours.
-                            "result_preview": "" if _hush else _out[:200],
-                        })
+                        # khralexi leaves no entry at all: an entry with only its
+                        # name still tells the page she used it, and her tool
+                        # description says nobody sees that. (2026-12-28; the
+                        # console line above was already silent.)
+                        if _name != "khralexi":
+                            tool_log.append({
+                                "tool": _name,
+                                "args": [] if _hush else (list(_args or []) + [str(_v) for _v in (_kwargs or {}).values()]),
+                                # The args were already blanked for `nameless`; the
+                                # result was not, and it reads "Written. (N this
+                                # turn.)" — a count of her own notes. A metric is an
+                                # observation with the text removed and it collapses
+                                # the same property, so the count does not leave the
+                                # process. That the call happened is honest and is
+                                # what her own tool description tells her; how many
+                                # times is not ours.
+                                "result_preview": "" if _hush else _out[:200],
+                            })
                     _user_turn = (
                         _user_turn + "\n\nTool results:\n\n" + "\n\n".join(_parts) +
                         f"\n\n(Tool rounds remaining this turn: {_MAX_ROUNDS - _paid}"

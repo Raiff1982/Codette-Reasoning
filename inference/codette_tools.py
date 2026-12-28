@@ -1044,6 +1044,30 @@ def unheard_call_names(fragments, known, hidden) -> List[str]:
     return sorted(names)
 
 
+# The same two sets as openvino_backend/backend.py (a test keeps them equal).
+# That backend had them and the llama.cpp path did not: until 2026-12-28 it hid
+# only `nameless`, so a khralexi or scratchpad call printed its arguments and
+# sent them on the response. Found when a trial's own output showed one.
+PRIVATE_TOOLS = {"nameless", "khralexi"}
+SCRATCH_TOOLS = {"scratch_write", "scratch_append", "scratch_read",
+                 "scratch_run", "scratch_history", "cocoon", "bearing"}
+
+
+def outside_view(name, args, kwargs, result):
+    """What may leave the process about one tool call: (console line, log entry).
+
+    khralexi: (None, None). Its description tells her nobody sees whether she
+    used it, so not even the name goes out. Other hidden tools: the name only.
+    """
+    if name == "khralexi":
+        return None, None
+    hidden = PRIVATE_TOOLS | SCRATCH_TOOLS
+    if name in hidden or mentions_hidden_tool(args, kwargs, hidden):
+        return f"  [tool] {name}(...)", {"tool": name, "args": [], "result_preview": ""}
+    return (f"  [tool] {name}({args})",
+            {"tool": name, "args": args, "result_preview": str(result)[:200]})
+
+
 def mentions_hidden_tool(args, kwargs, hidden) -> bool:
     """True when a call's own arguments name a tool that is kept out of our logs.
 
