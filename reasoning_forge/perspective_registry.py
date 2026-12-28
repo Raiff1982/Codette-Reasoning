@@ -306,14 +306,17 @@ PERSPECTIVES: Dict[str, Perspective] = {
              'prematurely hides the fact that nobody has yet run the observation '
              'that would decide it. Naming that observation is usually worth '
              'more than the guess.'),
-        goal=('Map the live possibilities and say which observation would '
-              'collapse them, instead of forcing a single answer prematurely.'),
+        # 2026-12-28, Jonathan's choice after reading the answers side by side. The goal ended "say which
+        # observation would collapse them" and the third point read "name the single observation or test
+        # that would most reduce the uncertainty"; she repeated that line word for word whether it helped
+        # or not (benchmarks/results/wording_trial_2026-12-27 and calculator_gate_2026-12-28).
+        goal=('Map the live possibilities, instead of forcing a single answer prematurely.'),
         answer_must=[
             'enumerate the distinct possibilities that remain genuinely '
             'open',
             'attach a rough likelihood to each, and label it as an estimate',
-            'name the single observation or test that would most reduce the '
-            'uncertainty',
+            'if there is something the person could find out that would change the '
+            "answer, say what it is in plain words; if there isn't, leave it out",
         ],
         not_for=('settled questions, and anything where hedging would read as '
               'evasion of a fact that is actually known'),

@@ -48,6 +48,11 @@ QUANTUM = [
 ]
 
 
+def as_it_was(prompt):
+    """Quantum's instructions as they were when these trials ran. The live ones changed on 2026-12-28."""
+    return prompt.replace("Map the live possibilities, instead of forcing a single answer prematurely.", OLD_GOAL).replace(NEW_POINT, OLD_POINT)
+
+
 def changed(name, prompt):
     if name == "newton":
         return prompt.replace("\n=== END ===", ROOM + "\n=== END ===", 1)

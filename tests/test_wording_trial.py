@@ -15,7 +15,7 @@ def test_the_answers_are_right_and_even():
 
 def test_only_the_stated_words_change():
     for name in ("newton", "quantum"):
-        p = str(ADAPTER_PROMPTS[name])
+        p = w.as_it_was(str(ADAPTER_PROMPTS[name]))
         c = w.changed(name, p)
         assert c != p
         back = c.replace(w.ROOM, "").replace(w.NEW_GOAL, w.OLD_GOAL).replace(w.NEW_POINT, w.OLD_POINT)

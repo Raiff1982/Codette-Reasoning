@@ -132,6 +132,13 @@ class _LLMShim:
         cfg.top_p = top_p
         cfg.repetition_penalty = self._cfg.get("repetition_penalty", 1.3)
         cfg.do_sample = True
+        if temperature <= 0:
+            # The most likely words, nothing drawn at random. A sum repeats digits and signs, so no
+            # penalty for repeating either (reasoning_forge/calculator.py, 2026-12-28).
+            cfg.do_sample = False
+            cfg.temperature = 1.0
+            cfg.top_p = 1.0
+            cfg.repetition_penalty = 1.0
 
         output = self._pipe.generate(prompt, cfg)
         text = str(output).strip()
