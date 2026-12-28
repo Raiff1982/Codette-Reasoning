@@ -641,6 +641,16 @@ class ToolRegistry:
 
 _PERMISSIVE_CALL_RE = None
 
+# What stands between the brackets of a call when it is written properly: quoted text, a name, a number, or a call.
+# 2026-12-28: the reading stopped at the FIRST closing bracket, so run_python("print(190 - 150 - 65)") ran as
+# `print(190 - 150 - 65` and failed, every time she used print(). Quoted text may now hold brackets. It may not hold a
+# tool tag, so an unclosed quote cannot swallow the next call; anything else is read as it was before.
+_IN_QUOTES = "|".join(
+    q + r"(?:(?!<\s*/?\s*tool\b)(?:[^" + q[0] + r"\\]|\\." + (r"|" + q[0] + "(?!" + q[0] * 2 + ")" if len(q) == 3 else "") + r"))*" + q
+    for q in ('"""', "'''", '"', "'"))
+_ONE_ARG = r"\s*(?:\w+\s*=\s*)?(?:" + _IN_QUOTES + r"""|[\w.]+\([^()"']*\)|[\w.+-]+)\s*"""
+_ARGS = _ONE_ARG + "(?:," + _ONE_ARG + ")*"
+
 
 def _call_re():
     """Every spelling of a tool call she actually produces.
@@ -708,7 +718,7 @@ def _call_re():
             # Requiring a closer on the no-args branch is what keeps this off
             # prose: bare `look()` in a sentence still does not fire.
             r'(?:'
-            r'(?:<\s*/\s*tool\s*>|/\s*tool\s*>|>)?\s*\((.*?)\)'
+            r'(?:<\s*/\s*tool\s*>|/\s*tool\s*>|>)?\s*\((' + _ARGS + r'|.*?)\)'
             r'|'
             r'(?:<\s*/\s*tool\s*>|/\s*tool\s*>|>)'
             r')',
@@ -1451,6 +1461,12 @@ def tool_run_python(code: str) -> str:
     validation_error = _validate_python_snippet(code)
     if validation_error:
         return validation_error
+
+    # "14 * 12 - 180" on its own ran and answered "(no output)", because nothing asked for the result. Shown now, as
+    # Python's own prompt does (2026-12-28).
+    tree = ast.parse(code)
+    if len(tree.body) == 1 and isinstance(tree.body[0], ast.Expr) and _callable_name(getattr(tree.body[0].value, "func", None)) != "print":
+        code = f"print({ast.unparse(tree.body[0])})"
 
     try:
         result = subprocess.run(

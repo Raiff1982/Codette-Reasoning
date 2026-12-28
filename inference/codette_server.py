@@ -2240,7 +2240,12 @@ def _worker_thread():
                         from reasoning_forge import calculator
                         _sum_note, _calculated = calculator.for_question(query, orch)
                         if _sum_note:
-                            enriched_query += "\n\n---\n" + _sum_note + "\n---"
+                            # Right after the question, ahead of the other notes.
+                            _beside = "\n\n---\n" + _sum_note + "\n---"
+                            if enriched_query.startswith(query):
+                                enriched_query = query + _beside + enriched_query[len(query):]
+                            else:
+                                enriched_query += _beside
                             print(f"  [CALCULATOR] {_calculated['sum']} = {_calculated['result']}", flush=True)
                     except Exception as e:
                         print(f"  [CALCULATOR] not used: {type(e).__name__}: {e}", flush=True)

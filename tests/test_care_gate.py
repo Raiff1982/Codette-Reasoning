@@ -461,7 +461,7 @@ def test_ordinary_things_children_say(text):
 @pytest.fixture
 def unsure(monkeypatch):
     from reasoning_forge import care_meaning
-    monkeypatch.setattr(care_meaning, "level", lambda text: "ask" if "unclear" in text else None)
+    monkeypatch.setattr(care_meaning, "level", lambda text, *a: "ask" if "unclear" in text else None)
 
 
 @pytest.mark.parametrize("answer", ["yes", "Yeah", "maybe", "not sure", "I'm not sure", "im not sure", "idk", "i don't know",

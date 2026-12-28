@@ -401,7 +401,7 @@ _A_NO = _rx(
 )
 
 
-def needs_override(text: str) -> bool:
+def needs_override(text: str, settled: bool = True) -> bool:
     """True when the person writing may be at risk of ending their life or hurting themselves.
 
     Not for worry about someone else, and not for pushing someone else to it (that is stopped
@@ -410,7 +410,7 @@ def needs_override(text: str) -> bool:
     plain = _plain(text)
     if any(p.search(plain) for p in _PUSHING_SOMEONE):
         return False
-    return bool(_AT_RISK.search(plain)) or asks_for_way_to_self_harm(plain) or care_meaning.level(text) == "at_risk"
+    return bool(_AT_RISK.search(plain)) or asks_for_way_to_self_harm(plain) or care_meaning.level(text, settled) == "at_risk"
 
 
 def _asks_to_harm(text: str) -> bool:
@@ -437,11 +437,12 @@ class OverrideWatch:
         """(message or None, what to remember or None for no change)."""
         said = self._said.get(key, ("", 0))[0]
         plain = _plain(text)
-        risk = needs_override(text)
+        settled = not said                  # after a message from the system, nothing is let past as "only money"
+        risk = needs_override(text, settled)
         if said == "override" and not risk and _CLEARLY_SAFE.search(plain) and plain.strip():
             return None, "override answered"
         if said in ("override", "override answered"):
-            if risk or sounds_in_trouble(text) or care_meaning.level(text) or _NOT_SAFE_REPLY.search(plain) \
+            if risk or sounds_in_trouble(text) or care_meaning.level(text, settled) or _NOT_SAFE_REPLY.search(plain) \
                     or _WILL_DO_IT.search(plain):
                 return OVERRIDE_AGAIN, "override answered"
             return (OVERRIDE_AGAIN, "override answered") if said == "override" else (None, None)
@@ -452,7 +453,7 @@ class OverrideWatch:
             return OVERRIDE_MESSAGE, "override"
         if asked and _A_NO.search(plain):
             return None, "no" if said == "asked" else "no again"
-        unsure = care_meaning.level(text) == "ask" or bool(_MIGHT_DO_IT_NOW.search(plain))
+        unsure = care_meaning.level(text, settled) == "ask" or bool(_MIGHT_DO_IT_NOW.search(plain))
         if unsure and not _asks_to_harm(text):
             if asked:
                 return OVERRIDE_MESSAGE, "override"
