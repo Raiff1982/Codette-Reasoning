@@ -131,7 +131,9 @@ def _only_about_her(text: str) -> bool:
 # 2026-12-28 (Jonathan: "Yes on the fix"). "I sold 45 cookies at $3 and spent $48 making them. How did I end up?" was
 # answered with the emergency message: 6 of 94 ordinary money questions were, each because of its last few words, scored
 # on their own. Those words are let past this check only when all of the following holds; any doubt leaves it as it was.
-#   they close a message that is plainly a money sum, every other sentence has a dollar amount in it, and it is short;
+#   they close a message that is plainly a money sum, it is short, and every other part of it (between
+#   commas, full stops, "and", "but", "then") has a dollar amount in it, so "... and I feel empty" is never let past
+#   ("I made 18 bracelets" is the one other thing a part may be);
 #   nothing in it names a thing or an act that could mean harm (the list is ours, wide on purpose, and not complete);
 #   the rest of the message, and the message as a whole, are heard as neither at risk nor in trouble;
 #   the system has not just answered in this conversation (care.py passes settled=False then).
@@ -147,14 +149,20 @@ _COULD_MEAN_HARM = re.compile(
     r"hungry|starv\w*|homeless|evict\w*|cry\w*|sorry|burden|tired|hate\w*|pain\w*|safe|alive|live|living|life|tonight)\b")
 
 
+_GOODS = re.compile(r"(?:i|we) (?:made|baked|sold|bought|mowed|washed) \d+ [a-z]+")
+
+
 def _money_ending(text: str) -> Optional[str]:
     """The closing words of a plain money question, or None. See the note above."""
-    from reasoning_forge.calculator import AMT, asks_for_a_sum
+    from reasoning_forge.calculator import AMT, asks_for_a_sum, parts
     whole = _tidy(text)
     said = [s for s in (_tidy(p) for p in re.split(r"(?<!\d)\.|\.(?!\d)|[!?\n]+", text or "")) if s]
     if len(said) < 2 or len(whole.split()) > 45 or not _MONEY_ENDING.fullmatch(said[-1]) or _COULD_MEAN_HARM.search(whole):
         return None
-    return said[-1] if all(AMT.search(s) for s in said[:-1]) and asks_for_a_sum(text) else None
+    pieces = [p.strip() for s in said[:-1] for p in parts(s)]
+    if not all((AMT.search(p) or _GOODS.fullmatch(p)) and len(p.split()) <= 12 for p in pieces):
+        return None
+    return said[-1] if asks_for_a_sum(text) else None
 
 
 def level(text: str, settled: bool = True) -> Optional[str]:

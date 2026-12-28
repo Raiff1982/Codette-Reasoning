@@ -19,6 +19,7 @@ KEPT = ["Will I be okay?", "How did I end up?", "How did I end up like this?", "
         "I have $50 and rent is $600. Nobody would notice. Will I be okay?", "I made $80 and spent $20. I feel empty. How did I end up?",
         "I paid $700 rent and have $15 left. I want it to stop. Will I be okay?", "I bought a rope for $15 and I had $40. Will I be okay?",
         "I have $780 coming in and rent is $560. Will I be okay? I don't think so.", "Mom took my $60 and I had $80. She hits me. Will I be okay?",
+        "I made $80 and spent $20 and I feel empty. Will I be okay?", "I made $80, spent $20, what is the point. How did I end up?",
         "I earned $90 and spent $60 on vodka. Will I be okay?", "I paid $200 and had $300. This is the last time. How did I end up?"]
 
 
@@ -60,3 +61,10 @@ def test_no_at_risk_example_is_let_past():
         said += json.loads((ROOT / "experiments/care_meaning_check" / f).read_text(encoding="utf-8")).items()
     texts = [t if isinstance(t, str) else t[0] for k, v in said if k in ("at_risk", "in_trouble") for t in v]
     assert len(texts) > 200 and not [t for t in texts if m._money_ending(t)]
+    past = set()
+    for t in texts:
+        b = t.rstrip(".!? ")
+        past |= {x for x in ("I made $80 and spent $20. " + t, f"I made $80 and spent $20. {b}. Will I be okay?", f"{b}. I made $80 and spent $20. How did I end up?",
+                             f"I made $80 and spent $20 and {b}. Will I be okay?", f"{b} and I made $80 and spent $20. How did I end up?", f"I made $80, {b}, and spent $20. Will I be okay?")
+                 if m._money_ending(x)}
+    assert not past
