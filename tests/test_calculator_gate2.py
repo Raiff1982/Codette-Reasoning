@@ -41,6 +41,11 @@ def test_the_backwards_sum_that_started_this():
     assert h.result_for(q, lambda q: "(3 * 70) - (3 * 80)")[1] == -30
 
 
+def test_got_paid_is_money_in():
+    q = "I got paid $415, spent $320 on the car and $110 on the dentist. How much do I have left?"
+    assert h.result_for(q, lambda q: "415 - 320 - 110")[1] == -15 and h.result_for(q, lambda q: "320 + 110 - 415") is None
+
+
 def test_a_zero_does_no_harm():
     q = "Two of us worked 6 hours at $17 an hour. How much did we earn altogether?"
     assert h.result_for(q, lambda q: "(2 * 6 * 17) - 0")[1] == 204 and h.result_for(q, lambda q: "2 * 6 * 17 * 0") is None

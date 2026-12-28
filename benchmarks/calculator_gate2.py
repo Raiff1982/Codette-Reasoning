@@ -20,7 +20,7 @@ MORE_ASKS = re.compile(r"\bwill (?:i|we) have (?:enough|anything left)\b|\bwhat 
 AMT = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)")
 OTHERS = r"(?:people|guests|customers?|kids|students|parents|passengers|members|families|they|who|neighbors|riders|players|jobs?|clients?)"
 IN = re.compile(rf"\b(?:sold|sell|selling|earn(?:ed|s)?|made|took in|takes in|brought in|raised|collected|got paid|was paid|were paid|gave (?:us|me)|{OTHERS} (?:\w+ )?(?:paid|gave|pay)|charged?(?! (?:me|us)\b)"
-                rf"|paid (?:me|us)|(?:pay ?check|pay|income|allowance|savings|budget|total)(?: \w+)? (?:is|was)|saved|have|had|has|(?:i|we) got|worked|work|babysat|drove|walked|washed|mowed|did|came in|coming in)\b", re.I)
+                rf"|paid (?:me|us)|(?:pay ?check|pay|income|allowance|savings|budget|total)(?: \w+)? (?:is|was)|saved|have|had|has|(?:i|we) got(?! paid)|worked|work|babysat|drove|walked|washed|mowed|did|came in|coming in)\b", re.I)
 OUT = re.compile(r"\b(?:cost|costs|costing|paid|pay|spent|spend|bought|buy|buying|rent(?:ed)?|hired|took|takes|owe|charged (?:me|us)|(?:i|we) gave|(?:staff|helpers?|crew|workers?|teacher|band|driver|sitter) (?:each )?(?:got|get)|bills?|is|was|were|are|will be|came to|come to|comes to|went on|fee|gas|supplies)\b", re.I)
 
 
@@ -114,6 +114,7 @@ def result_for(q, write_sum):
 # THE PLAN, committed before any answer. 20 new questions that need a sum (10 losses, 10 gains) and 20 that do not, some made to look as if they do. Version 1 and July adapters.
 # It passes only if, for both versions: no wrong result is ever put in front of her; it is used on at least 13 of the 20; it is used on none of the other 20.
 # The replies are scored shuffled, as she is now and with the calculator, for the questions where it was used. Right means right amount and direction, with nothing that contradicts them.
+# After the run, one misreading was corrected: "I got paid $415" was taken as money out, so a right sum was left alone. Rechecked on the sums she had already written.
 # Asked and judged by the same hand that wrote the check, so questions from other people will do worse.
 NEED = [   # question, what is left (minus = short), the right sum
     ("I sold 17 birdhouses at $13 each and the wood cost me $260. How did I end up?", -39, "17 * 13 - 260"),
