@@ -147,10 +147,12 @@ class ToolRegistry:
 
         self.register("search_code", {
             "description": (
-                "Search for a text pattern across files, in their contents and "
-                "their file names. Case, spaces, hyphens and underscores are "
-                "treated alike, so 'belief-revision' also finds 'belief revision', "
-                "belief_revision and BeliefRevisionSystem. "
+                "Search this project's own files, by content and file name. It "
+                "holds your code and notes about it, not general knowledge. An "
+                "exact phrase comes first; if it is nowhere, you get the functions "
+                "and sections that share most of its words, so a plain question "
+                "works too. Case, spaces, hyphens and underscores are treated "
+                "alike: 'belief-revision' also finds BeliefRevisionSystem. "
                 "Args: pattern (str), path (str, optional), file_ext (str, optional)"
             ),
             "examples": [
@@ -1325,7 +1327,6 @@ def tool_list_files(path: str = ".", pattern: str = None) -> str:
 # test of the old implementation was killed at ten minutes without finishing.
 SEARCH_DEADLINE_SECONDS = 8.0
 SEARCH_MAX_FILES = 4000
-SEARCH_MAX_MATCHES = 50
 
 
 def tool_search_code(pattern: str, path: str = ".", file_ext: str = None) -> str:
@@ -1356,97 +1357,33 @@ def tool_search_code(pattern: str, path: str = ".", file_ext: str = None) -> str
     if file_ext and not file_ext.startswith("."):
         file_ext = "." + file_ext
 
-    results: List[str] = []
-    files_searched = 0
-    matches_found = 0
-    stopped = None
-    needle = (pattern or "").lower()
-    if not needle.strip():
+    if not (pattern or "").strip():
         return "Error: search_code needs a pattern to look for."
-    # 2026-09-28: she searched "belief-revision module" -- the word she had
-    # been given -- and found nothing, because the file says "belief
-    # revision", is named belief_revision_system.py and defines
-    # BeliefRevisionSystem. An exact match made the spelling of a question
-    # decide whether something exists. Spaces, hyphens and underscores are now
-    # one separator, which may also be absent (so CamelCase matches), and file
-    # names are searched as well as contents.
-    _parts = [p for p in re.split(r"[\s_\-]+", needle.strip()) if p]
-    matcher = re.compile(r"[\s_\-]*".join(re.escape(p) for p in _parts))
-
-    deadline = time.monotonic() + SEARCH_DEADLINE_SECONDS
-    search_root = resolved if resolved.is_dir() else resolved.parent
-
+    # 2026-09-28: she searched "belief-revision module" and found nothing, because
+    # an exact match made the spelling of a question decide whether something
+    # exists. Spaces, hyphens and underscores are one separator, which may also be
+    # absent (so CamelCase matches), and file names are searched too.
+    # 2026-12-28: the search itself moved to code_search.py, which also looks for
+    # the words when the phrase is nowhere, and orders what it finds.
     try:
-        for dirpath, dirnames, filenames in os.walk(search_root):
-            # Prune in place — this is what stops the descent, and it must
-            # happen before anything in the pruned directory is touched.
-            dirnames[:] = [d for d in dirnames
-                           if d not in _SEARCH_SKIP_DIRS and not d.startswith(".")]
-
-            for fname in filenames:
-                if time.monotonic() > deadline:
-                    stopped = f"time ({SEARCH_DEADLINE_SECONDS:.0f}s)"
-                    break
-                if files_searched >= SEARCH_MAX_FILES:
-                    stopped = f"file cap ({SEARCH_MAX_FILES})"
-                    break
-
-                fp = Path(dirpath) / fname
-                if matcher.search(fname.lower()):
-                    try:
-                        _rel = fp.relative_to(search_root)
-                    except ValueError:
-                        _rel = fp
-                    results.append(f"  {_rel}: (file name matches)")
-                    matches_found += 1
-                    if matches_found >= SEARCH_MAX_MATCHES:
-                        stopped = f"match cap ({SEARCH_MAX_MATCHES})"
-                        break
-                if file_ext:
-                    if fp.suffix.lower() != file_ext.lower():
-                        continue
-                elif fp.suffix.lower() not in READABLE_EXTENSIONS:
-                    continue
-                try:
-                    if fp.stat().st_size > MAX_FILE_SIZE:
-                        continue
-                except OSError:
-                    continue
-
-                files_searched += 1
-                try:
-                    content = fp.read_text(encoding="utf-8", errors="replace")
-                except Exception:
-                    continue
-
-                for line_num, line in enumerate(content.splitlines(), 1):
-                    if matcher.search(line.lower()):
-                        try:
-                            rel = fp.relative_to(search_root)
-                        except ValueError:
-                            rel = fp
-                        results.append(f"  {rel}:{line_num}: {line.strip()[:120]}")
-                        matches_found += 1
-                        if matches_found >= SEARCH_MAX_MATCHES:
-                            stopped = f"match cap ({SEARCH_MAX_MATCHES})"
-                            break
-                if stopped:
-                    break
-            if stopped:
-                break
+        from code_search import search
+    except ImportError:
+        from inference.code_search import search
+    root = resolved if resolved.is_dir() else resolved.parent
+    # `openvino_backend` is skipped because the INT4 model lives in it, which also
+    # hid the code that runs her at home. Its own .py files are included singly.
+    extra = []
+    for allowed in ALLOWED_ROOTS:
+        if root == allowed:
+            extra = sorted((allowed / "openvino_backend").glob("*.py"))
+    try:
+        # a file given as the path searches the folder it is in
+        shown = path if resolved.is_dir() else os.path.dirname(path) or "."
+        return search(pattern, root, shown, file_ext, skip=_SEARCH_SKIP_DIRS,
+                      readable=READABLE_EXTENSIONS, max_size=MAX_FILE_SIZE,
+                      deadline=SEARCH_DEADLINE_SECONDS, max_files=SEARCH_MAX_FILES, extra=extra)
     except Exception as e:
         return f"Error searching: {e}"
-
-    header = (f"Search: '{pattern}' in {path} "
-              f"({matches_found} matches in {files_searched} files)")
-    if stopped:
-        # Say it plainly, and say what it does NOT mean.
-        header += (f"\n  ⚠ STOPPED EARLY at the {stopped} — this is a PARTIAL "
-                   f"search, not a complete one. Absence here is not evidence "
-                   f"of absence; narrow `path` or `file_ext` and look again.")
-    if not results:
-        return header + "\n  No matches found."
-    return header + "\n" + "\n".join(results)
 
 
 def tool_file_info(path: str) -> str:
