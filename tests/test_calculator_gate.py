@@ -34,6 +34,8 @@ def test_she_is_not_asked_for_a_sum_when_none_is_needed():
 
 
 def test_only_quantums_goal_and_third_point_change():
-    p = str(ADAPTER_PROMPTS["quantum"])
+    live = str(ADAPTER_PROMPTS["quantum"])
+    p = w.as_it_was(live)
     n = g.reworded(p)
+    assert n == live                    # what Jonathan read and chose is what she now has
     assert g.NEW_POINT in n and "would settle" not in n and len(set(p.split("\n")) - set(n.split("\n"))) == 2

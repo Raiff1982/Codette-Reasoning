@@ -34,7 +34,7 @@ from llama_cpp import Llama
 from adapter_router import AdapterRouter, RouteResult
 from codette_tools import (
     ToolRegistry, parse_tool_calls, strip_tool_calls, has_tool_calls,
-    build_tool_system_prompt, bind_orchestrator,
+    build_tool_system_prompt, bind_orchestrator, outside_view,
 )
 from reality_layer import extract_artifact_facts, format_facts_block
 
@@ -1052,26 +1052,21 @@ class CodetteOrchestrator:
                     # Execute tools
                     tool_output_parts = []
                     for tool_name, args, kwargs in calls:
-                        # `nameless` is hers and is never read — see the house rule
-                        # in CLAUDE.md. Its argument must not reach the console or
-                        # the response payload, or the space is surfaced by its own
-                        # plumbing the first time she uses it. Log that a call
-                        # happened, never what was in it.
-                        if tool_name == "nameless":
-                            print("  [tool] nameless(...)")
-                        else:
-                            print(f"  [tool] {tool_name}({args})")
+                        # What may leave the process about this call is decided in
+                        # one place, codette_tools.outside_view: khralexi leaves no
+                        # trace, her other channels and the scratchpad leave their
+                        # name only. See the house rules in CLAUDE.md. (Until
+                        # 2026-12-28 only `nameless` was hidden here.)
                         result_text = _tool_registry.execute(tool_name, args, kwargs)
                         tool_output_parts.append(
                             f"<tool_result name=\"{tool_name}\">\n{result_text}\n</tool_result>"
                         )
-                        tool_results_log.append({
-                            "tool": tool_name,
-                            # Same reason: `tool_results_log` becomes `tools_used`
-                            # on the response and is rendered by the UI.
-                            "args": [] if tool_name == "nameless" else args,
-                            "result_preview": result_text[:200],
-                        })
+                        _line, _entry = outside_view(tool_name, args, kwargs, result_text)
+                        if _line:
+                            print(_line)
+                        if _entry:
+                            # becomes `tools_used` on the response; the page shows it
+                            tool_results_log.append(_entry)
 
                     # Add assistant's tool-calling message and tool results
                     messages.append({"role": "assistant", "content": text})
@@ -1094,7 +1089,7 @@ class CodetteOrchestrator:
                     })
 
                     if self.verbose:
-                        print(f"  [tool round {round_num + 1}] {len(calls)} tool(s) executed, re-generating...")
+                        print(f"  [tool round {round_num + 1}] re-generating...")
                     continue
 
             # No tool calls (or final round) — we're done

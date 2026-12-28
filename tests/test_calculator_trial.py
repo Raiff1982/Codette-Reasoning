@@ -24,7 +24,7 @@ def test_the_calculator_reads_sums_and_nothing_else():
 
 
 def test_only_the_third_point_goes():
-    p = str(ADAPTER_PROMPTS["quantum"])
+    p = w.as_it_was(str(ADAPTER_PROMPTS["quantum"]))
     n = c.without_third_point(p)
     assert "most reduce" not in n and "collapse them" not in n and "attach a rough likelihood" in n and "poor fit for" in n
     assert set(p.split("\n")) - set(n.split("\n")) == {"  - " + w.OLD_POINT, "WHAT THIS PERSPECTIVE IS FOR: " + w.OLD_GOAL}

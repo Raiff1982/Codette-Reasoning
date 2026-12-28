@@ -2231,6 +2231,25 @@ def _worker_thread():
                 except Exception as e:
                     print(f"  [BASE-VOICE] note not given: {type(e).__name__}: {e}", flush=True)
 
+                # An everyday money question: she writes the sum, code works it out, and the
+                # result stands beside the question (reasoning_forge/calculator.py). Not on a
+                # message the care check picked up. Off with CODETTE_CALCULATOR=0.
+                _calculated = None
+                if not request.get("care_facts"):
+                    try:
+                        from reasoning_forge import calculator
+                        _sum_note, _calculated = calculator.for_question(query, orch)
+                        if _sum_note:
+                            # Right after the question, ahead of the other notes.
+                            _beside = "\n\n---\n" + _sum_note + "\n---"
+                            if enriched_query.startswith(query):
+                                enriched_query = query + _beside + enriched_query[len(query):]
+                            else:
+                                enriched_query += _beside
+                            print(f"  [CALCULATOR] {_calculated['sum']} = {_calculated['result']}", flush=True)
+                    except Exception as e:
+                        print(f"  [CALCULATOR] not used: {type(e).__name__}: {e}", flush=True)
+
                 if coherence_block:
                     enriched_query = coherence_block + enriched_query
 
@@ -2279,6 +2298,9 @@ def _worker_thread():
                         result["memory_telemetry"] = _mem_tracker.to_dict()
                     except Exception:
                         pass
+
+                if _calculated:
+                    result["calculator"] = _calculated      # shown, not hidden: the reply rests on it
 
                 print(f"  [WORKER] Got result: response={len(result.get('response',''))} chars, adapter={result.get('adapter','?')}", flush=True)
 
@@ -2700,6 +2722,8 @@ def _worker_thread():
                     print(f"  [ALLOWANCE] reconcile skipped: {_pa_e}", flush=True)
 
                 response_data["memory_context"] = memory_context_summary
+                if result.get("calculator"):
+                    response_data["calculator"] = result["calculator"]
 
                 # State Engine v8 signals (measured tension, render fidelity)
                 if result.get("measured_tension") is not None:

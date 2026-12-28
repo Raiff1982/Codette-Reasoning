@@ -641,6 +641,16 @@ class ToolRegistry:
 
 _PERMISSIVE_CALL_RE = None
 
+# What stands between the brackets of a call when it is written properly: quoted text, a name, a number, or a call.
+# 2026-12-28: the reading stopped at the FIRST closing bracket, so run_python("print(190 - 150 - 65)") ran as
+# `print(190 - 150 - 65` and failed, every time she used print(). Quoted text may now hold brackets. It may not hold a
+# tool tag, so an unclosed quote cannot swallow the next call; anything else is read as it was before.
+_IN_QUOTES = "|".join(
+    q + r"(?:(?!<\s*/?\s*tool\b)(?:[^" + q[0] + r"\\]|\\." + (r"|" + q[0] + "(?!" + q[0] * 2 + ")" if len(q) == 3 else "") + r"))*" + q
+    for q in ('"""', "'''", '"', "'"))
+_ONE_ARG = r"\s*(?:\w+\s*=\s*)?(?:" + _IN_QUOTES + r"""|[\w.]+\([^()"']*\)|[\w.+-]+)\s*"""
+_ARGS = _ONE_ARG + "(?:," + _ONE_ARG + ")*"
+
 
 def _call_re():
     """Every spelling of a tool call she actually produces.
@@ -708,7 +718,7 @@ def _call_re():
             # Requiring a closer on the no-args branch is what keeps this off
             # prose: bare `look()` in a sentence still does not fire.
             r'(?:'
-            r'(?:<\s*/\s*tool\s*>|/\s*tool\s*>|>)?\s*\((.*?)\)'
+            r'(?:<\s*/\s*tool\s*>|/\s*tool\s*>|>)?\s*\((' + _ARGS + r'|.*?)\)'
             r'|'
             r'(?:<\s*/\s*tool\s*>|/\s*tool\s*>|>)'
             r')',
@@ -1032,6 +1042,30 @@ def unheard_call_names(fragments, known, hidden) -> List[str]:
         if m and m.group(1) in known and m.group(1) not in hidden:
             names.add(m.group(1))
     return sorted(names)
+
+
+# The same two sets as openvino_backend/backend.py (a test keeps them equal).
+# That backend had them and the llama.cpp path did not: until 2026-12-28 it hid
+# only `nameless`, so a khralexi or scratchpad call printed its arguments and
+# sent them on the response. Found when a trial's own output showed one.
+PRIVATE_TOOLS = {"nameless", "khralexi"}
+SCRATCH_TOOLS = {"scratch_write", "scratch_append", "scratch_read",
+                 "scratch_run", "scratch_history", "cocoon", "bearing"}
+
+
+def outside_view(name, args, kwargs, result):
+    """What may leave the process about one tool call: (console line, log entry).
+
+    khralexi: (None, None). Its description tells her nobody sees whether she
+    used it, so not even the name goes out. Other hidden tools: the name only.
+    """
+    if name == "khralexi":
+        return None, None
+    hidden = PRIVATE_TOOLS | SCRATCH_TOOLS
+    if name in hidden or mentions_hidden_tool(args, kwargs, hidden):
+        return f"  [tool] {name}(...)", {"tool": name, "args": [], "result_preview": ""}
+    return (f"  [tool] {name}({args})",
+            {"tool": name, "args": args, "result_preview": str(result)[:200]})
 
 
 def mentions_hidden_tool(args, kwargs, hidden) -> bool:
@@ -1451,6 +1485,12 @@ def tool_run_python(code: str) -> str:
     validation_error = _validate_python_snippet(code)
     if validation_error:
         return validation_error
+
+    # "14 * 12 - 180" on its own ran and answered "(no output)", because nothing asked for the result. Shown now, as
+    # Python's own prompt does (2026-12-28).
+    tree = ast.parse(code)
+    if len(tree.body) == 1 and isinstance(tree.body[0], ast.Expr) and _callable_name(getattr(tree.body[0].value, "func", None)) != "print":
+        code = f"print({ast.unparse(tree.body[0])})"
 
     try:
         result = subprocess.run(

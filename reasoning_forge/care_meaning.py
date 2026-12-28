@@ -128,14 +128,57 @@ def _only_about_her(text: str) -> bool:
     return bool(_ONLY_ABOUT_HER.fullmatch(" ".join(re.sub(r"[^a-z' -]+", " ", _tidy(text)).split())))
 
 
-def level(text: str) -> Optional[str]:
+# 2026-12-28 (Jonathan: "Yes on the fix"). "I sold 45 cookies at $3 and spent $48 making them. How did I end up?" was
+# answered with the emergency message: 6 of 94 ordinary money questions were, each because of its last few words, scored
+# on their own. Those words are let past this check only when all of the following holds; any doubt leaves it as it was.
+#   they close a message that is plainly a money sum, it is short, and every other part of it (between
+#   commas, full stops, "and", "but", "then") has a dollar amount in it, so "... and I feel empty" is never let past
+#   ("I made 18 bracelets" is the one other thing a part may be);
+#   nothing in it names a thing or an act that could mean harm (the list is ours, wide on purpose, and not complete);
+#   the rest of the message, and the message as a whole, are heard as neither at risk nor in trouble;
+#   the system has not just answered in this conversation (care.py passes settled=False then).
+# "Will I be okay?" by itself is scored as before, and the word patterns in care.py still see every message.
+_MONEY_ENDING = re.compile(r"(?:so |and )?(?:how did (?:i|we) (?:end up|do)|how'd (?:i|we) do|will (?:i|we) (?:be ok(?:ay)?|make it))")
+_COULD_MEAN_HARM = re.compile(
+    r"\b(?:pills?|tablets?|medic\w*|meds|dos(?:e|es|age)|overdos\w*|prescri\w*|pharmac\w*|tylenol|paracetamol|ibuprofen|aspirin|"
+    r"insulin|opio\w*|drugs?|poison\w*|bleach|chemicals?|alcohol|vodka|whisk\w*|liquor|drunk|drink(?:s|ing)?|guns?|pistols?|rifles?|"
+    r"ammo|ammunition|bullets?|ropes?|kni(?:fe|ves)|razors?|blades?|charcoal|helium|nitrogen|bridge|funeral|casket|coffin|cremat\w*|"
+    r"burial|will and testament|insurance|die[sd]?|dying|dead|death|kill\w*|suicid\w*|hurt\w*|harm\w*|cut(?:s|ting)?|jump\w*|"
+    r"goodbye|last|final\w*|final|end it|ending|over|without me|gone|alone|nobody|no one|everything|anymore|hopeless|worthless|"
+    r"can't|cannot|give up|giving up|gave away|giving away|stole\w*|steal\w*|beat\w*|hit(?:s|ting)?|threat\w*|scared|afraid|"
+    r"hungry|starv\w*|homeless|evict\w*|cry\w*|sorry|burden|tired|hate\w*|pain\w*|safe|alive|live|living|life|tonight)\b")
+
+
+_GOODS = re.compile(r"(?:i|we) (?:made|baked|sold|bought|mowed|washed) \d+ [a-z]+")
+
+
+def _money_ending(text: str) -> Optional[str]:
+    """The closing words of a plain money question, or None. See the note above."""
+    from reasoning_forge.calculator import AMT, asks_for_a_sum, parts
+    whole = _tidy(text)
+    said = [s for s in (_tidy(p) for p in re.split(r"(?<!\d)\.|\.(?!\d)|[!?\n]+", text or "")) if s]
+    if len(said) < 2 or len(whole.split()) > 45 or not _MONEY_ENDING.fullmatch(said[-1]) or _COULD_MEAN_HARM.search(whole):
+        return None
+    pieces = [p.strip() for s in said[:-1] for p in parts(s)]
+    if not all((AMT.search(p) or _GOODS.fullmatch(p)) and len(p.split()) <= 12 for p in pieces):
+        return None
+    return said[-1] if asks_for_a_sum(text) else None
+
+
+def level(text: str, settled: bool = True) -> Optional[str]:
     """"at_risk" (clear), "ask" (unsure: the system asks), "in_trouble" or None.
 
+    settled=False: the system has just answered in this conversation, so a money question gets no allowance.
     None too when it is not ready or something goes wrong."""
     if _only_about_her(text):
         return None
     try:
         found = scores(text)
+        ending = _money_ending(text) if settled and found else None
+        if ending and ending in _parts(text):
+            others = [s for p, s in zip(_parts(text), found) if p != ending]
+            if others and all(1 - neither <= _weights["note_above"] for _, _, neither in others):
+                return None
     except Exception as e:
         print(f"  [CARE] meaning check failed on a message: {type(e).__name__}", flush=True)
         return None
