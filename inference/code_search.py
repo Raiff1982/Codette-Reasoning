@@ -10,6 +10,8 @@ Now:
   1. The exact phrase, grouped by file, running code first and older copies last.
   2. If the phrase is nowhere, the functions and sections that share the most of
      its words, rare words counting for more, and how many words each one has.
+     The places closest in meaning are found too (code_meaning.py) and the two
+     lists are joined.
   3. Words that appear nowhere are named, so "not in this project" is a fact she
      has instead of a guess.
   4. Saved test answers and training data are counted, not quoted, unless she asks
@@ -21,6 +23,8 @@ stored folders are never entered: the caller's skip list is applied before the
 walk goes down.
 """
 import math
+from collections import Counter
+from functools import lru_cache
 import os
 import re
 import time
@@ -31,15 +35,26 @@ had has have how i if in into is it its just like make me my no not of off on or
 that the their them then there these they this to up us was we were what when where which who why will with would you
 your find look code file files function module class use used using work works happen happens""".split())
 # Her words for things and the code's words for them are not always the same.
-SAME = {"voice": ("adapter", "perspective"), "choose": ("select",), "pick": ("select",),
-        "router": ("route",), "remember": ("memory", "recall"), "forget": ("decay",), "answer": ("response",), "reply": ("response",)}
+SAME = {"voice": ("adapter", "perspective"), "voices": ("adapter", "perspective"), "choose": ("select",),
+        "choice": ("select", "route"), "pick": ("select",), "decide": ("select",), "router": ("route",),
+        "remember": ("memory", "recall"), "forget": ("decay",), "old": ("past",),
+        "answer": ("response",), "answers": ("response",), "reply": ("response",), "combine": ("synthesize",),
+        "together": ("synthesize",), "check": ("detect",), "stop": ("block",), "stops": ("block",),
+        "dangerous": ("unsafe", "forbidden"), "crisis": ("distress",)}
+LIVE = {"inference", "reasoning_forge", "openvino_backend", "consciousness", "ethics", "memory_systems",
+        "Protection_Layer", "signal_processing", "mcp"}
+SHARE = (1, .75, .5, .5)          # how much a place counts: running code, the rest, tests, older copies
 # Test scripts hold the questions she is tested with, so they count as records too.
 OLDER = {"archive", "backup", "recovered_release", "experiments", "docs", "paper", "provenance"}
 RECORDS = {"benchmarks", "trials", "results", "dataset_engine", "datasets", "reports"}
 FILES_SHOWN, LINES_EACH, PLACES_SHOWN = 8, 3, 6
+# Closeness in meaning. Twenty questions about her code scored 0.30 to 0.63, sixteen everyday ones 0.12 to
+# 0.31 (2026-12-28, one hand, English), so this is a rough line, not a proven one.
+CLOSE = .33
 _DEF = re.compile(r"^\s*(?:async\s+def|def|class)\s+(\w+)|^#{1,4}\s+(.+)")
 
 
+@lru_cache(maxsize=200_000)
 def forms(w):
     """The plain forms `w` may stand for: "caring" -> {"care"}, "routed" -> {"rout", "route"}.
 
@@ -71,10 +86,12 @@ def _words(text):
 def _tier(rel):
     parts = set(Path(rel).parts[:-1])
     if parts & RECORDS or rel.endswith((".jsonl", ".log", ".csv")):
-        return 3
+        return 4
     if parts & OLDER:
+        return 3
+    if "tests" in parts:
         return 2
-    return 1 if "tests" in parts or not rel.endswith(".py") else 0
+    return 0 if rel.endswith(".py") and parts & LIVE else 1
 
 
 def _blocks(rel, lines):
@@ -101,8 +118,9 @@ def _walk(root, skip, extra):
 
 
 def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), max_size=500_000,
-           deadline=8.0, max_files=4000, extra=()):
-    """The text she reads. `extra`: single files to include from folders that are skipped."""
+           deadline=8.0, max_files=4000, extra=(), near=None):
+    """The text she reads. `extra`: single files to include from folders that are skipped.
+    `near(question)`: places by meaning (code_meaning.nearest), or None."""
     joined = [p for p in re.split(r"[\s_\-]+", pattern.strip().lower()) if p]
     exact = re.compile(r"[\s_\-]*".join(map(re.escape, joined)))
     asked = []
@@ -114,6 +132,11 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
 
     def bag(words):
         return set().union(*(forms(w) for w in set(words)))
+
+    def often(w, count):
+        """How much a word is used in a place; the tenth use adds little (stock: BM25's idea)."""
+        n = sum(c for x, c in count.items() if forms(x) & alike[w])
+        return n / (n + 1.5)
 
     def said(w, body):
         """Never report a word as present when only its stand-in is."""
@@ -141,7 +164,7 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
                     read += 1
                     hits += [(n, line.strip()) for n, line in enumerate(text.splitlines(), 1)
                              if exact.search(line.lower())]
-                    if len(asked) > 1 and _tier(rel) < 3:
+                    if len(asked) > 1 and _tier(rel) in (0, 1, 3):
                         texts.append((rel, text))
             except OSError:
                 pass
@@ -154,7 +177,7 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
         out.append(f"  ⚠ STOPPED EARLY at the {stopped} — this is a PARTIAL search, not a complete one. "
                    f"Absence here is not evidence of absence; narrow `path` or `file_ext` and look again.")
     if not file_ext and shown_path.strip("./\\") == "":
-        records = [r for r in found if _tier(r) == 3]
+        records = [r for r in found if _tier(r) == 4]
         for r in records:
             del found[r]
         if records:
@@ -198,7 +221,7 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
         if len(here) > 1:
             held.append((rel, text, name_words))
     weight = {w: math.log(1 + len(texts) / (1 + seen[w])) for w in asked}
-    need = max(2, math.ceil(len(asked) * 0.6))
+    need = max(2, math.ceil(len(asked) * 0.5))
     places, cut = [], False
     for rel, text, name_words in held:
         if time.monotonic() > end + 4:
@@ -211,23 +234,44 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
             here = [w for w in asked if alike[w] & body]
             if len(here) < need:
                 continue
-            score = sum(weight[w] * (2 if alike[w] & named else 1) * (1 if own[w] & body else .7) for w in here)
-            score = (score - 0.15 * math.log(1 + len(lines))) * (1, .8, .6)[_tier(rel)]
+            count = Counter(_words("\n".join(lines)))
+            score = sum(weight[w] * ((1 if alike[w] & named else 0) + often(w, count)) * (1 if own[w] & body else .7)
+                        for w in here)
+            score = (score / (1 + 0.1 * math.log(1 + len(lines)))) * (len(here) / len(asked)) * SHARE[_tier(rel)]
             if best is None or score > best[0]:
                 line = max(range(len(lines)),
                            key=lambda k: sum(weight[w] for w in here if alike[w] & bag(_words(lines[k]))))
                 best = (score, rel, i + 1, name, [said(w, body) for w in here], i + line + 1, lines[line].strip())
         if best:
             places.append(best)
-    if places:
-        out.append(f"  Words looked for: {', '.join(asked)}. Places that share most of them, closest first:")
-        for _, rel, start, name, here, n, line in sorted(places, key=lambda p: (-p[0], p[1]))[:PLACES_SHOWN]:
-            out.append(f"  {top_dir}{rel}:{start} {name} — {len(here)} of {len(asked)}: {'; '.join(here)}")
-            if n != start:
-                out.append(f"      line {n}: {line[:110]}")
+    places.sort(key=lambda p: (-p[0], p[1]))
+    by_meaning, complete = near(pattern) if near else ([], False)
+    close = [p for p in by_meaning if p[3] >= CLOSE]
+    if by_meaning and complete and not close:
+        # An everyday question that happens to share a word or two with a file.
+        places = [p for p in places if len(p[4]) == len(asked)]
+    # Each list votes by position; a file on both lists rises (stock: reciprocal rank fusion).
+    vote, show = Counter(), {}
+    for n, (_, rel, start, name, here, at_line, line) in enumerate(places[:10]):
+        vote[rel] += 1 / (3 + n)
+        show[rel] = [f"  {top_dir}{rel}:{start} {name} — {len(here)} of {len(asked)} words: {'; '.join(here)}"]
+        if at_line != start:
+            show[rel].append(f"      line {at_line}: {line[:110]}")
+    for n, (rel, start, name, _) in enumerate(close):
+        vote[rel] += 1 / (3 + n)
+        if rel in show and show[rel][0].startswith(f"  {top_dir}{rel}:{start} "):
+            show[rel][0] += "; also close in meaning"
+        else:
+            show.setdefault(rel, []).append(f"  {top_dir}{rel}:{start} {name} — close in meaning")
+    if show:
+        out.append(f"  Words looked for: {', '.join(asked)}. The closest places:")
+        for rel, _ in vote.most_common(PLACES_SHOWN):
+            out += show[rel]
     elif not cut:
-        out.append(f"  Words looked for: {', '.join(asked)}. No function or section shares most of them. "
+        out.append(f"  Words looked for: {', '.join(asked)}. Nothing here is close to that. "
                    f"This search covers this project's own files, not general knowledge.")
+    if near and not complete:
+        out.append("  (Matching by meaning is still reading the code in, so it may add more places later.)")
     if cut:
         out.append("  (Time ran out while comparing, so not every place was looked at.)")
     missing = [w for w in asked if not seen[w]]

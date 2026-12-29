@@ -36,8 +36,8 @@ def test_exact_phrase_shows_running_code_first_then_tests_then_old_copies(tree):
 
 def test_a_plain_question_finds_the_function(tree):
     out = run(tree, "how does it boil the water in a cup")
-    first = out.split("closest first")[1].splitlines()[1]
-    assert "core/kettle.py:3 boil_water" in first and "3 of 3: " in first
+    first = out.split("closest places")[1].splitlines()[1]
+    assert "core/kettle.py:3 boil_water" in first and "3 of 3 words: " in first
 
 
 def test_an_everyday_question_is_told_plainly_it_is_not_here(tree):
@@ -93,7 +93,7 @@ def test_forms_of_one_word_meet(pair):
 def test_a_stand_in_word_is_reported_as_what_it_is(tree):
     (tree / "core" / "pick.py").write_text("def select_kettle(cup):\n    return cup\n")
     out = run(tree, "choose which kettle for the cup")
-    assert "choose, there as 'select'" in out and "3 of 3: choose;" not in out
+    assert "choose, there as 'select'" in out and "words: choose;" not in out
 
 
 def test_the_trial_questions_are_not_shown_as_places():
@@ -107,3 +107,35 @@ def test_a_path_from_a_folder_search_can_be_read_next(path):
     found = next(l for l in out.splitlines() if "def switched_on" in l and "Search" not in l).split(":")[0].strip()
     assert found == "reasoning_forge/calculator.py"
     assert not ct.tool_read_file(found, 1, 3).startswith("Error")
+
+
+def test_meaning_adds_the_place_and_a_far_question_is_told_so(tree):
+    near = lambda q: ([("core/kettle.py", 8, "pour", .6)], True)
+    out = run(tree, "getting tea into the mug", near=near)
+    assert "core/kettle.py:8 pour — close in meaning" in out and "Nothing here" not in out
+    far = lambda q: ([("core/kettle.py", 8, "pour", .1)], True)
+    out = run(tree, "slowly heat my cold soup", near=far)
+    assert "Nothing here is close to that" in out and "close in meaning" not in out
+    assert "still reading the code in" in run(tree, "getting tea into the mug", near=lambda q: ([], False))
+
+
+def test_places_by_meaning_are_read_once_and_only_from_her_code(tmp_path, monkeypatch):
+    import numpy as np
+    import code_meaning as cm
+    monkeypatch.setattr(cm, "_vectors", {})
+    monkeypatch.setattr(cm, "_thread", None)
+    (tmp_path / "inference").mkdir()
+    (tmp_path / "cocoons").mkdir()
+    (tmp_path / "cocoons" / "x.py").write_text('def made_up():\n    """made up"""\n')
+    (tmp_path / "inference" / "a.py").write_text('def pour():\n    """tea"""\n\ndef boil():\n    """water"""\n')
+    asked = []
+
+    def encode(texts):
+        asked.extend(texts)
+        return np.array([[1.0, 0.0] if "tea" in t else [0.0, 1.0] for t in texts])
+    got, complete = cm.nearest("tea", tmp_path, encode)
+    assert got[0][:3] == ("inference/a.py", 1, "pour") and complete
+    assert not any("made" in t for t in asked)
+    asked.clear()
+    cm.nearest("tea", tmp_path, encode)
+    assert asked == ["tea"]

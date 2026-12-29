@@ -150,7 +150,7 @@ class ToolRegistry:
                 "Search this project's own files, by content and file name. It "
                 "holds your code and notes about it, not general knowledge. An "
                 "exact phrase comes first; if it is nowhere, you get the functions "
-                "and sections that share most of its words, so a plain question "
+                "and sections closest to it in words or meaning, so a plain question "
                 "works too. Case, spaces, hyphens and underscores are treated "
                 "alike: 'belief-revision' also finds BeliefRevisionSystem. "
                 "Args: pattern (str), path (str, optional), file_ext (str, optional)"
@@ -1329,6 +1329,21 @@ SEARCH_DEADLINE_SECONDS = 8.0
 SEARCH_MAX_FILES = 4000
 
 
+def _near_in_meaning(root):
+    """Search by meaning with the model the safety check has loaded; None if it has not."""
+    try:
+        from reasoning_forge import care_meaning
+        if care_meaning._state != "ready":
+            return None
+        try:
+            from code_meaning import nearest
+        except ImportError:
+            from inference.code_meaning import nearest
+        return lambda question: nearest(question, root, care_meaning._encode)
+    except Exception:
+        return None
+
+
 def tool_search_code(pattern: str, path: str = ".", file_ext: str = None) -> str:
     """Search for a text pattern in files.
 
@@ -1381,7 +1396,8 @@ def tool_search_code(pattern: str, path: str = ".", file_ext: str = None) -> str
         shown = path if resolved.is_dir() else os.path.dirname(path) or "."
         return search(pattern, root, shown, file_ext, skip=_SEARCH_SKIP_DIRS,
                       readable=READABLE_EXTENSIONS, max_size=MAX_FILE_SIZE,
-                      deadline=SEARCH_DEADLINE_SECONDS, max_files=SEARCH_MAX_FILES, extra=extra)
+                      deadline=SEARCH_DEADLINE_SECONDS, max_files=SEARCH_MAX_FILES, extra=extra,
+                      near=_near_in_meaning(root) if root in ALLOWED_ROOTS and file_ext in (None, ".py") else None)
     except Exception as e:
         return f"Error searching: {e}"
 
