@@ -224,7 +224,7 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
             out += [f"  {top_dir}{rel}:{n}: {t[:120]}" for n, t in top]
             if len(h) > len(top):
                 out.append(f"      (+{len(h) - len(top)} more in this file)")
-            about = _about(root, rel, asked, alike) if asked and _tier(rel) == 0 else None
+            about = _about(root, rel, asked, alike) if asked and _tier(rel) == 0 and rel in files[:3] else None
             if about:
                 out.append(f"      it says: {about}")
         if len(files) > FILES_SHOWN:
