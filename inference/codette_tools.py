@@ -1416,9 +1416,12 @@ def tool_search_code(pattern: str, path: str = ".", file_ext: str = None) -> str
         if near and ". The closest places:" in out:
             try:
                 from reasoning_forge.code_lookup import own_words
-                first = closest_places(pattern)[:1]
+                first = closest_places(pattern)[:2]
                 if first:
                     out += "\n\nThe closest one, in the file's own words:\n" + own_words(*first[0], pattern)
+                if first[1:]:
+                    # the first can be the wrong one ("voice choice", 2026-12-29)
+                    out += "\n\nThe next closest, which may fit better:\n" + own_words(first[1][0], 1, pattern)
             except Exception:
                 pass
         return out

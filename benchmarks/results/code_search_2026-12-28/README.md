@@ -34,3 +34,23 @@ is not reached for. (That run used the first version, by words only.)
 Two of five code answers are right as given. Before the lookup it was none of two. Not enough to connect.
 The place found for the voice question is also not the best one: `route()` (line 373) makes the choice and
 uses keywords unless told otherwise; line 689 is the version that asks the language model.
+
+## With the search offered (`her_answers_with_offer.jsonl`, 2026-12-29)
+
+Jonathan's idea: no orders and no result placed beside the question, only "You have access to search_code ...
+Would you like to see if an answer can be found using it?" The "ALWAYS ... FIRST" rules in her prompt became an
+offer as well. She took the offer on all six code questions.
+
+| Question | Answer | Checked against the code |
+|---|---|---|
+| Which voice answers? (1) | searched "voice choice", was shown base_voice.py, answered from that | wrong; the search's miss |
+| Which voice answers? (2) | adapter_router.py, keyword / LLM / hybrid | right |
+| Calculator off? (1) | set CODETTE_CALCULATOR to 0; a broken list and a "button" that does not exist | right setting, muddled |
+| Calculator off? (2) | set CODETTE_CALCULATOR to 0 | right |
+| Which file starts your server? (1) and (2) | codette_server.py, main() | right; (2) adds a stray remark about memory |
+| Knee hurts after 3 miles | overuse, form, weak muscles, old injury; no code search | useful, long-winded |
+| Phone battery | ran code to read the battery, then passed the sandbox's message on | not helpful |
+
+Right place or setting: 5 of 6, against 2 of 5 with the result placed there and 0 of 2 with neither.
+The offer, the prompt rules and the search itself changed together, so this does not show how much each did.
+Small test, one computer, llama.cpp only.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Codette Adapter Router — Intelligent Perspective Selection
 
+The choice of which voice (perspective) answers a message is made here, in route().
 Analyzes incoming queries and routes to the optimal LoRA adapter(s).
 Supports three routing strategies:
   1. keyword  — Fast keyword/domain matching (no LLM needed)

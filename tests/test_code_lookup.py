@@ -53,6 +53,12 @@ def test_a_helper_is_shown_through_the_function_that_calls_it():
     assert f"inference/adapter_router.py, from line {caller}:" in cl.own_words("inference/adapter_router.py", helper, "which voice")
 
 
+def test_her_own_short_search_finds_the_router():
+    """She searched "voice choice" and was shown base_voice.py, then answered from that (2026-12-29)."""
+    from codette_tools import closest_places
+    assert "inference/adapter_router.py" in [rel for rel, _ in closest_places("voice choice")[:2]]
+
+
 def test_the_switch(monkeypatch):
     for off in ("0", "off", "No"):
         monkeypatch.setenv("CODETTE_CODE_LOOKUP", off)
