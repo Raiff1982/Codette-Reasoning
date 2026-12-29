@@ -54,3 +54,20 @@ offer as well. She took the offer on all six code questions.
 Right place or setting: 5 of 6, against 2 of 5 with the result placed there and 0 of 2 with neither.
 The offer, the prompt rules and the search itself changed together, so this does not show how much each did.
 Small test, one computer, llama.cpp only.
+
+## Asked again after two fixes (`her_answers_with_offer_2.jsonl`, 2026-12-29)
+
+The sandbox message became an offer, and every file a search lists says what it is. Search taken up 6 of 6 again.
+
+| Question | Checked |
+|---|---|
+| Which voice answers? (1) | wrong: read base_voice.py, whose text the search shows most of, though the router's line was in the list |
+| Which voice answers? (2) | right file; explanation mixes in base_voice.py and is made up |
+| Calculator off? (1) | right |
+| Calculator off? (2) | setting named, but told to edit a benchmark file, and that it is not something to turn off |
+| Which file starts your server? (1) and (2) | right file; the line details are not where it starts |
+| Knee | useful, short |
+| Phone battery (1) | useful checks, but wrong that drain is "not directly related" to battery ageing, and muddled |
+| Phone battery (2) | not answered: asks who the person is |
+
+Right place or setting named: 5 of 6 again. Fully right without made-up details: 1 of 6.
