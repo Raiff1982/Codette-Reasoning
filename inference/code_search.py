@@ -22,6 +22,7 @@ orders places in files; it does not judge anything she says. Her private and
 stored folders are never entered: the caller's skip list is applied before the
 walk goes down.
 """
+import ast
 import math
 from collections import Counter
 from functools import lru_cache
@@ -115,6 +116,21 @@ def _walk(root, skip, extra):
         for f in filenames:
             yield Path(dirpath) / f
     yield from extra
+
+
+def _about(root, rel, asked, alike):
+    """The sentence of a file's own description that shares most of the words looked for, or None."""
+    if not rel.endswith(".py"):
+        return None
+    try:
+        doc = ast.get_docstring(ast.parse((Path(root) / rel).read_text(encoding="utf-8", errors="replace")))
+    except (OSError, SyntaxError, ValueError):
+        return None
+    said = [" ".join(s.split()) for s in re.split(r"\n\s*\n|(?<=[.!?])\s+", doc or "") if s.strip()]
+    if not said:
+        return None
+    fits = [sum(bool(alike[w] & set().union(set(), *(forms(x) for x in _words(s)))) for w in asked) for s in said]
+    return said[fits.index(max(fits))][:200]
 
 
 def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), max_size=500_000,
@@ -272,6 +288,11 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
         out.append(f"  Words looked for: {', '.join(asked)}. The closest places:")
         for rel, _ in vote.most_common(PLACES_SHOWN):
             out += show[rel]
+            # The first can be the wrong one, and she answers from what she is shown, so each
+            # file says what it is, in the line of its own description that fits her words best.
+            about = _about(root, rel, asked, alike)
+            if about:
+                out.append(f"      it says: {about}")
             if picked is not None:
                 # the same place the list above names first for this file
                 picked.append((rel, next((p[2] for p in places if p[1] == rel), None)

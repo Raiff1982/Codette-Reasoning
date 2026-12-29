@@ -53,11 +53,12 @@ def test_a_helper_is_shown_through_the_function_that_calls_it():
     assert f"inference/adapter_router.py, from line {caller}:" in cl.own_words("inference/adapter_router.py", helper, "which voice")
 
 
-def test_her_own_short_search_finds_the_router():
-    """She searched "voice choice" and was shown base_voice.py, then answered from that (2026-12-29)."""
-    from codette_tools import closest_places
-    assert "inference/adapter_router.py" in [rel for rel, _ in closest_places("voice choice")[:2]]
+def test_her_own_short_search_shows_which_file_it_is():
+    """Two plain words led with the wrong file and she answered from that (2026-12-29), so every
+    file listed says what it is. Running code that quotes these words would hide the result."""
     from codette_tools import tool_search_code
+    found = tool_search_code("voice " + "choice")
+    assert "it says: The choice of which voice (perspective) answers a message is made here, in route()." in found
     for words in ("voice " + "choice", "turn calculator " + "off", "file starts " + "server"):
         assert "The closest places:" in tool_search_code(words), f"something in the running code quotes {words!r}"
 

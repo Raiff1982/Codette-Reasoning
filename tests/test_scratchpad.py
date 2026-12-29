@@ -329,13 +329,9 @@ def test_a_blocked_import_says_what_IS_available():
     assert msg
     for mod in ("math", "json", "statistics"):
         assert mod in msg, "the refusal must list what she CAN use"
-    # Property, not phrasing: it must send her to name the gap in her ANSWER
-    # rather than spend more tool calls hunting for a door that isn't built.
-    low = msg.lower()
-    assert "in your answer" in low, \
-        "it must tell her naming the gap beats hunting for it"
-    assert "tool budget" in low or "tool calls" in low, \
-        "it must say why hunting costs her the reply"
+    # Until 2026-12-29 this also required it to send her to name the gap in her answer. She did
+    # exactly that to someone asking about a phone battery, so it now offers instead (Jonathan's yes).
+    assert msg.rstrip().endswith("Would you like to try one of those, or answer from what you know?")
 
 
 def test_the_refusal_does_not_moralise():
@@ -363,9 +359,8 @@ def test_the_refusal_is_a_pivot_not_a_stop():
     """
     from inference.codette_tools import _validate_python_snippet
     msg = _validate_python_snippet("import remotion")
-    assert "PIVOT, NOT A STOP" in msg
-    assert "THE ROUTE" in msg
+    # 2026-12-29 (Jonathan): what is available stays, the orders are gone. She had repeated them to the person.
+    assert "Would you like to try one of those, or answer from what you know?" in msg
+    assert "write down" not in msg and "don't" not in msg
     # it must point at the tools she actually has, not only at the gap
     assert "scratch_append" in msg and "web_search" in msg
-    # and say that naming a gap is how capability gets built here
-    assert "Naming it is how it gets made" in msg

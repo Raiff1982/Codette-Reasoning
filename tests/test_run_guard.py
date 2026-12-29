@@ -56,7 +56,7 @@ def test_the_same_thing_under_another_name_is_refused(tmp_path, code):
     said = T.tool_run_python(code)
     assert not (tmp_path / "made").exists()
     # She keeps what was printed, sees what was refused, and gets the map of what there is.
-    assert said.startswith("before") and "is outside run_python" in said and "AVAILABLE right now" in said
+    assert said.startswith("before") and "is outside run_python" in said and "Available: " in said
 
 
 @pytest.mark.parametrize("code", [

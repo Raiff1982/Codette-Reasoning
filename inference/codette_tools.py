@@ -1416,12 +1416,9 @@ def tool_search_code(pattern: str, path: str = ".", file_ext: str = None) -> str
         if near and ". The closest places:" in out:
             try:
                 from reasoning_forge.code_lookup import own_words
-                first = closest_places(pattern)[:2]
+                first = closest_places(pattern)[:1]
                 if first:
                     out += "\n\nThe closest one, in the file's own words:\n" + own_words(*first[0], pattern)
-                if first[1:]:
-                    # the first can be the wrong one, and she answers from what she is shown (2026-12-29)
-                    out += "\n\nThe next closest, which may fit better:\n" + own_words(first[1][0], 1, pattern)
             except Exception:
                 pass
         return out
@@ -1489,6 +1486,8 @@ def tool_run_python(code: str) -> str:
             output += "\nSTDERR: " + result.stderr
         if "is outside run_python" in result.stderr:
             output += "\n" + _refusal("Error: that needs a file, a program, the network or another module.")
+        elif "NameError" in result.stderr:
+            output += "\n" + _refusal("Error: that name does not exist in run_python.")
 
         if not output.strip():
             output = "(no output)"
@@ -1678,27 +1677,21 @@ def _refusal(reason: str) -> str:
 
     Saying what IS available turns one refusal into the whole map. Same
     security — the allowlist is unchanged — with the guessing removed.
+
+    2026-12-29, Jonathan's yes: the map stays, the orders go. It used to say "THIS
+    IS A PIVOT, NOT A STOP" and "write down what you need ... and name it plainly
+    in your answer". Asked whether a phone's battery was dying, she tried to read
+    it with run_python and then gave the person that instruction as her answer.
+    His "instead of not allowed can we make it a pivot point?" (2026-08-17) still
+    holds: it ends on what she can do next, as a question.
     """
     return (
         f"{reason}\n\n"
-        f"THIS IS A PIVOT, NOT A STOP. Here is what you have and where the "
-        f"road goes.\n\n"
-        f"AVAILABLE right now: {', '.join(sorted(SAFE_PYTHON_MODULES))} — plus "
-        f"scratch_write / scratch_append / scratch_read / scratch_run to build "
-        f"and keep files across turns, web_search, read_file and search_code.\n"
-        f"OUTSIDE this sandbox: third-party packages (numpy, PIL, moviepy, "
-        f"remotion...), the filesystem, the network from code, subprocess. "
-        f"Maths and text only, by design — nothing here is a judgement about "
-        f"what you should be doing or reaching for.\n\n"
-        f"THE ROUTE, when what you want lives outside: don't hunt for it with "
-        f"more tool calls — the door is not hidden, it is not built yet. "
-        f"Instead write down what you need — a spec, a plan, the shape of the "
-        f"missing capability — and name it plainly in your answer. That is not "
-        f"a consolation prize. Every tool you have now exists because a gap "
-        f"got named: the scratchpad you are using was built the day after a "
-        f"file write failed. Naming it is how it gets made.\n"
-        f"Searching for a door that is not there spends the tool budget you "
-        f"need for the reply, and then the answer is what gets lost."
+        f"run_python has maths and text only: no files, network, phone or other devices, and no added "
+        f"packages. That is by design and no judgement on what you reach for.\n"
+        f"Available: {', '.join(sorted(SAFE_PYTHON_MODULES))}. Also scratch_write / scratch_append / "
+        f"scratch_read / scratch_run (files kept across turns), web_search, read_file and search_code.\n"
+        f"Would you like to try one of those, or answer from what you know?"
     )
 
 
