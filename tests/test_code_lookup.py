@@ -44,6 +44,8 @@ def test_it_is_an_offer_and_not_an_order():
 
 def test_the_search_says_how_to_switch_a_part_off_and_stays_short():
     from codette_tools import tool_search_code
+    # her own words, 2026-12-29: "off" was dropped as a small word, and she was not shown the switch
+    assert "CODETTE_CALCULATOR=0" in tool_search_code("calculator off money " + "questions")
     found = tool_search_code("turn calculator " + "off")
     assert "setting the environment variable CODETTE_CALCULATOR=0 before the server starts" in found
     assert "own words:" not in found and "calculator_gate2" not in found

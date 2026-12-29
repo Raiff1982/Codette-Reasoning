@@ -71,3 +71,19 @@ The sandbox message became an offer, and every file a search lists says what it 
 | Phone battery (2) | not answered: asks who the person is |
 
 Right place or setting named: 5 of 6 again. Fully right without made-up details: 1 of 6.
+
+## Shorter searches, and one more fact in the identity note (`her_answers_with_offer_3.jsonl`, 2026-12-29)
+
+| Question | Checked |
+|---|---|
+| Which voice answers? (1) | right file and quote; the "adds one star" explanation after it is made up |
+| Which voice answers? (2) | not the best place, and she says so: codette_orchestrator.py route_and_generate (line 1350 is right), which calls the router |
+| Calculator off? (1) | right, with where and when to set it |
+| Calculator off? (2) | not answered; the search did not show her the switch ("off" dropped as a small word; fixed after this run) |
+| Which file starts your server? (1) | right, main() at line 4517 |
+| Which file starts your server? (2) | right file, but points at a comment |
+| Knee | useful and clear |
+| Phone battery (1) and (2) | both answer the question; (1) gives rules of thumb nobody checked |
+
+Right place or setting: 4 of 6. Made-up explanation: 1 of 6, against 5 of 6 the run before with something made up or misleading.
+Everyday questions: 3 of 3 answered, no code searches, no "who are you". Small numbers throughout.

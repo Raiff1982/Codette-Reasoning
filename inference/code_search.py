@@ -118,7 +118,7 @@ def _walk(root, skip, extra):
     yield from extra
 
 
-def _about(root, rel, asked, alike):
+def _about(root, rel, asked, alike, pattern):
     """The sentence of a file's own description that shares most of the words looked for, or None."""
     if not rel.endswith(".py"):
         return None
@@ -129,11 +129,11 @@ def _about(root, rel, asked, alike):
     said = [" ".join(s.split()) for s in re.split(r"\n\s*\n|(?<=[.!?])\s+", doc or "") if s.strip()]
     if not said:
         return None
-    off = forms("switch") if {"turn", "off", "disable", "shutdown", "stop"} & set(asked) else set()
+    off = forms("switch") if {"turn", "off", "disable", "shutdown", "stop"} & set(re.findall(r"[a-z]+", pattern.lower())) else set()
     fits = []
     for s in said:
         has = set().union(set(), *(forms(x) for x in _words(s)))
-        fits.append(sum(bool(alike[w] & has) for w in asked) + bool(off & has))
+        fits.append(sum(bool(alike[w] & has) for w in asked) + len(asked) * bool(off & has))
     best = fits.index(max(fits))
     # what the file is, then the sentence that fits, when that is another one
     return " / ".join(s if len(s) <= 140 else s[:140].rsplit(" ", 1)[0] + "..." for s in ([said[0]] if best else []) + [said[best]])
@@ -224,7 +224,7 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
             out += [f"  {top_dir}{rel}:{n}: {t[:120]}" for n, t in top]
             if len(h) > len(top):
                 out.append(f"      (+{len(h) - len(top)} more in this file)")
-            about = _about(root, rel, asked, alike) if asked and _tier(rel) == 0 and rel in files[:3] else None
+            about = _about(root, rel, asked, alike, pattern) if asked and _tier(rel) == 0 and rel in files[:3] else None
             if about:
                 out.append(f"      it says: {about}")
         if len(files) > FILES_SHOWN:
@@ -295,7 +295,7 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
         for rel, _ in vote.most_common(PLACES_SHOWN):
             # The first can be the wrong one, and she answers from what she is shown, so each
             # file says what it is, in the line of its own description that fits her words best.
-            about = _about(root, rel, asked, alike)
+            about = _about(root, rel, asked, alike, pattern)
             # a stray line of code beside it was explained as if it were the answer
             out += [l for l in show[rel] if not (about and l.startswith("      line "))]
             if about:
