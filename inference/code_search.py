@@ -129,15 +129,20 @@ def _about(root, rel, asked, alike):
     said = [" ".join(s.split()) for s in re.split(r"\n\s*\n|(?<=[.!?])\s+", doc or "") if s.strip()]
     if not said:
         return None
-    fits = [sum(bool(alike[w] & set().union(set(), *(forms(x) for x in _words(s)))) for w in asked) for s in said]
-    return said[fits.index(max(fits))][:200]
+    off = forms("switch") if {"turn", "off", "disable", "shutdown", "stop"} & set(asked) else set()
+    fits = []
+    for s in said:
+        has = set().union(set(), *(forms(x) for x in _words(s)))
+        fits.append(sum(bool(alike[w] & has) for w in asked) + bool(off & has))
+    best = fits.index(max(fits))
+    # what the file is, then the sentence that fits, when that is another one
+    return " / ".join(s if len(s) <= 140 else s[:140].rsplit(" ", 1)[0] + "..." for s in ([said[0]] if best else []) + [said[best]])
 
 
 def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), max_size=500_000,
-           deadline=8.0, max_files=4000, extra=(), near=None, picked=None):
+           deadline=8.0, max_files=4000, extra=(), near=None):
     """The text she reads. `extra`: single files to include from folders that are skipped.
-    `near(question)`: places by meaning (code_meaning.nearest), or None.
-    `picked`: a list that is given (file, line) of the closest places, in order."""
+    `near(question)`: places by meaning (code_meaning.nearest), or None."""
     joined = [p for p in re.split(r"[\s_\-]+", pattern.strip().lower()) if p]
     exact = re.compile(r"[\s_\-]*".join(map(re.escape, joined)))
     asked = []
@@ -201,8 +206,6 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
             tops = sorted({r.split("/")[0] for r in records})
             out.append(f"  Left out: {len(records)} file(s) of test questions, saved answers, training examples or "
                        f"logs with this phrase, under {', '.join(tops[:4])}. A search with that `path` shows them.")
-    if picked is not None:
-        found = {}              # a whole question: someone quoting it elsewhere is not the answer to it
     # Paths are given whole, so the next read_file finds them.
     top_dir = shown_path.replace("\\", "/").strip("/")
     top_dir = "" if root.is_file() or top_dir in ("", ".") else top_dir.removeprefix("./") + "/"
@@ -221,6 +224,9 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
             out += [f"  {top_dir}{rel}:{n}: {t[:120]}" for n, t in top]
             if len(h) > len(top):
                 out.append(f"      (+{len(h) - len(top)} more in this file)")
+            about = _about(root, rel, asked, alike) if asked and _tier(rel) == 0 else None
+            if about:
+                out.append(f"      it says: {about}")
         if len(files) > FILES_SHOWN:
             out.append(f"  (+{len(files) - FILES_SHOWN} more files; a `path` or a longer phrase narrows it)")
         if len(asked) < 2 or any(_tier(r) == 0 for r in files):
@@ -287,16 +293,13 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
     if show:
         out.append(f"  Words looked for: {', '.join(asked)}. The closest places:")
         for rel, _ in vote.most_common(PLACES_SHOWN):
-            out += show[rel]
             # The first can be the wrong one, and she answers from what she is shown, so each
             # file says what it is, in the line of its own description that fits her words best.
             about = _about(root, rel, asked, alike)
+            # a stray line of code beside it was explained as if it were the answer
+            out += [l for l in show[rel] if not (about and l.startswith("      line "))]
             if about:
                 out.append(f"      it says: {about}")
-            if picked is not None:
-                # the same place the list above names first for this file
-                picked.append((rel, next((p[2] for p in places if p[1] == rel), None)
-                               or next(s for r, s, *_ in close if r == rel)))
     elif not cut:
         out.append(f"  Words looked for: {', '.join(asked)}. Nothing here is close to that. "
                    f"This search covers this project's own files, not general knowledge.")

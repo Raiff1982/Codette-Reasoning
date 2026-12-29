@@ -9,7 +9,9 @@ It is used only when all of this holds, and otherwise nothing changes for her:
   every amount goes the right way, in or out, by the words beside it (the_right_way_round).
 Limits: English only, and the word lists are ours. Questions put another way are missed. Wording nobody thought of could still let a wrong result through.
 
-Switch it off with CODETTE_CALCULATOR=0. Copied from benchmarks/calculator_gate2.py, which stays as the record of the test; tests/test_calculator.py checks that the two agree.
+Switch it off by setting the environment variable CODETTE_CALCULATOR=0 before the server starts.
+
+For whoever edits this: it was copied from benchmarks/calculator_gate2.py, which stays as the record of the test; tests/test_calculator.py checks that the two agree.
 """
 import ast
 import operator

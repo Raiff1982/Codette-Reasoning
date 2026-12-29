@@ -1344,19 +1344,6 @@ def _near_in_meaning(root):
         return None
 
 
-def closest_places(question):
-    """[(file, line)] closest to a question in the whole project (reasoning_forge/code_lookup.py)."""
-    try:
-        from code_search import search
-    except ImportError:
-        from inference.code_search import search
-    root, picked = Path(__file__).resolve().parent.parent, []
-    search(question, root, ".", ".py", skip=_SEARCH_SKIP_DIRS, readable=READABLE_EXTENSIONS,
-           max_size=MAX_FILE_SIZE, deadline=SEARCH_DEADLINE_SECONDS, max_files=SEARCH_MAX_FILES,
-           extra=sorted((root / "openvino_backend").glob("*.py")), near=_near_in_meaning(root), picked=picked)
-    return picked
-
-
 def tool_search_code(pattern: str, path: str = ".", file_ext: str = None) -> str:
     """Search for a text pattern in files.
 
@@ -1411,16 +1398,6 @@ def tool_search_code(pattern: str, path: str = ".", file_ext: str = None) -> str
         out = search(pattern, root, shown, file_ext, skip=_SEARCH_SKIP_DIRS,
                      readable=READABLE_EXTENSIONS, max_size=MAX_FILE_SIZE,
                      deadline=SEARCH_DEADLINE_SECONDS, max_files=SEARCH_MAX_FILES, extra=extra, near=near)
-        # Given names only, she made up what the code does (2026-12-29), so the closest
-        # place comes with what the file says about itself.
-        if near and ". The closest places:" in out:
-            try:
-                from reasoning_forge.code_lookup import own_words
-                first = closest_places(pattern)[:1]
-                if first:
-                    out += "\n\nThe closest one, in the file's own words:\n" + own_words(*first[0], pattern)
-            except Exception:
-                pass
         return out
     except Exception as e:
         return f"Error searching: {e}"

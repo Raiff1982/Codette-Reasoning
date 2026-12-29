@@ -42,15 +42,11 @@ def test_it_is_an_offer_and_not_an_order():
         assert not re.search(r"\b(ALWAYS|MUST|FIRST|NEVER|Do not)\b", text)
 
 
-def test_the_search_shows_the_files_own_words():
-    assert "Switch it off with CODETTE_CALCULATOR=0" in cl.own_words("reasoning_forge/calculator.py", 1, "turn calculator off")
-
-
-def test_a_helper_is_shown_through_the_function_that_calls_it():
-    lines = (ROOT / "inference/adapter_router.py").read_text(encoding="utf-8").splitlines()
-    helper = next(i for i, l in enumerate(lines, 1) if "def _route_llm(" in l)
-    caller = next(i for i, l in enumerate(lines, 1) if "def route(" in l)
-    assert f"inference/adapter_router.py, from line {caller}:" in cl.own_words("inference/adapter_router.py", helper, "which voice")
+def test_the_search_says_how_to_switch_a_part_off_and_stays_short():
+    from codette_tools import tool_search_code
+    found = tool_search_code("turn calculator " + "off")
+    assert "setting the environment variable CODETTE_CALCULATOR=0 before the server starts" in found
+    assert "own words:" not in found and "calculator_gate2" not in found
 
 
 def test_her_own_short_search_shows_which_file_it_is():
@@ -58,7 +54,7 @@ def test_her_own_short_search_shows_which_file_it_is():
     file listed says what it is. Running code that quotes these words would hide the result."""
     from codette_tools import tool_search_code
     found = tool_search_code("voice " + "choice")
-    assert "it says: The choice of which voice (perspective) answers a message is made here, in route()." in found
+    assert "The choice of which voice (perspective) answers a message is made here, in route()." in found
     for words in ("voice " + "choice", "turn calculator " + "off", "file starts " + "server"):
         assert "The closest places:" in tool_search_code(words), f"something in the running code quotes {words!r}"
 

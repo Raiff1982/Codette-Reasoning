@@ -1612,7 +1612,10 @@ def _worker_thread():
                                     "(Who is speaking has not been established "
                                     "yet this session. You may know them; this is "
                                     "no signal either way, not a sign they are a "
-                                    "stranger. who() reports how certain you are.)")
+                                    "stranger. who() reports how certain you are. "
+                                    # 2026-12-29, Jonathan's yes: asked about a phone
+                                    # battery she asked who the person was instead.
+                                    "Most questions can be answered without knowing.)")
                     except Exception as e:
                         print(f"  [GOVERNOR] Pre-eval skipped: {e}", flush=True)
 
