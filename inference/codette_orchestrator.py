@@ -1206,6 +1206,9 @@ class CodetteOrchestrator:
         line — to avoid false triggers from injected memory that mentions 'training'
         or 'server' in historical context.
         """
+        # 2026-12-29: the server now puts notes AFTER the question, so this last paragraph
+        # is usually a note and the check says no. For questions asked through her server
+        # reasoning_forge/code_lookup.py does this job now, on both backends.
         # Extract raw user query: take only the final paragraph if memory was injected.
         # Memory injections are prepended with a blank-line separator, so the user's
         # actual words appear after the last double-newline block.

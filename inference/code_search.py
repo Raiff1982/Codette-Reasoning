@@ -118,9 +118,10 @@ def _walk(root, skip, extra):
 
 
 def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), max_size=500_000,
-           deadline=8.0, max_files=4000, extra=(), near=None):
+           deadline=8.0, max_files=4000, extra=(), near=None, picked=None):
     """The text she reads. `extra`: single files to include from folders that are skipped.
-    `near(question)`: places by meaning (code_meaning.nearest), or None."""
+    `near(question)`: places by meaning (code_meaning.nearest), or None.
+    `picked`: a list that is given (file, line) of the closest places, in order."""
     joined = [p for p in re.split(r"[\s_\-]+", pattern.strip().lower()) if p]
     exact = re.compile(r"[\s_\-]*".join(map(re.escape, joined)))
     asked = []
@@ -184,6 +185,8 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
             tops = sorted({r.split("/")[0] for r in records})
             out.append(f"  Left out: {len(records)} file(s) of test questions, saved answers, training examples or "
                        f"logs with this phrase, under {', '.join(tops[:4])}. A search with that `path` shows them.")
+    if picked is not None:
+        found = {}              # a whole question: someone quoting it elsewhere is not the answer to it
     # Paths are given whole, so the next read_file finds them.
     top_dir = shown_path.replace("\\", "/").strip("/")
     top_dir = "" if root.is_file() or top_dir in ("", ".") else top_dir.removeprefix("./") + "/"
@@ -267,6 +270,10 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
         out.append(f"  Words looked for: {', '.join(asked)}. The closest places:")
         for rel, _ in vote.most_common(PLACES_SHOWN):
             out += show[rel]
+            if picked is not None:
+                # where the meaning is, if it was found that way; else where the words are
+                picked.append((rel, next((s for r, s, *_ in close if r == rel), None)
+                               or next(p[2] for p in places if p[1] == rel)))
     elif not cut:
         out.append(f"  Words looked for: {', '.join(asked)}. Nothing here is close to that. "
                    f"This search covers this project's own files, not general knowledge.")
