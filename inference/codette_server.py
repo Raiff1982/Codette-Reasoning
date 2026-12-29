@@ -2250,20 +2250,19 @@ def _worker_thread():
                     except Exception as e:
                         print(f"  [CALCULATOR] not used: {type(e).__name__}: {e}", flush=True)
 
-                # A question about her own code: the closest places are looked up first and put
-                # beside it (reasoning_forge/code_lookup.py). Off with CODETTE_CODE_LOOKUP=0.
-                _looked_up = None
+                # A question about her own code: the code search is offered, and she decides
+                # (reasoning_forge/code_lookup.py). Off with CODETTE_CODE_LOOKUP=0.
                 if not request.get("care_facts"):
                     try:
                         from reasoning_forge import code_lookup
-                        _code_note, _looked_up = code_lookup.for_question(query)
+                        _code_note = code_lookup.for_question(query)
                         if _code_note:
                             _beside = "\n\n---\n" + _code_note + "\n---"
                             if enriched_query.startswith(query):
                                 enriched_query = query + _beside + enriched_query[len(query):]
                             else:
                                 enriched_query += _beside
-                            print(f"  [CODE-LOOKUP] {', '.join(_looked_up)}", flush=True)
+                            print("  [CODE-LOOKUP] search offered", flush=True)
                     except Exception as e:
                         print(f"  [CODE-LOOKUP] not used: {type(e).__name__}: {e}", flush=True)
 
@@ -2318,8 +2317,6 @@ def _worker_thread():
 
                 if _calculated:
                     result["calculator"] = _calculated      # shown, not hidden: the reply rests on it
-                if _looked_up:
-                    result["code_lookup"] = _looked_up      # the same: which places she was given
 
                 print(f"  [WORKER] Got result: response={len(result.get('response',''))} chars, adapter={result.get('adapter','?')}", flush=True)
 
@@ -2743,8 +2740,6 @@ def _worker_thread():
                 response_data["memory_context"] = memory_context_summary
                 if result.get("calculator"):
                     response_data["calculator"] = result["calculator"]
-                if result.get("code_lookup"):
-                    response_data["code_lookup"] = result["code_lookup"]
 
                 # State Engine v8 signals (measured tension, render fidelity)
                 if result.get("measured_tension") is not None:

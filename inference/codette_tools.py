@@ -1407,10 +1407,21 @@ def tool_search_code(pattern: str, path: str = ".", file_ext: str = None) -> str
     try:
         # a file given as the path searches the folder it is in
         shown = path if resolved.is_dir() else os.path.dirname(path) or "."
-        return search(pattern, root, shown, file_ext, skip=_SEARCH_SKIP_DIRS,
-                      readable=READABLE_EXTENSIONS, max_size=MAX_FILE_SIZE,
-                      deadline=SEARCH_DEADLINE_SECONDS, max_files=SEARCH_MAX_FILES, extra=extra,
-                      near=_near_in_meaning(root) if root in ALLOWED_ROOTS and file_ext in (None, ".py") else None)
+        near = _near_in_meaning(root) if root in ALLOWED_ROOTS and file_ext in (None, ".py") else None
+        out = search(pattern, root, shown, file_ext, skip=_SEARCH_SKIP_DIRS,
+                     readable=READABLE_EXTENSIONS, max_size=MAX_FILE_SIZE,
+                     deadline=SEARCH_DEADLINE_SECONDS, max_files=SEARCH_MAX_FILES, extra=extra, near=near)
+        # Given names only, she made up what the code does (2026-12-29), so the closest
+        # place comes with what the file says about itself.
+        if near and ". The closest places:" in out:
+            try:
+                from reasoning_forge.code_lookup import own_words
+                first = closest_places(pattern)[:1]
+                if first:
+                    out += "\n\nThe closest one, in the file's own words:\n" + own_words(*first[0], pattern)
+            except Exception:
+                pass
+        return out
     except Exception as e:
         return f"Error searching: {e}"
 
@@ -2645,20 +2656,21 @@ def _ask_one(name: str, text: str) -> str:
     return answer
 
 
+# 2026-12-29, Jonathan: "It's the force bug every time we forced it her response got worse". This used to
+# say "ALWAYS call read_file or search_code FIRST" and "call the relevant tool FIRST"; asked about a sore
+# knee she searched her code for it. Now each tool is offered, in his wording, and the choice is hers.
 TOOL_PROMPT_SUFFIX = """
 
-TOOLS: You can read files, search local code, run calculations, and execute the 5D Quantum Spyderweb constraint solver. Those read this project only. web_search reaches the live web; it is yours to call when you want to look something up. When a user asks about code, files, or the project, use the local tools rather than guessing.
-
-Format: <tool>tool_name("arg1", "arg2")</tool>
+TOOLS: You have access to these. If one looks useful, would you like to see if an answer can be found using it? Answering without them is just as good.
 
 {tool_descriptions}
 
-RULES:
-1. If the user asks about a file, config, or code: ALWAYS call read_file or search_code FIRST
-2. If the user asks "show me" or "what is": call the relevant tool FIRST, then explain
-3. For general conversation or reasoning: respond normally without tools
-4. Start your response with the tool call on the very first line
-5. Say where something came from: the local tools read this project, web_search reads live pages. Do not present one as the other. If web_search reports it could not run, that is a failure to look and not a finding
+To use one, the first line of the reply is: <tool>tool_name("arg1", "arg2")</tool>
+
+What is where:
+- read_file, search_code and the other local tools see this project: your code and the notes about it. They hold nothing about everyday things such as health, phones or money.
+- web_search sees live web pages. If it reports it could not run, that is a failure to look and not a finding.
+- The person sees only your reply, not the tools or what they returned.
 """
 
 

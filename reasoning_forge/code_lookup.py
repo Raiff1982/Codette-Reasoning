@@ -1,18 +1,18 @@
-"""When someone asks about her code, the code is looked up and put beside the question.
+"""When someone asks about her code, the code search is offered to her.
 
-Jonathan said yes to this on 2026-12-29, for llama.cpp and OpenVINO. She has 29 tools, and
-asked where her code picks a voice she did not reach for the code search at all; the answers
-were made up (benchmarks/results/code_search_2026-12-28). So, like the calculator, the search
-runs first and what it found stands beside the question. She can still search for herself.
+Two ways were tried first (benchmarks/results/code_search_2026-12-28). With 29 tools listed and
+nothing said, she did not reach for the search and made the answers up. With the result placed
+beside the question, two of five answers were right. Jonathan, 2026-12-29: "It's the force bug
+every time we forced it her response got worse try a 'you have access to this would you like to
+see if an answer can be found using blank tool'". So this is an offer, in his wording.
 
-It runs only when the question names her code, files, server or a part of her to switch on or
-off, and something in the code is close to it. Never on a message the care check picked up, and
-never on a question about who or what she is: that is hers to answer, not a file's.
-What she reads is the code's own words, with the file and line, so it can be checked.
-Her safety check is left out of the words on purpose.
-Limits: English only, the trigger words are ours, and the closest place can be the wrong one.
+It appears only when the question names her code, files, server or a part of her to switch on or
+off. Never on a message the care check picked up, and never on a question about who or what she
+is: that is hers to answer, not a file's. Her safety check is left out of the words on purpose.
+Limits: English only, and the trigger words are ours.
 
-Switch it off with CODETTE_CODE_LOOKUP=0.
+`own_words` is what search_code uses to show the closest file's own words with its result.
+Switch the offer off with CODETTE_CODE_LOOKUP=0.
 """
 import ast
 import os
@@ -30,7 +30,7 @@ ASKS = re.compile(
     rf"|\b(?:turn|switch|shut)\b(?: (?:on|off))? (?:your|codette'?s) (?:{PARTS})\b"
     rf"|\bhow (?:do|can|would) (?:i|we|you) (?:disable|enable|configure|change) (?:your|codette'?s) (?:{PARTS})\b",
     re.I)
-FILE_CHARS, PLACE_CHARS = 900, 450
+FILE_CHARS, PLACE_CHARS = 900, 1000
 LIKE = {"turn": "switch", "disable": "switch", "enable": "switch", "shut": "switch"}
 
 
@@ -72,35 +72,45 @@ def _to_the_point(about, question):
     return out if len(keep) == len(paragraphs) else out + "\n[parts left out; the file has the rest]"
 
 
-def _own_words(rel, line, question):
+def _who_calls(tree, line):
+    """For a helper (_name) at `line`: the first line of the function that calls it, else `line`.
+    Where a voice is chosen is route(), not the helper _route_llm it sometimes asks."""
+    functions = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    helper = next((f.name for f in functions if f.lineno == line and re.match(r"_[^_]", f.name)), None)
+    for f in functions if helper else ():
+        if not f.name.startswith("_") and any(
+                isinstance(c, ast.Call) and helper in (getattr(c.func, "attr", ""), getattr(c.func, "id", "")) for c in ast.walk(f)):
+            return f.lineno
+    return line
+
+
+def own_words(rel, line, question):
     """What the file says it is, and the start of the place at `line`."""
     text = (ROOT / rel).read_text(encoding="utf-8", errors="replace")
     out = []
     if rel.endswith(".py"):
         try:
-            about = ast.get_docstring(ast.parse(text)) or ""
+            tree = ast.parse(text)
+            about, line = ast.get_docstring(tree) or "", _who_calls(tree, line)
         except SyntaxError:
             about = ""
         if about:
             out.append(f"{rel} says about itself:\n{_to_the_point(about, question)}")
     if line > 1 or not out:
-        out.append(f"{rel}, from line {line}:\n{_cut(chr(10).join(text.splitlines()[line - 1:line + 24]), PLACE_CHARS)}")
+        out.append(f"{rel}, from line {line}:\n{_cut(chr(10).join(text.splitlines()[line - 1:line + 29]), PLACE_CHARS)}")
     return "\n\n".join(out)
 
 
+OFFER = ("(This question looks like it is about your own code. You have access to search_code, which looks through "
+         "this project's files. Would you like to see if an answer can be found using it? A few plain words are enough, "
+         'for example <tool>search_code("%s")</tool> as the first line of the reply. Answering without it is fine too.)')
+FILLER = {"how", "do", "does", "did", "where", "which", "what", "is", "are", "the", "a", "an", "your", "you", "in", "of", "to", "i", "we",
+          "can", "could", "would", "me", "show", "tell", "code", "codette", "codettes", "please", "about", "my", "and", "for", "from", "with"}
+
+
 def for_question(question):
-    """(note to put beside the question, [places]) or (None, None)."""
+    """The offer to put beside the question, or None. She decides whether to look."""
     if not switched_on() or not asks_about_her_code(question):
-        return None, None
-    try:
-        from codette_tools import closest_places
-    except ImportError:
-        from inference.codette_tools import closest_places
-    places = closest_places(question)[:4]
-    if not places:
-        return None, None
-    note = ("(Your project's files were searched for this question. This is the closest place, in the file's own words. "
-            "It may not be the whole answer.)\n\n" + _own_words(*places[0], question))
-    if places[1:]:
-        note += "\n\nOther places that came close, not shown: " + ", ".join(f"{rel}:{line}" for rel, line in places[1:]) + "."
-    return note, [f"{rel}:{line}" for rel, line in places]
+        return None
+    words = [w for w in re.findall(r"[A-Za-z_]+", question.replace("'s", "")) if w.lower() not in FILLER]
+    return OFFER % " ".join(words[:6] or ["router"])

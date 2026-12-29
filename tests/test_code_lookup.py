@@ -1,4 +1,5 @@
-"""A question about her code gets the code's own words beside it (Jonathan, 2026-12-29)."""
+"""A question about her code comes with an offer of the code search (Jonathan, 2026-12-29)."""
+import re
 import sys
 from pathlib import Path
 
@@ -29,26 +30,36 @@ def test_questions_about_her_code_are_noticed(q):
 ])
 def test_everything_else_is_left_alone(q, monkeypatch):
     assert not cl.asks_about_her_code(q)
-    assert cl.for_question(q) == (None, None)
+    assert cl.for_question(q) is None
 
 
-def test_the_note_is_the_files_own_words():
-    note, places = cl.for_question("How do I turn your calculator off?")
-    assert places[0].startswith("reasoning_forge/calculator.py") and "CODETTE_CALCULATOR" in note
-    for place in places:
-        rel, line = place.rsplit(":", 1)
-        assert (ROOT / rel).is_file() and int(line) >= 1
-    assert len(note) < 3000
+def test_it_is_an_offer_and_not_an_order():
+    note = cl.for_question("How do I turn your calculator off?")
+    assert "Would you like to see if an answer can be found using it?" in note
+    assert '<tool>search_code("turn calculator off")</tool>' in note
+    from codette_tools import TOOL_PROMPT_SUFFIX
+    for text in (note, TOOL_PROMPT_SUFFIX):
+        assert not re.search(r"\b(ALWAYS|MUST|FIRST|NEVER|Do not)\b", text)
+
+
+def test_the_search_shows_the_files_own_words():
+    assert "Switch it off with CODETTE_CALCULATOR=0" in cl.own_words("reasoning_forge/calculator.py", 1, "turn calculator off")
+
+
+def test_a_helper_is_shown_through_the_function_that_calls_it():
+    lines = (ROOT / "inference/adapter_router.py").read_text(encoding="utf-8").splitlines()
+    helper = next(i for i, l in enumerate(lines, 1) if "def _route_llm(" in l)
+    caller = next(i for i, l in enumerate(lines, 1) if "def route(" in l)
+    assert f"inference/adapter_router.py, from line {caller}:" in cl.own_words("inference/adapter_router.py", helper, "which voice")
 
 
 def test_the_switch(monkeypatch):
     for off in ("0", "off", "No"):
         monkeypatch.setenv("CODETTE_CODE_LOOKUP", off)
-        assert cl.for_question("How do I turn your calculator off?") == (None, None)
+        assert cl.for_question("How do I turn your calculator off?") is None
 
 
 def test_the_server_uses_it_for_both_backends_and_never_beside_a_care_message():
     a = SERVER.index("from reasoning_forge import code_lookup")
     assert 'if not request.get("care_facts"):' in SERVER[a - 200:a]
     assert SERVER.index("code_lookup.for_question(query)") < SERVER.index("Using forge bridge")
-    assert 'response_data["code_lookup"]' in SERVER

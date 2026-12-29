@@ -207,9 +207,11 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
                 out.append(f"      (+{len(h) - len(top)} more in this file)")
         if len(files) > FILES_SHOWN:
             out.append(f"  (+{len(files) - FILES_SHOWN} more files; a `path` or a longer phrase narrows it)")
-        return "\n".join(out)
-
-    out.append("  No matches found" + (" anywhere else" if total else "") + (" for that exact phrase." if len(asked) > 1 else "."))
+        if len(asked) < 2 or any(_tier(r) == 0 for r in files):
+            return "\n".join(out)
+        out.append("  None of those is code that runs.")       # notes and tests quote things; keep looking
+    else:
+        out.append("  No matches found" + (" anywhere else" if total else "") + (" for that exact phrase." if len(asked) > 1 else "."))
     if len(asked) < 2:
         return "\n".join(out)
 
@@ -271,9 +273,9 @@ def search(pattern, root, shown_path, file_ext=None, *, skip=(), readable=(), ma
         for rel, _ in vote.most_common(PLACES_SHOWN):
             out += show[rel]
             if picked is not None:
-                # where the meaning is, if it was found that way; else where the words are
-                picked.append((rel, next((s for r, s, *_ in close if r == rel), None)
-                               or next(p[2] for p in places if p[1] == rel)))
+                # the same place the list above names first for this file
+                picked.append((rel, next((p[2] for p in places if p[1] == rel), None)
+                               or next(s for r, s, *_ in close if r == rel)))
     elif not cut:
         out.append(f"  Words looked for: {', '.join(asked)}. Nothing here is close to that. "
                    f"This search covers this project's own files, not general knowledge.")
