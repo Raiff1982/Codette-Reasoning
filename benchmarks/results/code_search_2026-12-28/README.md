@@ -19,3 +19,18 @@ Ten were used to tune (DEV), ten were not (HELD). "Shown" = a right file is amon
 Asked where her code picks a voice, and how to turn the calculator off, she did not call search_code at
 all, with the old search or the new. All of those answers are wrong. A better search does not help if it
 is not reached for. (That run used the first version, by words only.)
+
+## With the lookup beside the question (`her_answers_with_lookup.jsonl`, 2026-12-29)
+
+| Question | Answer | Checked against the code |
+|---|---|---|
+| Which file starts your server? | codette_server.py, `main` at line 4519 | right |
+| How do I turn your calculator off? (1) | "This turns off the calculator", without saying what "this" is | incomplete |
+| How do I turn your calculator off? (2) | "Switch the calculator off with CODETTE_CALCULATOR=0." | right |
+| Which voice answers? (1) | adapter_router.py line 689, then what it does is made up | right place, wrong explanation |
+| Which voice answers? (2) | self_correction.py "rules 1 and 3" | wrong |
+| Knee hurts after 3 miles (lookup did not run) | "we didn't find anything in the code"; offers a web search | not helpful |
+
+Two of five code answers are right as given. Before the lookup it was none of two. Not enough to connect.
+The place found for the voice question is also not the best one: `route()` (line 373) makes the choice and
+uses keywords unless told otherwise; line 689 is the version that asks the language model.
