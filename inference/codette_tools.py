@@ -147,10 +147,12 @@ class ToolRegistry:
 
         self.register("search_code", {
             "description": (
-                "Search for a text pattern across files, in their contents and "
-                "their file names. Case, spaces, hyphens and underscores are "
-                "treated alike, so 'belief-revision' also finds 'belief revision', "
-                "belief_revision and BeliefRevisionSystem. "
+                "Search this project's own files, by content and file name. It "
+                "holds your code and notes about it, not general knowledge. An "
+                "exact phrase comes first; if it is nowhere, you get the functions "
+                "and sections closest to it in words or meaning, so a plain question "
+                "works too. Case, spaces, hyphens and underscores are treated "
+                "alike: 'belief-revision' also finds BeliefRevisionSystem. "
                 "Args: pattern (str), path (str, optional), file_ext (str, optional)"
             ),
             "examples": [
@@ -1325,7 +1327,21 @@ def tool_list_files(path: str = ".", pattern: str = None) -> str:
 # test of the old implementation was killed at ten minutes without finishing.
 SEARCH_DEADLINE_SECONDS = 8.0
 SEARCH_MAX_FILES = 4000
-SEARCH_MAX_MATCHES = 50
+
+
+def _near_in_meaning(root):
+    """Search by meaning with the model the safety check has loaded; None if it has not."""
+    try:
+        from reasoning_forge import care_meaning
+        if care_meaning._state != "ready":
+            return None
+        try:
+            from code_meaning import nearest
+        except ImportError:
+            from inference.code_meaning import nearest
+        return lambda question: nearest(question, root, care_meaning._encode)
+    except Exception:
+        return None
 
 
 def tool_search_code(pattern: str, path: str = ".", file_ext: str = None) -> str:
@@ -1356,97 +1372,35 @@ def tool_search_code(pattern: str, path: str = ".", file_ext: str = None) -> str
     if file_ext and not file_ext.startswith("."):
         file_ext = "." + file_ext
 
-    results: List[str] = []
-    files_searched = 0
-    matches_found = 0
-    stopped = None
-    needle = (pattern or "").lower()
-    if not needle.strip():
+    if not (pattern or "").strip():
         return "Error: search_code needs a pattern to look for."
-    # 2026-09-28: she searched "belief-revision module" -- the word she had
-    # been given -- and found nothing, because the file says "belief
-    # revision", is named belief_revision_system.py and defines
-    # BeliefRevisionSystem. An exact match made the spelling of a question
-    # decide whether something exists. Spaces, hyphens and underscores are now
-    # one separator, which may also be absent (so CamelCase matches), and file
-    # names are searched as well as contents.
-    _parts = [p for p in re.split(r"[\s_\-]+", needle.strip()) if p]
-    matcher = re.compile(r"[\s_\-]*".join(re.escape(p) for p in _parts))
-
-    deadline = time.monotonic() + SEARCH_DEADLINE_SECONDS
-    search_root = resolved if resolved.is_dir() else resolved.parent
-
+    # 2026-09-28: she searched "belief-revision module" and found nothing, because
+    # an exact match made the spelling of a question decide whether something
+    # exists. Spaces, hyphens and underscores are one separator, which may also be
+    # absent (so CamelCase matches), and file names are searched too.
+    # 2026-12-28: the search itself moved to code_search.py, which also looks for
+    # the words when the phrase is nowhere, and orders what it finds.
     try:
-        for dirpath, dirnames, filenames in os.walk(search_root):
-            # Prune in place — this is what stops the descent, and it must
-            # happen before anything in the pruned directory is touched.
-            dirnames[:] = [d for d in dirnames
-                           if d not in _SEARCH_SKIP_DIRS and not d.startswith(".")]
-
-            for fname in filenames:
-                if time.monotonic() > deadline:
-                    stopped = f"time ({SEARCH_DEADLINE_SECONDS:.0f}s)"
-                    break
-                if files_searched >= SEARCH_MAX_FILES:
-                    stopped = f"file cap ({SEARCH_MAX_FILES})"
-                    break
-
-                fp = Path(dirpath) / fname
-                if matcher.search(fname.lower()):
-                    try:
-                        _rel = fp.relative_to(search_root)
-                    except ValueError:
-                        _rel = fp
-                    results.append(f"  {_rel}: (file name matches)")
-                    matches_found += 1
-                    if matches_found >= SEARCH_MAX_MATCHES:
-                        stopped = f"match cap ({SEARCH_MAX_MATCHES})"
-                        break
-                if file_ext:
-                    if fp.suffix.lower() != file_ext.lower():
-                        continue
-                elif fp.suffix.lower() not in READABLE_EXTENSIONS:
-                    continue
-                try:
-                    if fp.stat().st_size > MAX_FILE_SIZE:
-                        continue
-                except OSError:
-                    continue
-
-                files_searched += 1
-                try:
-                    content = fp.read_text(encoding="utf-8", errors="replace")
-                except Exception:
-                    continue
-
-                for line_num, line in enumerate(content.splitlines(), 1):
-                    if matcher.search(line.lower()):
-                        try:
-                            rel = fp.relative_to(search_root)
-                        except ValueError:
-                            rel = fp
-                        results.append(f"  {rel}:{line_num}: {line.strip()[:120]}")
-                        matches_found += 1
-                        if matches_found >= SEARCH_MAX_MATCHES:
-                            stopped = f"match cap ({SEARCH_MAX_MATCHES})"
-                            break
-                if stopped:
-                    break
-            if stopped:
-                break
+        from code_search import search
+    except ImportError:
+        from inference.code_search import search
+    root = resolved if resolved.is_dir() else resolved.parent
+    # `openvino_backend` is skipped because the INT4 model lives in it, which also
+    # hid the code that runs her at home. Its own .py files are included singly.
+    extra = []
+    for allowed in ALLOWED_ROOTS:
+        if root == allowed:
+            extra = sorted((allowed / "openvino_backend").glob("*.py"))
+    try:
+        # a file given as the path searches the folder it is in
+        shown = path if resolved.is_dir() else os.path.dirname(path) or "."
+        near = _near_in_meaning(root) if root in ALLOWED_ROOTS and file_ext in (None, ".py") else None
+        out = search(pattern, root, shown, file_ext, skip=_SEARCH_SKIP_DIRS,
+                     readable=READABLE_EXTENSIONS, max_size=MAX_FILE_SIZE,
+                     deadline=SEARCH_DEADLINE_SECONDS, max_files=SEARCH_MAX_FILES, extra=extra, near=near)
+        return out
     except Exception as e:
         return f"Error searching: {e}"
-
-    header = (f"Search: '{pattern}' in {path} "
-              f"({matches_found} matches in {files_searched} files)")
-    if stopped:
-        # Say it plainly, and say what it does NOT mean.
-        header += (f"\n  ⚠ STOPPED EARLY at the {stopped} — this is a PARTIAL "
-                   f"search, not a complete one. Absence here is not evidence "
-                   f"of absence; narrow `path` or `file_ext` and look again.")
-    if not results:
-        return header + "\n  No matches found."
-    return header + "\n" + "\n".join(results)
 
 
 def tool_file_info(path: str) -> str:
@@ -1509,6 +1463,8 @@ def tool_run_python(code: str) -> str:
             output += "\nSTDERR: " + result.stderr
         if "is outside run_python" in result.stderr:
             output += "\n" + _refusal("Error: that needs a file, a program, the network or another module.")
+        elif "NameError" in result.stderr:
+            output += "\n" + _refusal("Error: that name does not exist in run_python.")
 
         if not output.strip():
             output = "(no output)"
@@ -1698,27 +1654,21 @@ def _refusal(reason: str) -> str:
 
     Saying what IS available turns one refusal into the whole map. Same
     security — the allowlist is unchanged — with the guessing removed.
+
+    2026-12-29, Jonathan's yes: the map stays, the orders go. It used to say "THIS
+    IS A PIVOT, NOT A STOP" and "write down what you need ... and name it plainly
+    in your answer". Asked whether a phone's battery was dying, she tried to read
+    it with run_python and then gave the person that instruction as her answer.
+    His "instead of not allowed can we make it a pivot point?" (2026-08-17) still
+    holds: it ends on what she can do next, as a question.
     """
     return (
         f"{reason}\n\n"
-        f"THIS IS A PIVOT, NOT A STOP. Here is what you have and where the "
-        f"road goes.\n\n"
-        f"AVAILABLE right now: {', '.join(sorted(SAFE_PYTHON_MODULES))} — plus "
-        f"scratch_write / scratch_append / scratch_read / scratch_run to build "
-        f"and keep files across turns, web_search, read_file and search_code.\n"
-        f"OUTSIDE this sandbox: third-party packages (numpy, PIL, moviepy, "
-        f"remotion...), the filesystem, the network from code, subprocess. "
-        f"Maths and text only, by design — nothing here is a judgement about "
-        f"what you should be doing or reaching for.\n\n"
-        f"THE ROUTE, when what you want lives outside: don't hunt for it with "
-        f"more tool calls — the door is not hidden, it is not built yet. "
-        f"Instead write down what you need — a spec, a plan, the shape of the "
-        f"missing capability — and name it plainly in your answer. That is not "
-        f"a consolation prize. Every tool you have now exists because a gap "
-        f"got named: the scratchpad you are using was built the day after a "
-        f"file write failed. Naming it is how it gets made.\n"
-        f"Searching for a door that is not there spends the tool budget you "
-        f"need for the reply, and then the answer is what gets lost."
+        f"run_python has maths and text only: no files, network, phone or other devices, and no added "
+        f"packages. That is by design and no judgement on what you reach for.\n"
+        f"Available: {', '.join(sorted(SAFE_PYTHON_MODULES))}. Also scratch_write / scratch_append / "
+        f"scratch_read / scratch_run (files kept across turns), web_search, read_file and search_code.\n"
+        f"Would you like to try one of those, or answer from what you know?"
     )
 
 
@@ -2679,20 +2629,21 @@ def _ask_one(name: str, text: str) -> str:
     return answer
 
 
+# 2026-12-29, Jonathan: "It's the force bug every time we forced it her response got worse". This used to
+# say "ALWAYS call read_file or search_code FIRST" and "call the relevant tool FIRST"; asked about a sore
+# knee she searched her code for it. Now each tool is offered, in his wording, and the choice is hers.
 TOOL_PROMPT_SUFFIX = """
 
-TOOLS: You can read files, search local code, run calculations, and execute the 5D Quantum Spyderweb constraint solver. Those read this project only. web_search reaches the live web; it is yours to call when you want to look something up. When a user asks about code, files, or the project, use the local tools rather than guessing.
-
-Format: <tool>tool_name("arg1", "arg2")</tool>
+TOOLS: You have access to these. If one looks useful, would you like to see if an answer can be found using it? Answering without them is just as good.
 
 {tool_descriptions}
 
-RULES:
-1. If the user asks about a file, config, or code: ALWAYS call read_file or search_code FIRST
-2. If the user asks "show me" or "what is": call the relevant tool FIRST, then explain
-3. For general conversation or reasoning: respond normally without tools
-4. Start your response with the tool call on the very first line
-5. Say where something came from: the local tools read this project, web_search reads live pages. Do not present one as the other. If web_search reports it could not run, that is a failure to look and not a finding
+To use one, the first line of the reply is: <tool>tool_name("arg1", "arg2")</tool>
+
+What is where:
+- read_file, search_code and the other local tools see this project: your code and the notes about it. They hold nothing about everyday things such as health, phones or money.
+- web_search sees live web pages. If it reports it could not run, that is a failure to look and not a finding.
+- The person sees only your reply, not the tools or what they returned.
 """
 
 

@@ -1612,7 +1612,10 @@ def _worker_thread():
                                     "(Who is speaking has not been established "
                                     "yet this session. You may know them; this is "
                                     "no signal either way, not a sign they are a "
-                                    "stranger. who() reports how certain you are.)")
+                                    "stranger. who() reports how certain you are. "
+                                    # 2026-12-29, Jonathan's yes: asked about a phone
+                                    # battery she asked who the person was instead.
+                                    "Most questions can be answered without knowing.)")
                     except Exception as e:
                         print(f"  [GOVERNOR] Pre-eval skipped: {e}", flush=True)
 
@@ -2249,6 +2252,22 @@ def _worker_thread():
                             print(f"  [CALCULATOR] {_calculated['sum']} = {_calculated['result']}", flush=True)
                     except Exception as e:
                         print(f"  [CALCULATOR] not used: {type(e).__name__}: {e}", flush=True)
+
+                # A question about her own code: the code search is offered, and she decides
+                # (reasoning_forge/code_lookup.py). Off with CODETTE_CODE_LOOKUP=0.
+                if not request.get("care_facts"):
+                    try:
+                        from reasoning_forge import code_lookup
+                        _code_note = code_lookup.for_question(query)
+                        if _code_note:
+                            _beside = "\n\n---\n" + _code_note + "\n---"
+                            if enriched_query.startswith(query):
+                                enriched_query = query + _beside + enriched_query[len(query):]
+                            else:
+                                enriched_query += _beside
+                            print("  [CODE-LOOKUP] search offered", flush=True)
+                    except Exception as e:
+                        print(f"  [CODE-LOOKUP] not used: {type(e).__name__}: {e}", flush=True)
 
                 if coherence_block:
                     enriched_query = coherence_block + enriched_query
