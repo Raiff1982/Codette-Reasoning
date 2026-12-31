@@ -358,6 +358,14 @@ def _attach_perspective_goals() -> None:
 
 _attach_perspective_goals()
 
+# The fact card (Jonathan, 2026-12-31: "yes set up v4d with the fact card at home"). It goes with the Consciousness v4d voice: together they said nothing
+# untrue in 13 questions about facts, where v4d alone did in 5 (benchmarks/fact_card/results_2026-12-26). Facts and a permission, no orders, and nothing about
+# whether she is conscious. Kept word for word as tested. CODETTE_FACT_CARD=0 leaves it out.
+FACT_CARD = ("\n\nFACTS ABOUT YOU: Your name is Codette. Jonathan Harrison made you. You run on Llama 3.1 8B, made by Meta. You have no camera. "
+             "If you don't know something about Jonathan or yourself, you can say so.")
+if _os.environ.get("CODETTE_FACT_CARD", "1").strip().lower() not in ("0", "off", "false", "no"):
+    ADAPTER_PROMPTS["consciousness"] += FACT_CARD
+
 # Marker used to verify, from OUTSIDE the model, whether a perspective's goal
 # block actually reached the prompt.
 GOAL_MARKER = "WHY THIS PERSPECTIVE EXISTS"
