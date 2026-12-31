@@ -9,6 +9,9 @@ format — it cannot read GGUF directly. This script:
   3. Reconstructs the LoRA A/B weight tensors
   4. Saves as adapters_safetensors/ and behavioral_safetensors/
 
+Row order: a .gguf keeps its q and k rows in llama.cpp's order, and this copies them as they are. backend.py puts them
+back when it recognises the adapter (ov_adapters.py, 2026-12-31).
+
 Requirements (already in codette env, NOT openvino_env):
     pip install gguf safetensors torch
 

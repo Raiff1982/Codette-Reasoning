@@ -103,8 +103,9 @@ class _LLMShim:
     calls and routes them through OV GenAI so no bridge code needs changing.
     """
 
-    def __init__(self, pipeline, format_fn, gen_config: dict):
+    def __init__(self, pipeline, format_fn, gen_config: dict, plain=None):
         self._pipe = pipeline
+        self._voices = plain          # with voices registered, this path says "none of them"
         self._format = format_fn      # callable(system, user) -> prompt str
         self._cfg = gen_config
 
@@ -127,6 +128,8 @@ class _LLMShim:
         prompt = self._format(system, user)
 
         cfg = ov_genai.GenerationConfig()
+        if self._voices is not None:
+            cfg.adapters = self._voices.config({})
         cfg.max_new_tokens = max_tokens
         cfg.temperature = temperature
         cfg.top_p = top_p
@@ -160,6 +163,8 @@ class OpenVINOBackend:
     Load once, adapter-switch per request via AdapterConfig.
     GPU (Arc iGPU) → CPU fallback on load failure.
     """
+
+    _voices = None          # set when the model loads (ov_adapters.py)
 
     def __init__(self, device: str = "GPU", verbose: bool = False,
                  n_ctx: int = 8192, n_gpu_layers: int = 0,
@@ -237,19 +242,34 @@ class OpenVINOBackend:
         import openvino_genai as ov_genai
         self._ov = ov_genai
 
+        # 2026-12-31: attached the old way the voices changed nothing (ov_adapters.py).
+        # CODETTE_OV_VOICES=0 goes back to that.
+        self._voices = None
+        if self._adapter_paths:
+            import ov_adapters
+            if ov_adapters.switched_on():
+                self._voices = ov_adapters.Voices(ov_genai, self._adapter_paths)
+            else:
+                print("[OV] CODETTE_OV_VOICES=0: voices attached the old way, which changes nothing", flush=True)
+
+        def _load(device):
+            if self._voices is None:
+                return ov_genai.LLMPipeline(str(MODEL_DIR), device)
+            return self._voices.load(MODEL_DIR, device)
+
         print(f"[OV] MODEL_DIR={MODEL_DIR}", flush=True)
         print(f"[OV] MODEL_DIR exists={MODEL_DIR.exists()}", flush=True)
         print(f"[OV] Loading {MODEL_DIR.name} on {self.device}...", flush=True)
         t0 = time.time()
         try:
-            self._pipe = ov_genai.LLMPipeline(str(MODEL_DIR), self.device)
+            self._pipe = _load(self.device)
         except Exception as e:
             print(f"[OV] {self.device} load FAILED: {e}", flush=True)
             _tb.print_exc()
             if self.device != "CPU":
                 print(f"[OV] Retrying on CPU...", flush=True)
                 try:
-                    self._pipe = ov_genai.LLMPipeline(str(MODEL_DIR), "CPU")
+                    self._pipe = _load("CPU")
                     self.device = "CPU"
                 except Exception as e2:
                     print(f"[OV] CPU load also FAILED: {e2}", flush=True)
@@ -259,7 +279,7 @@ class OpenVINOBackend:
                 raise
 
         print(f"[OV] Loaded in {time.time()-t0:.1f}s on {self.device}", flush=True)
-        self._llm = _LLMShim(self._pipe, self._format_chat, GEN_CONFIG)
+        self._llm = _LLMShim(self._pipe, self._format_chat, GEN_CONFIG, plain=self._voices)
 
     # ── Memory kernel (Phase 6 compatibility) ─────────────────────────────────
 
@@ -304,6 +324,8 @@ class OpenVINOBackend:
         cfg.top_p = GEN_CONFIG["top_p"]
         cfg.repetition_penalty = GEN_CONFIG["repetition_penalty"]
         cfg.do_sample = True
+        if self._voices is not None:
+            cfg.adapters = self._voices.config({})      # none, until one is attached below
 
         if adapter_name and adapter_name in self._adapter_paths:
             # Adapter-switch stopwatch (2026-11-20). OBSERVE ONLY: numbers to a log, never shown
@@ -314,9 +336,12 @@ class OpenVINOBackend:
             # also happen inside generate(), where it cannot be separated.
             _sw0 = time.perf_counter()
             try:
-                adapter_cfg = self._ov.AdapterConfig(
-                    self._ov.Adapter(str(self._adapter_paths[adapter_name]))
-                )
+                if self._voices is not None:
+                    adapter_cfg = self._voices.config({adapter_name: 1.0})
+                else:
+                    adapter_cfg = self._ov.AdapterConfig(
+                        self._ov.Adapter(str(self._adapter_paths[adapter_name]))
+                    )
                 cfg.adapters = adapter_cfg
                 try:
                     from reasoning_forge.adapter_switch_timing import record as _sw_record
@@ -324,8 +349,7 @@ class OpenVINOBackend:
                 except Exception:
                     pass
             except Exception as e:
-                if self.verbose:
-                    print(f"[OV] Adapter {adapter_name} attach failed: {e}")
+                print(f"[OV] VOICE {adapter_name} NOT ATTACHED, plain model answers: {type(e).__name__}: {e}", flush=True)
 
         return cfg
 
@@ -871,9 +895,12 @@ class OpenVINOBackend:
         # reasoning_forge/adapter_switch_timing.py for the rules.
         _sw0 = time.perf_counter()
         try:
-            adapter_cfg = self._ov.AdapterConfig()
-            for name, alpha in blend.items():
-                adapter_cfg.add(self._ov.Adapter(str(self._adapter_paths[name])), alpha)
+            if self._voices is not None:
+                adapter_cfg = self._voices.config(blend)
+            else:
+                adapter_cfg = self._ov.AdapterConfig()
+                for name, alpha in blend.items():
+                    adapter_cfg.add(self._ov.Adapter(str(self._adapter_paths[name])), alpha)
             cfg.adapters = adapter_cfg
             try:
                 from reasoning_forge.adapter_switch_timing import record as _sw_record
