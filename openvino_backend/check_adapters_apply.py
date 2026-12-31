@@ -5,7 +5,7 @@
 
 Close Codette first: this loads the model twice, one after the other. It changes nothing: no memory, no session, no installed file. It asks one plain question
 with the most likely words only, so the same setup always gives the same words:
-  1. with no adapter                       2. with the adapter, exactly as backend.py attaches it
+  1. with no adapter                       2. with the adapter, exactly as backend.py attached it until 2026-12-31
   3. with the adapter registered when the model loads, its pieces named the way OpenVINO looks for them, and at its trained strength (alpha / rank = 2)
 If 2 equals 1, the adapter is being ignored. If 3 differs from 1, the repair works on this computer.
 
@@ -14,19 +14,14 @@ docs/OPENVINO_ADAPTERS_2026-12-26.md. Joint work by Jonathan and Claude.
 """
 import argparse
 import gc
-import re
+import sys
 import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PARTS = {"attn_q": "q_proj", "attn_k": "k_proj", "attn_v": "v_proj", "attn_output": "o_proj"}
+sys.path.insert(0, str(HERE))
+from ov_adapters import openvino_name  # noqa: E402
 QUESTION = "Why does a heavy ball not fall faster than a light one?"
-
-
-def openvino_name(name):
-    """blk.3.attn_q.weight.lora_a -> base_model.model.model.layers.3.self_attn.q_proj.lora_A.weight; None if it is not one of ours."""
-    m = re.fullmatch(r"blk\.(\d+)\.(attn_\w+)\.weight\.lora_([ab])", name)
-    return m and f"base_model.model.model.layers.{m[1]}.self_attn.{PARTS[m[2]]}.lora_{m[3].upper()}.weight"
 
 
 def verdict(plain, as_now, repaired):

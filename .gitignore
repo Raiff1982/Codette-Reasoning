@@ -261,3 +261,7 @@ data/harness_ledger.db-journal
 # Jonathan's decision. Examples: archive/2026-12-15-uploads/deposit/*.example.*
 Codetteconfig.json
 azureCodetteRun.json
+
+# her answers from openvino_backend/voices_before_after.py stay on the computer that ran it
+openvino_backend/voices_before_after.txt
+openvino_backend/adapters_ready/
