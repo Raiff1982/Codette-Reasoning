@@ -50,6 +50,9 @@ ADAPTERS = [
     "consciousness", "multi_perspective", "systems_architecture",
 ]
 
+# The version she uses, where it is not the July one (install_voice.py, 2026-12-31).
+HUB_FOLDER = {"consciousness": "consciousness_v4d"}
+
 PROJ_MAP = {
     "q_proj": "attn_q",
     "k_proj": "attn_k",
@@ -182,11 +185,12 @@ def main():
     for name in names:
         print(f"\n=== {name} ===")
         try:
-            print(f"  downloading {HUB_REPO}/{name} ...")
+            folder = HUB_FOLDER.get(name, name)
+            print(f"  downloading {HUB_REPO}/{folder} ...")
             if not args.dry_run:
-                snapshot_download(HUB_REPO, allow_patterns=f"{name}/**",
+                snapshot_download(HUB_REPO, allow_patterns=f"{folder}/**",
                                   local_dir=str(STAGING))
-            peft_dir = STAGING / name
+            peft_dir = STAGING / folder
             cfg_path = peft_dir / "adapter_config.json"
             st_path = peft_dir / "adapter_model.safetensors"
             if args.dry_run:

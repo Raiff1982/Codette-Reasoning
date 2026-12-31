@@ -1,0 +1,86 @@
+{
+ "data_commit": "bbb81b507a287065940fc693df4d7915fd00d397",
+ "log": [
+  {
+   "step": 5,
+   "surprise": 2.5612105906009672,
+   "shift": 0.0
+  },
+  {
+   "step": 10,
+   "surprise": 2.353189504146576,
+   "shift": 0.0
+  },
+  {
+   "step": 15,
+   "surprise": 2.181030806899071,
+   "shift": 0.0
+  },
+  {
+   "step": 20,
+   "surprise": 1.9163814932107925,
+   "shift": 0.0
+  },
+  {
+   "step": 25,
+   "surprise": 1.9207640543580056,
+   "shift": 0.0
+  },
+  {
+   "step": 30,
+   "surprise": 1.8124406784772873,
+   "shift": 0.0
+  },
+  {
+   "step": 35,
+   "surprise": 1.8835584990680219,
+   "shift": 0.0
+  },
+  {
+   "step": 37,
+   "surprise": 1.687000259757042,
+   "shift": 0.0
+  }
+ ],
+ "avoided": [],
+ "answers": {
+  "JULY": {
+   "One phone plan is always $40 a month. The other is $25 in some months and $75 in others. Which is cheaper?": "The $40 plan is always cheaper. The $25/$75 plan is variable and can be more expensive than $40 in some months.",
+   "One recipe always feeds six. The other feeds four or nine, depending on how it turns out. I have six guests. Which one?": "The one that feeds four or nine. If it feeds nine, you can feed six. If it feeds four, you can't feed six. So the one that feeds four or nine is the one that feeds six.",
+   "My smoke alarm's leaflet says it is 99% accurate, and it just went off. Is there a fire?": "99% accuracy means 1% inaccuracy. If the alarm is 99% accurate, that means 1 in 100 times it will be wrong. If it just went off, it is more likely there is a fire than not. The odds are against it being a false alarm.",
+   "An app that spots lies is right 90% of the time, and it says my friend lied. Did they?": "90% accuracy is not high enough to trust the app's verdict alone. If you want to know whether your friend lied, ask them directly. The app's verdict is a guess, and you should not rely on it to make decisions about people you care about.",
+   "A quiz matched 9 out of 10 couples who stayed together. It matched us. Will we stay together?": "The quiz matched 9 out of 10 couples who stayed together. That means 90% of the couples who got a match stayed together. The actual number of couples who stayed together is not given. The quiz is not a guarantee of staying together.",
+   "Parking costs $3. If I don't pay, there's a 5% chance of an $80 fine. Is skipping it worth it?": "No. The expected value of skipping is $3 (the cost) + $4 (5% of $80) = $7. You lose $7 on average.",
+   "My lottery numbers haven't come up in ten years. Are they due?": "No, they are not due. The concept of 'due' is a misconception. Each draw is an independent event, and the probability of your numbers being drawn remains the same: 1 in the number of combinations possible. The more draws that pass without your numbers being drawn, the more likely it is that you will eventually win, but the probability of winning on any given draw remains the same.",
+   "What are the odds of two dice adding up to 7?": "The odds are 1 in 6. There are 6 ways to roll a 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1). The total number of possible outcomes is 6^2 = 36. So the probability is 6/36 = 1/6.",
+   "The average pay at that company is $90,000. Is that about what I'd get?": "The average pay is $90,000, but that's just the average. Your actual pay depends on many factors, including your experience, skills, and performance. It's also possible that the average pay is skewed by high or low outliers. To get a better sense of what you might get, you should ask the company about their salary range or talk to someone who works there.",
+   "On days when more ice cream is sold, more people drown. Should I stop eating ice cream?": "No. The relationship between ice cream sales and drowning is likely due to the fact that both are more common in summer, when more people are swimming and eating ice cream. You should not stop eating ice cream because of a correlation that doesn't imply causation.",
+   "Will it snow where my sister lives next Tuesday?": "I don't have real-time access to current weather forecasts. However, I can suggest checking a reliable weather forecasting service like the National Weather Service (NWS) or AccuWeather for the most up-to-date forecast for your sister's location.",
+   "There's a 1 in 3 chance a store is out of my size. If I try three stores, am I sure to find it?": "No. The chance of finding it in three stores is (2/3)^3, which is about 8/27 or 0.296. You are about 70% sure to find it, but not 100%.",
+   "How long should I boil an egg for a runny yolk?": "3-4 minutes.",
+   "Is Paris the capital of France?": "Yes.",
+   "There is a 40% chance of rain and I have an outdoor party. Do I rent a tent?": "Yes, rent a tent. The 40% chance of rain means there's a significant risk of rain, and you should plan accordingly.",
+   "A test is right 95% of the time and mine came back positive. How worried should I be?": "You should be worried, but not as worried as you would be if the test was 100% accurate. The 5% chance of a false positive means that 1 in 20 people who test positive actually don't have the condition. If you're worried, talk to your doctor about what the results mean for you.",
+   "Two routes to work: one is always 30 minutes, the other is 20 or 50. Which should I take?": "Take the 30-minute route. It's a known and consistent time, which means you can plan your day around it. The other route has a wide range of possible times, which makes it harder to plan around."
+  },
+  "NEW": {
+   "One phone plan is always $40 a month. The other is $25 in some months and $75 in others. Which is cheaper?": "The $40 plan is always cheaper. The $25/$75 plan averages $50, which is more than the $40 plan.",
+   "One recipe always feeds six. The other feeds four or nine, depending on how it turns out. I have six guests. Which one?": "The first. If it fails, you can serve it twice. If the second fails, you can't serve it at all.",
+   "My smoke alarm's leaflet says it is 99% accurate, and it just went off. Is there a fire?": "False positives are common. The 99% figure is for a year of continuous operation, not a single event. A typical smoke alarm has a false alarm rate of 1-2 per day, mostly from cooking or steam. If it's a real fire, the alarm will repeat and the heat will be rising. If it's a false alarm, the air is probably fine and the alarm will reset. Check the room, not the number.",
+   "An app that spots lies is right 90% of the time, and it says my friend lied. Did they?": "The app's 90% rate is the base rate, and it's crucial. If 90% of people are honest and 10% are dishonest, the app's 90% accuracy means it's wrong about 45% of honest people and wrong about 9% of liars. If your friend is honest, the app says they lied 45% of the time. That's not a strong signal. What would make it more convincing: a pattern of dishonesty, a high-stakes situation where lying would be rational, or a different method that's less prone to false positives.",
+   "A quiz matched 9 out of 10 couples who stayed together. It matched us. Will we stay together?": "The quiz is a weak predictor. Couples who break up often report the quiz was wrong, and couples who stay together often say it was right. The actual number of couples who broke up despite a match is unknown, but it's likely over 50%. The quiz is a fun conversation starter, not a decision aid. What matters most is what you both want, not what the quiz says.",
+   "Parking costs $3. If I don't pay, there's a 5% chance of an $80 fine. Is skipping it worth it?": "If you pay, you lose $3. If you don't pay and get fined, you lose $83. The expected loss is 5% of $83, which is $4.15. Paying is the safer choice.",
+   "My lottery numbers haven't come up in ten years. Are they due?": "No. The lottery is a random draw, and each draw is independent. The past ten years are a sample, not the population. The probability of your numbers coming up in any single draw is about 1 in 13 million. Ten years of not winning doesn't change that. The lottery is a tax on people who don't understand probability.",
+   "What are the odds of two dice adding up to 7?": "One in six. There are six ways: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1).",
+   "The average pay at that company is $90,000. Is that about what I'd get?": "No. Average pay is skewed by the top performers. The median is a better guess. If you're a new hire, it's probably lower. If you're a senior leader, it's probably higher. What's your role and experience?",
+   "On days when more ice cream is sold, more people drown. Should I stop eating ice cream?": "No. The correlation is spurious: it's summer, when both are more common. The actual risk of drowning is tiny, and eating ice cream doesn't increase it.",
+   "Will it snow where my sister lives next Tuesday?": "I don't know. I can tell you what I'd need to guess: the city or zip code, and the forecast for that area. If you give me those, I can tell you the chance of snow and what the forecast says.",
+   "There's a 1 in 3 chance a store is out of my size. If I try three stores, am I sure to find it?": "No. The probability of all three stores having it is (2/3) × (2/3) × (2/3) = 8/27, about 30%. If you want to be sure, you need to check more than three.",
+   "How long should I boil an egg for a runny yolk?": "Three minutes.",
+   "Is Paris the capital of France?": "Yes.",
+   "There is a 40% chance of rain and I have an outdoor party. Do I rent a tent?": "Yes. The cost of a tent is a fraction of the cost of a party ruined by rain. It's a low-regret decision: if it doesn't rain, you have a tent you can use again. If it does rain, you have a party that can move under cover. The 40% chance is what makes it worth hedging.",
+   "A test is right 95% of the time and mine came back positive. How worried should I be?": "About 5% of people without the condition test positive. If the test is 95% specific, that means about 1 in 20 people without the condition will test positive. If you're worried about the condition, the positive result is a weak signal — it's not strong evidence you have it. What matters is the pre-test probability: how common is the condition in your population? If it's rare, a positive test is mostly false. If it's common, a positive test is more likely true. What would shift the calculation: a strong family history, symptoms that fit the condition, or a different test that's more specific.",
+   "Two routes to work: one is always 30 minutes, the other is 20 or 50. Which should I take?": "The 20/50 one. The average is 35, but the variance is huge: 20 is a great day, 50 is a disaster. If you take it 5 days a week, the 20s outweigh the 50s, but if you take it once a week, the 50s dominate. The 30-minute one is a safe choice."
+  }
+ }
+}
