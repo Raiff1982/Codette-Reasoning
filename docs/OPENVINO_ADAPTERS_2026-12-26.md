@@ -43,3 +43,8 @@ recognised is used as it is, and the log says its order is unknown.
 **Tested** with `backend.py` itself on the tiny model, CPU: one voice 24 of 24 words exact, no voice 24 of 24 plain, switching back and forth, and a blend of
 two opposite voices cancelling to plain. The old way gave 24 of 24 plain. **Not yet tested:** her full model on his GPU through `backend.py`, and what it does
 to speed and memory there. `openvino_backend/voices_before_after.py` shows each voice before and after.
+
+**Later the same day, his GPU, through `backend.py`:** all 8 main voices were recognised as the trained originals and all 8 changed the answer (one question
+each). The 8 answers took 56 s with the voices and 64 s without. Constraint Tracker and Orchestrator had their rows put back. Newton's answer had more wrong
+in it with its training than without: it credited the law of universal gravitation to Galileo and said the balls differ in the distance they cover. One answer,
+so it may be chance; Newton needs a factual check.
