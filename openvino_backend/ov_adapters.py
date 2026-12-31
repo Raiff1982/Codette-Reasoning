@@ -52,12 +52,36 @@ def identify(tensors):
     return next(((names[mark], order) for order, names in known.items() if mark in names), (None, None))
 
 
+def read(path):
+    """{name: rows as float16}. Read directly, because safetensors' numpy side cannot read bfloat16 (newton-star, 2026-12-31)."""
+    import struct
+    import numpy as np
+    out = {}
+    with open(path, "rb") as f:
+        size = struct.unpack("<Q", f.read(8))[0]
+        header = json.loads(f.read(size))
+        for name, info in header.items():
+            if name == "__metadata__":
+                continue
+            start, end = info["data_offsets"]
+            f.seek(8 + size + start)
+            raw = f.read(end - start)
+            if info["dtype"] == "BF16":
+                rows = (np.frombuffer(raw, np.uint16).astype(np.uint32) << 16).view(np.float32)
+            else:
+                rows = np.frombuffer(raw, {"F16": np.float16, "F32": np.float32}[info["dtype"]])
+            out[name] = rows.astype(np.float16).reshape(info["shape"])
+    return out
+
+
 def prepare(path):
     """(file for OpenVINO, strength, a line saying what it is)."""
     import numpy as np
-    from safetensors.numpy import load_file, save_file
+    from safetensors.numpy import save_file
     path = Path(path)
-    tensors = {openvino_name(k) or k: v for k, v in load_file(str(path)).items()}
+    tensors = read(path)
+    renamed = any(openvino_name(k) for k in tensors)
+    tensors = {openvino_name(k) or k: v for k, v in tensors.items()}
     ranks = {v.shape[0] for k, v in tensors.items() if "lora_A" in k}
     if len(ranks) != 1:
         raise ValueError(f"{path.name}: no adapter pieces OpenVINO would find (ranks {sorted(ranks)})")
@@ -65,7 +89,8 @@ def prepare(path):
     if order == "llama_cpp_order":
         tensors = {k: back_to_trained_order(k, v) for k, v in tensors.items()}
     says = {"as_trained": f"{trained}", "llama_cpp_order": f"{trained}, rows put back in trained order",
-            None: "NOT RECOGNISED, used as it is; its row order is unknown"}[order]
+            None: "NOT RECOGNISED, used as it is; its row order is unknown" if renamed else
+                  "not one of the recorded ones, but saved as it was trained"}[order]
     READY.mkdir(exist_ok=True)
     info = path.stat()
     out = READY / f"{path.stem}.{info.st_size}-{info.st_mtime_ns}.safetensors"

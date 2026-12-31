@@ -54,6 +54,21 @@ def test_an_unknown_adapter_is_used_and_says_so(tmp_path, monkeypatch):
     assert "NOT RECOGNISED" in oa.prepare(f)[2]
 
 
+def test_a_bfloat16_file_saved_as_trained_is_read(tmp_path, monkeypatch):
+    import struct
+    pytest.importorskip("safetensors.numpy")
+    x = np.array([[1.0, -2.5], [0.125, 3.0]], np.float32)
+    raw = (x.view(np.uint32) >> 16).astype(np.uint16).tobytes()
+    a = Q.replace("lora_B", "lora_A")
+    head = json.dumps({a: {"dtype": "BF16", "shape": [2, 2], "data_offsets": [0, 8]},
+                       Q.replace("q_proj", "v_proj"): {"dtype": "BF16", "shape": [2, 2], "data_offsets": [8, 16]}}).encode()
+    f = tmp_path / "newton-star-behavioral-lora.safetensors"
+    f.write_bytes(struct.pack("<Q", len(head)) + head + raw + raw)
+    monkeypatch.setattr(oa, "READY", tmp_path / "ready")
+    out, strength, says = oa.prepare(f)
+    assert (oa.read(out)[a] == x).all() and strength == 16.0 and "saved as it was trained" in says
+
+
 def test_the_backend_registers_a_voice_and_never_builds_a_request_without_saying_which():
     assert "self._voices.load(MODEL_DIR, device)" in BACKEND
     assert BACKEND.count("GenerationConfig()") == 3
