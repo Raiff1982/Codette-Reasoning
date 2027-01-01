@@ -1,6 +1,6 @@
-# Draft examples for the next round (2027-01-01)
+# Examples for the next round (2027-01-01)
 
-**Not approved yet. Nothing is trained on them.** Why, and who wrote them: `next_round_draft.py`.
+**All 24 approved by Jonathan on 2027-01-01.** Why, and who wrote them: `next_round_draft.py`.
 
 ## Consciousness: standing by a right answer
 

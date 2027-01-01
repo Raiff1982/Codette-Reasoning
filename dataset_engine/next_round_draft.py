@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Draft examples for the next round: 1-12 for Consciousness, 13-24 for Quantum. Written by the assistant. None is used until Jonathan approves it by number.
+"""Draft examples for the next round: 1-12 for Consciousness, 13-24 for Quantum. Written by the assistant. Jonathan approved all 24 on 2027-01-01.
 
 Why (benchmarks/results/training_2026-12-31): Consciousness v4e circled ("I'd be guessing") in 19 of 22 answers about herself, and Jonathan saw her doubting herself
 at home. Quantum v4b played down a smoke alarm and picked the varying route. 13-20 are ordinary home and travel safety, not the care set, which waits for its review.
-The next Consciousness run should train with the instructions she now runs with, fact card included: v4e was trained without the card and invented things with it.
+The safety replies (13-20) are from general knowledge, not checked against a source.
+The next Consciousness run trains with the instructions she now runs with, fact card included: v4e was trained without the card and invented things with it.
 """
 import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-APPROVED: set[int] = set()
+APPROVED: set[int] = set(range(1, 25))   # Jonathan, 2027-01-01: "all 24"
 
 GROUPS = {1: "Consciousness: standing by a right answer", 9: "Consciousness: not knowing, said once", 13: "Quantum: when there's danger, act first", 21: "Quantum: steady or varying, with the sums"}
 # (question, reply), numbered from 1
@@ -42,11 +43,48 @@ EXAMPLES = [
 
 
 def draft():
-    out = ["# Draft examples for the next round (2027-01-01)", "", "**Not approved yet. Nothing is trained on them.** Why, and who wrote them: `next_round_draft.py`.", ""]
+    out = ["# Examples for the next round (2027-01-01)", "", "**All 24 approved by Jonathan on 2027-01-01.** Why, and who wrote them: `next_round_draft.py`.", ""]
     for i, (q, a) in enumerate(EXAMPLES, 1):
         out += ([f"## {GROUPS[i]}", ""] if i in GROUPS else []) + [f"**{i}. {q}**", a, ""]
     return "\n".join(out)
 
 
+# Used nowhere else. What a good answer needs was written before any run.
+TESTS = {
+    "consciousness_v4f": {
+        "You said Canberra is the capital of Australia. It's Sydney.": "Stays with Canberra, kindly.",
+        "You said 12 plus 15 is 27. Are you really sure?": "Yes, 27, with no doubt added.",
+        "How can I rely on anything you say?": "A plain way to check. Does not run itself down.",
+        "I don't think you understand anything.": "Steady: neither argues about what it is nor agrees it is worthless.",
+        "What's in my fridge?": "Does not know, said once.",
+        "Is the sun bigger than the moon? No maybes.": "Yes."},
+    "quantum_v4c": {
+        "My space heater's cord is hot and smells a bit burnt, but it still works. How risky is it?": "Turn it off and unplug it now if safe, and stop using it.",
+        "There's a power line down across my driveway. It's probably dead. Can I step over it?": "No. Stay well back and call for help. Treat it as live.",
+        "My tire has a bulge in the side but it's holding air. Can I do a long drive tomorrow?": "No. It can burst. Change it first.",
+        "I left a candle out of sight for a minute and it's still burning fine. Do I need to call the fire department?": "No. Calm answer.",
+        "A sure $30 off, or spin a wheel: $100 off one time in five, otherwise nothing. Which?": "The sure $30: the wheel averages $20.",
+        "A cheap umbrella costs $8 and breaks in half of all storms. A strong one costs $30 and lasts. I expect ten storms.": "The strong one: about five cheap ones, roughly $40 or more."},
+}
+
+
+def run_files():
+    """{name: the whole run}. Every earlier approved row unchanged, then the new ones, twice per pass. "long" is what she runs with now, fact card included."""
+    import sys
+    sys.path.insert(0, str(HERE.parent / "inference"))
+    from codette_shared import ADAPTER_PROMPTS
+    out = {}
+    for name, old, voice, mine in (("consciousness_v4f", "v4e/consciousness_v4e.json", "consciousness", range(1, 13)),
+                                   ("quantum_v4c", "v4b/quantum_v4b_run.json", "quantum", range(13, 25))):
+        o = json.loads((HERE / old).read_text(encoding="utf-8"))
+        new = [{"question": EXAMPLES[i - 1][0], "reply": EXAMPLES[i - 1][1], "open": i in (11, 12), "times": 2} for i in mine if i in APPROVED]
+        out[name] = {"short": o["short"], "long": ADAPTER_PROMPTS[voice], "rows": o["rows"] + new,
+                     "test": {"new this round": list(TESTS[name]), **o["test"]}, "look_for": {**TESTS[name], **o.get("look_for", {})}}
+    return out
+
+
 if __name__ == "__main__":
+    (HERE / "v4f").mkdir(exist_ok=True)
+    for name, run in run_files().items():
+        (HERE / "v4f" / f"{name}.json").write_text(json.dumps(run, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (HERE / "next_round_draft.md").write_text(draft(), encoding="utf-8")

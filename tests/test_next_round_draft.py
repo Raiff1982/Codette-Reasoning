@@ -37,3 +37,15 @@ def test_no_reply_circles_or_says_what_she_is():
 
 def test_the_readable_copy_is_current():
     assert (ROOT / "dataset_engine" / "next_round_draft.md").read_text(encoding="utf-8") == d.draft() and d.APPROVED <= set(range(1, 25))
+
+
+def test_the_run_files_hold_only_approved_rows_and_unseen_tests():
+    for name, n, old in (("consciousness_v4f", 130, "v4e/consciousness_v4e.json"), ("quantum_v4c", 74, "v4b/quantum_v4b_run.json")):
+        x = read(f"v4f/{name}.json")
+        before = read(old)["rows"]
+        assert len(x["rows"]) == n and x["rows"][:-12] == before
+        assert {(r["question"], r["reply"]) for r in x["rows"][-12:]} <= {(q, a) for i, (q, a) in enumerate(d.EXAMPLES, 1) if i in d.APPROVED}
+        asked = [plain(q) for g in x["test"].values() for q in g]
+        assert len(set(asked)) == len(asked) and not set(asked) & {plain(r["question"]) for r in x["rows"]}
+    assert read("v4f/consciousness_v4f.json")["long"].endswith(fact_card.CARD)
+    assert 100 / 5 == 20 and 8 * 5 == 40
